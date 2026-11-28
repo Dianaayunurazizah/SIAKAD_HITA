@@ -42,14 +42,18 @@ public class jamEditor extends AbstractCellEditor implements  TableCellEditor {
         return panel;
     }
     @Override
-    public Object getCellEditorValue(){
-        String s = field.getText();
-        return s.equals("__:__") ? "":s;
-    }
-    @Override
     public boolean stopCellEditing(){
         String s = (String) getCellEditorValue();
-        if(!s.isEmpty()&& !s.matches("([01]\\d|2[0-3]):[0-5]\\d")) return false;
+        boolean kosong = s.isEmpty() || s.contains("_");
+        if(!kosong&& !s.matches("([01]\\d|2[0-3]):[0-5]\\d")){
+            field.setBorder(new FlatLineBorder(new Insets(1,1,1,1), new Color(0xDC2626), 1,10));
+            return false;
+        }
         return super.stopCellEditing();
+    }
+    @Override
+    public Object getCellEditorValue() {
+    String s = field.getText();
+    return s.contains("_") ? "" : s;
     }
 }

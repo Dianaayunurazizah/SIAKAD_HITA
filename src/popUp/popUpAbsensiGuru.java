@@ -11,6 +11,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumnModel;
 import renderer.*;
 
@@ -53,7 +54,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
-                return false;
+                return c >= 1;
             }
         };
         tabel.addColumn("Nama Guru");
@@ -62,7 +63,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tabel.addColumn("Jam Pulang");
         tabel.addColumn("Keterangan");
         
-        tabel.addRow(new Object[]{"","","",""});
+        tabel.addRow(new Object[]{"M. Abdul Rohman Hamid, S.Pd.", statusAbsensi.HADIR, "", ""});
 
         tGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -75,7 +76,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tGuru.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {280,363,120,120,200};
+        int[] lebar = {300,363,150,150,180};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
@@ -88,9 +89,14 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1})
+        for (int i : new int[]{0,1,4})
             kolom.getColumn(i).setCellRenderer(teks);
-        
+        kolom.getColumn(1).setCellEditor(new statusAbsensiCell());
+        kolom.getColumn(1).setCellRenderer(new statusAbsensiCell());
+        for (int i : new int[]{2,3}) {
+        kolom.getColumn(i).setCellRenderer(new absensiGuruRenderer());
+        kolom.getColumn(i).setCellEditor(new jamEditor());
+        }
         tGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
@@ -158,7 +164,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         jPanel2.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(220, 220, 220)));
         jPanel2.setMaximumSize(new java.awt.Dimension(1028, 90));
         jPanel2.setMinimumSize(new java.awt.Dimension(1028, 90));
-        jPanel2.setLayout(new java.awt.GridLayout());
+        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
 
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -227,7 +233,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tGuru.setGridColor(new java.awt.Color(245, 247, 250));
         tGuru.setIntercellSpacing(new java.awt.Dimension(0, 1));
         tGuru.setRowHeight(52);
-        tGuru.setSelectionBackground(new java.awt.Color(234, 242, 254));
+        tGuru.setSelectionBackground(new java.awt.Color(255, 255, 255));
         tGuru.setShowHorizontalLines(true);
         jScrollPane1.setViewportView(tGuru);
 
@@ -350,4 +356,5 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
     private javax.swing.JTable tGuru;
     private com.toedter.calendar.JDateChooser tTanggal;
     // End of variables declaration//GEN-END:variables
+
 }
