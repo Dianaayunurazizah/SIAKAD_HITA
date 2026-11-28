@@ -147,17 +147,20 @@ public class panelGenerate extends javax.swing.JPanel {
         panelUtama.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
         panelUtama.setLayout(new java.awt.BorderLayout());
 
+        jScrollPane1.setBorder(null);
+        jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
         containerQR.setBackground(new java.awt.Color(255, 255, 255));
 
         javax.swing.GroupLayout containerQRLayout = new javax.swing.GroupLayout(containerQR);
         containerQR.setLayout(containerQRLayout);
         containerQRLayout.setHorizontalGroup(
             containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1031, Short.MAX_VALUE)
+            .addGap(0, 1033, Short.MAX_VALUE)
         );
         containerQRLayout.setVerticalGroup(
             containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 420, Short.MAX_VALUE)
+            .addGap(0, 422, Short.MAX_VALUE)
         );
 
         jScrollPane1.setViewportView(containerQR);
