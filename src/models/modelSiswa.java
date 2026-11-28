@@ -8,6 +8,6 @@ package models;
  *
  * @author Acer
  */
-public class user {
+public class modelSiswa {
     
 }
