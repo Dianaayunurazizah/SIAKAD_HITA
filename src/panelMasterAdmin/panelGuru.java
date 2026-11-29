@@ -7,20 +7,24 @@ package panelMasterAdmin;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Insets;
-import javax.swing.JButton;
-import javax.swing.table.DefaultTableModel;
-import renderer.*;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import javax.swing.border.*;
 import javax.swing.table.*;
+import renderer.*;
+import panelDetailAdmin.panelDetailGuru;
 
 /**
  *
  * @author ASUS
  */
 public class panelGuru extends javax.swing.JPanel {
+
+    private panelDetailGuru detail;
+    private int rowAktif = -1;
+    private Timer anim;
+    private static final int LEBAR_PANEL = panelDetailGuru.LEBAR + 16; // 16 = jarak kiri
 
     /**
      * Creates new form panelGuru
@@ -30,23 +34,25 @@ public class panelGuru extends javax.swing.JPanel {
         iconPanel();
         loadTabel();
         radiusPanel();
+        bukaDetail();
     }
-    
+
     public void iconPanel() {
-        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
-        
+        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
+
         tCari.setOpaque(false);
         tCari.putClientProperty("JTextField.placeholderText", "Cari");
-        
+
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
-        
+
     }
-    
-    public void radiusPanel(){
+
+    public void radiusPanel() {
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
+        panelDetail.putClientProperty("FlatLaf.style", "arc: 20");
     }
-    
+
     public void loadTabel() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
@@ -61,17 +67,17 @@ public class panelGuru extends javax.swing.JPanel {
         tabel.addColumn("Jenis Kelamin");
         tabel.addColumn("No Telepon");
         tabel.addColumn("Status");
-        
-        tabel.addRow(new Object[]{1,"", "1234562026001", "Diana Ayu Nur Azizah, S.Pd.",
-        "Perempuan", "08599036670", "Aktif", ""});
+
+        tabel.addRow(new Object[]{1, "", "1234562026001", "Diana Ayu Nur Azizah, S.Pd.",
+            "Perempuan", "08599036670", "Aktif", ""});
 
         tGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
     }
-    
-    private void setupTabel(){
+
+    private void setupTabel() {
         TableColumnModel kolom = tGuru.getColumnModel();
-        
+
         // font isi baris disamakan dengan header
         tGuru.setFont(new Font("Poppins", Font.PLAIN, 16));
 
@@ -87,16 +93,103 @@ public class panelGuru extends javax.swing.JPanel {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
-        
+
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,2,3,4,5})
+        for (int i : new int[]{0, 2, 3, 4, 5}) {
             kolom.getColumn(i).setCellRenderer(teks);
+        }
         kolom.getColumn(1).setCellRenderer(new fotoRenderer());
         kolom.getColumn(6).setCellRenderer(new statusRenderer());
-        
+
         tGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
+    }
+
+    void bukaDetail() {
+        // pembungkus: isi tetap selebar 360, terpotong saat pembungkus menyempit
+        panelDetail.setOpaque(false);
+        panelDetail.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 0));
+        panelDetail.setPreferredSize(new Dimension(0, 0));
+        panelDetail.setLayout(new LayoutManager() {
+            @Override
+            public void addLayoutComponent(String n, Component c) {
+            }
+
+            @Override
+            public void removeLayoutComponent(Component c) {
+            }
+
+            @Override
+            public Dimension preferredLayoutSize(Container p) {
+                return p.getPreferredSize();
+            }
+
+            @Override
+            public Dimension minimumLayoutSize(Container p) {
+                return new Dimension(0, 0);
+            }
+
+            @Override
+            public void layoutContainer(Container p) {
+                Insets in = p.getInsets();
+                for (Component c : p.getComponents()) {
+                    c.setBounds(in.left, in.top, panelDetailGuru.LEBAR,
+                            p.getHeight() - in.top - in.bottom);
+                }
+            }
+        });
+
+// pasang form detail ke pembungkus
+        detail = new panelDetailGuru();
+        panelDetail.add(detail);
+        detail.setOnTutup(() -> {
+            geser(false);
+            rowAktif = -1;
+            tGuru.clearSelection();
+        });
+
+// klik baris tabel
+        tGuru.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int row = tGuru.rowAtPoint(e.getPoint());
+                if (row < 0) {
+                    return;
+                }
+
+                if (row == rowAktif && panelDetail.getPreferredSize().width > 0) {
+                    geser(false);            // klik baris yang sama = tutup
+                    rowAktif = -1;
+                    tGuru.clearSelection();
+                } else {
+                    // TODO: isi data detail di sini (menyusul)
+                    geser(true);
+                    rowAktif = row;
+                }
+            }
+        });
+    }
+
+    private void geser(boolean buka) {
+        if (anim != null) {
+            anim.stop();
+        }
+        anim = new Timer(10, e -> {
+            int w = panelDetail.getPreferredSize().width + (buka ? 40 : -40);
+            if (buka && w >= LEBAR_PANEL) {
+                w = LEBAR_PANEL;
+                anim.stop();
+            }
+            if (!buka && w <= 0) {
+                w = 0;
+                anim.stop();
+            }
+            panelDetail.setPreferredSize(new Dimension(w, 0));
+            panelDetail.revalidate();
+            revalidate();
+        });
+        anim.start();
     }
 
     /**
@@ -108,6 +201,7 @@ public class panelGuru extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        mainPanel = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         lSelamatNama = new javax.swing.JLabel();
         panelUtama = new javax.swing.JPanel();
@@ -121,9 +215,12 @@ public class panelGuru extends javax.swing.JPanel {
         cStatus = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tGuru = new javax.swing.JTable();
+        panelDetail = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setLayout(new java.awt.BorderLayout());
+
+        mainPanel.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setOpaque(false);
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -137,7 +234,7 @@ public class panelGuru extends javax.swing.JPanel {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addComponent(lSelamatNama)
-                .addGap(0, 936, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -146,7 +243,7 @@ public class panelGuru extends javax.swing.JPanel {
                 .addGap(0, 46, Short.MAX_VALUE))
         );
 
-        add(jPanel2, java.awt.BorderLayout.PAGE_START);
+        mainPanel.add(jPanel2, java.awt.BorderLayout.PAGE_START);
 
         panelUtama.setBackground(new java.awt.Color(255, 255, 255));
         panelUtama.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -203,7 +300,7 @@ public class panelGuru extends javax.swing.JPanel {
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 243, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -284,7 +381,24 @@ public class panelGuru extends javax.swing.JPanel {
 
         panelUtama.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
-        add(panelUtama, java.awt.BorderLayout.CENTER);
+        mainPanel.add(panelUtama, java.awt.BorderLayout.CENTER);
+
+        add(mainPanel, java.awt.BorderLayout.CENTER);
+
+        panelDetail.setPreferredSize(new java.awt.Dimension(0, 0));
+
+        javax.swing.GroupLayout panelDetailLayout = new javax.swing.GroupLayout(panelDetail);
+        panelDetail.setLayout(panelDetailLayout);
+        panelDetailLayout.setHorizontalGroup(
+            panelDetailLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        panelDetailLayout.setVerticalGroup(
+            panelDetailLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 673, Short.MAX_VALUE)
+        );
+
+        add(panelDetail, java.awt.BorderLayout.EAST);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -297,8 +411,10 @@ public class panelGuru extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lSelamatNama;
+    private javax.swing.JPanel mainPanel;
     private javax.swing.JPanel pCari;
     private javax.swing.JPanel pHeader;
+    private javax.swing.JPanel panelDetail;
     private javax.swing.JPanel panelUtama;
     private javax.swing.JTextField tCari;
     private javax.swing.JTable tGuru;
