@@ -4,6 +4,15 @@
  */
 package frame;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.*;
+import javax.swing.ImageIcon;
+import javax.swing.UIManager;
+import com.formdev.flatlaf.ui.FlatDropShadowBorder;
+import javax.swing.BorderFactory;
+
 /**
  *
  * @author ASUS
@@ -17,6 +26,20 @@ public class frameLogin extends javax.swing.JFrame {
      */
     public frameLogin() {
         initComponents();
+        gayaLogin();
+    }
+    
+    private void gayaLogin(){
+        setLocationRelativeTo(null);
+        
+        jPanel2.setBorder(new FlatLineBorder(new Insets(24,24,24,24), new Color(226,232,240),1,24));
+        tUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Username");
+        tPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Kata Sandi");
+        
+        jPanel2.setBorder(BorderFactory.createCompoundBorder(
+                new FlatDropShadowBorder(new Color(0,0,0,35), new Insets(6, 6, 10, 6), 0.12f),
+                new FlatLineBorder(new Insets(24, 24, 24, 24), new Color(226, 232, 240), 1, 24)
+        ));
     }
 
     /**
@@ -28,18 +51,164 @@ public class frameLogin extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pUtama = new javax.swing.JPanel();
+        pnlKiri = new javax.swing.JPanel();
+        pHedaerKiri = new javax.swing.JPanel();
+        pFooter = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        pTengahKiri = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        tUsername = new javax.swing.JTextField();
+        tPassword = new javax.swing.JPasswordField();
+        jLabel1 = new javax.swing.JLabel();
+        bLogin = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        pnlKanan = new javax.swing.JPanel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+        pUtama.setLayout(new java.awt.GridLayout(1, 2));
+
+        pnlKiri.setLayout(new java.awt.BorderLayout());
+
+        pHedaerKiri.setBackground(new java.awt.Color(255, 255, 255));
+
+        javax.swing.GroupLayout pHedaerKiriLayout = new javax.swing.GroupLayout(pHedaerKiri);
+        pHedaerKiri.setLayout(pHedaerKiriLayout);
+        pHedaerKiriLayout.setHorizontalGroup(
+            pHedaerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 673, Short.MAX_VALUE)
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+        pHedaerKiriLayout.setVerticalGroup(
+            pHedaerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
         );
+
+        pnlKiri.add(pHedaerKiri, java.awt.BorderLayout.PAGE_START);
+
+        pFooter.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel5.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel5.setText("Butuh Bantuan Hubungi Admin");
+
+        javax.swing.GroupLayout pFooterLayout = new javax.swing.GroupLayout(pFooter);
+        pFooter.setLayout(pFooterLayout);
+        pFooterLayout.setHorizontalGroup(
+            pFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 673, Short.MAX_VALUE)
+        );
+        pFooterLayout.setVerticalGroup(
+            pFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pFooterLayout.createSequentialGroup()
+                .addContainerGap(59, Short.MAX_VALUE)
+                .addComponent(jLabel5)
+                .addGap(25, 25, 25))
+        );
+
+        pnlKiri.add(pFooter, java.awt.BorderLayout.PAGE_END);
+
+        pTengahKiri.setBackground(new java.awt.Color(255, 255, 255));
+        pTengahKiri.setLayout(new java.awt.GridBagLayout());
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel1.setPreferredSize(new java.awt.Dimension(500, 470));
+
+        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel2.setMinimumSize(new java.awt.Dimension(450, 280));
+        jPanel2.setOpaque(false);
+        jPanel2.setPreferredSize(new java.awt.Dimension(300, 200));
+        jPanel2.setLayout(new java.awt.GridLayout(4, 1, 0, 12));
+
+        tUsername.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel2.add(tUsername);
+
+        tPassword.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel2.add(tPassword);
+
+        jLabel1.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(35, 127, 234));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        jLabel1.setText("Lupa Sandi?");
+        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        jPanel2.add(jLabel1);
+
+        bLogin.setBackground(new java.awt.Color(35, 127, 234));
+        bLogin.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        bLogin.setForeground(new java.awt.Color(255, 255, 255));
+        bLogin.setText("Login");
+        jPanel2.add(bLogin);
+
+        jLabel2.setFont(new java.awt.Font("Georgia", 0, 36)); // NOI18N
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setText("Selamat Datang Kembali");
+        jLabel2.setPreferredSize(new java.awt.Dimension(420, 45));
+
+        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(100, 116, 139));
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel3.setText("Sistem Informasi Akademik Terpadu");
+
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(100, 116, 139));
+        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel4.setText("SMPI Hidayatut Tholibin");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addContainerGap())
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(25, 25, 25)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(25, 25, 25))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel3)
+                .addGap(0, 0, 0)
+                .addComponent(jLabel4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 54, Short.MAX_VALUE)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 289, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(34, 34, 34))
+        );
+
+        pTengahKiri.add(jPanel1, new java.awt.GridBagConstraints());
+
+        pnlKiri.add(pTengahKiri, java.awt.BorderLayout.CENTER);
+
+        pUtama.add(pnlKiri);
+
+        pnlKanan.setBackground(new java.awt.Color(255, 255, 255));
+
+        javax.swing.GroupLayout pnlKananLayout = new javax.swing.GroupLayout(pnlKanan);
+        pnlKanan.setLayout(pnlKananLayout);
+        pnlKananLayout.setHorizontalGroup(
+            pnlKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 673, Short.MAX_VALUE)
+        );
+        pnlKananLayout.setVerticalGroup(
+            pnlKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 765, Short.MAX_VALUE)
+        );
+
+        pUtama.add(pnlKanan);
+
+        getContentPane().add(pUtama, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -54,14 +223,8 @@ public class frameLogin extends javax.swing.JFrame {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Exception e) {
         }
         //</editor-fold>
 
@@ -70,5 +233,21 @@ public class frameLogin extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton bLogin;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel pFooter;
+    private javax.swing.JPanel pHedaerKiri;
+    private javax.swing.JPanel pTengahKiri;
+    private javax.swing.JPanel pUtama;
+    private javax.swing.JPanel pnlKanan;
+    private javax.swing.JPanel pnlKiri;
+    private javax.swing.JPasswordField tPassword;
+    private javax.swing.JTextField tUsername;
     // End of variables declaration//GEN-END:variables
 }
