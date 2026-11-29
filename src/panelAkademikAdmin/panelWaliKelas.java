@@ -59,6 +59,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
         btnTambah = new javax.swing.JButton();
         jPanel10 = new javax.swing.JPanel();
         cStatus = new javax.swing.JComboBox<>();
+        jButton1 = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
         containerQR = new javax.swing.JPanel();
 
@@ -137,17 +138,25 @@ public class panelWaliKelas extends javax.swing.JPanel {
         cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif", "Cuti", " " }));
         cStatus.setPreferredSize(new java.awt.Dimension(72, 49));
 
+        jButton1.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(141, 143, 155));
+        jButton1.setText("Belum ada wali");
+
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
         jPanel10Layout.setHorizontalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 345, Short.MAX_VALUE))
+                .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 33, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pHeader.add(jPanel10, java.awt.BorderLayout.CENTER);
@@ -167,6 +176,9 @@ public class panelWaliKelas extends javax.swing.JPanel {
         );
 
         panelUtama.add(jPanel1, java.awt.BorderLayout.NORTH);
+
+        jScrollPane2.setBorder(null);
+        jScrollPane2.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         containerQR.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -198,6 +210,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JPanel containerQR;
     private javax.swing.JLabel iconCari;
+    private javax.swing.JButton jButton1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;

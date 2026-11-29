@@ -12,31 +12,19 @@ import java.sql.SQLException;
  * @author Acer
  */
 public class koneksi {
-    private  static Connection mysqlconfig;
-    public static Connection koneksi(){
+private static final String URL = "jdbc:mysql://localhost:3306/siakadhitakelompok2";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
+    
+    public static Connection getConnection() {
+        Connection conn = null;
         
-        try {
-            String url
-                    = "jdbc:mysql://localhost:3306/siakadhitakelompok2";
-
-            //username db
-            String user = "root";
-
-            //password db
-            String pass = "";
-
-            //membuka koneksi ke database dan menyimpannya di variable mysqlconfig
-            mysqlconfig = DriverManager.getConnection(url, user, pass);
-        } catch (SQLException sQLException) {
-            //menampilkan pesan error jika gagal
-            System.err.println(sQLException.getMessage());
-        }
-        //mengembalikan objek koneksi jika nul
-        return mysqlconfig;
+            try {
+                conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            } catch (SQLException e) {
+                System.err.println("Koneksi database gagal: " + e.getMessage());
+            }
+            return conn;
     }
-    public static void main(String[] args) {
-        Connection c = koneksi();
-        System.out.println(c != null ? "koneksi berhasil" : "koneksi gagal");
-    }
-           
+    
 }
