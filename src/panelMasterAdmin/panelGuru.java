@@ -7,6 +7,7 @@ package panelMasterAdmin;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import custom.dialogGelap;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
@@ -14,6 +15,7 @@ import javax.swing.border.*;
 import javax.swing.table.*;
 import renderer.*;
 import panelDetailAdmin.panelDetailGuru;
+import popUp.popUpGuru;
 
 /**
  *
@@ -284,6 +286,7 @@ public class panelGuru extends javax.swing.JPanel {
         btnTambah.setMaximumSize(new java.awt.Dimension(216, 49));
         btnTambah.setMinimumSize(new java.awt.Dimension(216, 49));
         btnTambah.setPreferredSize(new java.awt.Dimension(216, 49));
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
         pHeader.add(btnTambah, java.awt.BorderLayout.EAST);
 
         jPanel10.setBackground(new java.awt.Color(255, 255, 255));
@@ -291,7 +294,7 @@ public class panelGuru extends javax.swing.JPanel {
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif", "Cuti", " " }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Semua", "Tidak Aktif", "Cuti", " " }));
         cStatus.setPreferredSize(new java.awt.Dimension(72, 49));
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
@@ -400,6 +403,14 @@ public class panelGuru extends javax.swing.JPanel {
 
         add(panelDetail, java.awt.BorderLayout.EAST);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpGuru dialog = new popUpGuru(parent, true);
+        dialog.setMode(popUpGuru.Mode.TAMBAH);
+        dialogGelap.tampilkanDialog(this, dialog);
+    }//GEN-LAST:event_btnTambahActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
