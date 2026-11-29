@@ -68,26 +68,27 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 24, 1, 24));
-        jPanel1.setPreferredSize(new java.awt.Dimension(1035, 98));
+        jPanel1.setPreferredSize(new java.awt.Dimension(1035, 74));
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setPreferredSize(new java.awt.Dimension(470, 42));
         jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
 
         jButton1.setForeground(new java.awt.Color(141, 143, 155));
-        jButton1.setText("Semua");
+        jButton1.setText("Belum Diabsen");
         jButton1.setPreferredSize(new java.awt.Dimension(126, 36));
         jButton1.setRequestFocusEnabled(false);
         jPanel6.add(jButton1);
 
         jButton3.setForeground(new java.awt.Color(141, 143, 155));
-        jButton3.setText("QR Code");
+        jButton3.setText("Hari ini");
         jButton3.setPreferredSize(new java.awt.Dimension(126, 36));
         jPanel6.add(jButton3);
 
         jButton4.setForeground(new java.awt.Color(141, 143, 155));
-        jButton4.setText("Manual");
+        jButton4.setText("Semua");
         jButton4.setPreferredSize(new java.awt.Dimension(126, 36));
+        jButton4.addActionListener(this::jButton4ActionPerformed);
         jPanel6.add(jButton4);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -103,10 +104,12 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 46, Short.MAX_VALUE))
+                .addGap(0, 22, Short.MAX_VALUE))
         );
 
         panelUtama.add(jPanel1, java.awt.BorderLayout.NORTH);
+
+        jScrollPane2.setBorder(null);
 
         containerQR.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -114,11 +117,11 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         containerQR.setLayout(containerQRLayout);
         containerQRLayout.setHorizontalGroup(
             containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1125, Short.MAX_VALUE)
+            .addGap(0, 1137, Short.MAX_VALUE)
         );
         containerQRLayout.setVerticalGroup(
             containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 420, Short.MAX_VALUE)
+            .addGap(0, 434, Short.MAX_VALUE)
         );
 
         jScrollPane2.setViewportView(containerQR);
@@ -127,6 +130,10 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
 
         add(panelUtama, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton4ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
