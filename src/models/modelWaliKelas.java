@@ -4,10 +4,151 @@
  */
 package models;
 
+import java.util.UUID;
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author Acer
  */
 public class modelWaliKelas {
+    private String idWali, idKelas, idGuru, idTahun;
+
+    public modelWaliKelas() {
+    }
+
+    public modelWaliKelas(String idWali, String idKelas, String idGuru, String idTahun) {
+        this.idWali = idWali;
+        this.idKelas = idKelas;
+        this.idGuru = idGuru;
+        this.idTahun = idTahun;
+    }
+
+    public String getIdWali() {
+        return idWali;
+    }
+
+    public void setIdWali() {
+        this.idWali = UUID.randomUUID().toString();
+    }
+
+    public String getIdKelas() {
+        return idKelas;
+    }
+
+    public void setIdKelas(String idKelas) {
+        this.idKelas = idKelas;
+    }
+
+    public String getIdGuru() {
+        return idGuru;
+    }
+
+    public void setIdGuru(String idGuru) {
+        this.idGuru = idGuru;
+    }
+
+    public String getIdTahun() {
+        return idTahun;
+    }
+
+    public void setIdTahun(String idTahun) {
+        this.idTahun = idTahun;
+    }
     
+    public boolean tambah() {
+        String sql = "INSERT INTO walikelas "
+                + "idWali, idKelas, idGuru, idTahun; "
+                + "VALUES (?,?,?,?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idWali);
+            ps.setString(2, idKelas);
+            ps.setString(3, idGuru);
+            ps.setString(4, idTahun);
+           
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            return false;
+        }
+    }
+
+    public boolean ubah() {
+        String sql;
+            sql = "UPDATE WaliKelas SET "
+                    + "idKelas = ?, idGuru = ?, idTahun = ? "
+                    + "WHERE idWali = ? ";
+       
+ try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idKelas);
+            ps.setString(2, idGuru);
+            ps.setString(1, idTahun);
+            ps.setString(2, idWali);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengubah mahasiswa: " + e.getMessage());
+            return false;
+        }
+    }
+    public boolean hapus() {
+        String sql = "DELETE FROM WaliKelas WHERE idWali = ? ";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idWali);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            return false;
+        }
+    }
+
+    public List<modelWaliKelas> tampilSemua() {
+        List<modelWaliKelas> daftar = new ArrayList<>();
+
+        String sql = "SELECT * FROM WaliKelas ORDER BY wali_kelas ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelWali = new modelWali(
+                        ps.setString(1, idWali),
+                        ps.setString(2, idKelas),
+                        ps.setString(3, idGuru),
+                        ps.setString(4, idTahun)
+           
+                );
+
+                daftar.add(modelWali);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+        }
+
+        return daftar;
+    }
 }
+
+   
