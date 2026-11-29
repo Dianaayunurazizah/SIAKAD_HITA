@@ -8,6 +8,9 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
+import java.util.UUID;
+import javax.swing.JOptionPane;
+import models.modelPengguna;
 
 /**
  *
@@ -17,35 +20,20 @@ public class popUpPengguna extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpPengguna.class.getName());
 
+    private String idEdit;
     /**
      * Creates new form popUpPengguna
      */
     public popUpPengguna(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-    
-   // iconPanel();
+        btnUbah1.setVisible(false);
         radiusPanel();
       
     }
-//    public void iconPanel() {
-//        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
-//        
-//        tCari.setOpaque(false);
-//        tCari.putClientProperty("JTextField.placeholderText", "Cari");
-//        tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
-//        btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
-//        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_bullet.svg", 20, 20));
-//        
-//        
-//    }
-    
-   
+
     public void radiusPanel(){
-//        pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
-//        tNIP.putClientProperty("FlatLaf.style", "arc: 20");
         tNama.putClientProperty("FlatLaf.style", "arc: 20");
-//        panelNotif.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
     }
     
         
@@ -94,8 +82,8 @@ public class popUpPengguna extends javax.swing.JDialog {
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
-        jPanel1.setMaximumSize(new java.awt.Dimension(1028, 100));
-        jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
+        jPanel1.setMaximumSize(new java.awt.Dimension(1054, 100));
+        jPanel1.setMinimumSize(new java.awt.Dimension(1054, 100));
 
         jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
         jLabel1.setText("Tambah Data Pengguna");
@@ -140,7 +128,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         jPanel13.add(tNama);
 
         cRole.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Role", "Admin", "Guru", "Siswa" }));
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "Guru", "Siswa" }));
         jPanel13.add(cRole);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
@@ -208,6 +196,7 @@ public class popUpPengguna extends javax.swing.JDialog {
 
         jPanel8.add(jPanel28);
 
+        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
         jPanel4.setLayout(new java.awt.BorderLayout());
 
         jPanel31.setBackground(new java.awt.Color(255, 255, 255));
@@ -217,7 +206,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         jPanel31.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Status", " ", " " }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", " ", " ", " " }));
         jPanel31.add(cStatus);
 
         jPanel4.add(jPanel31, java.awt.BorderLayout.SOUTH);
@@ -270,6 +259,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         btnSimpan1.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan1.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan1.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan1.addActionListener(this::btnSimpan1ActionPerformed);
         panelBtn.add(btnSimpan1);
 
         btnUbah1.setBackground(new java.awt.Color(35, 128, 234));
@@ -317,7 +307,79 @@ public class popUpPengguna extends javax.swing.JDialog {
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnSimpan1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpan1ActionPerformed
+        // TODO add your handling code here:
+        String Role = cRole.getSelectedItem().toString();
+        String rl = null;
+        switch (Role) {
+            case "Admin":
+                rl = "A";
+                break;
+            case "Guru":
+                rl = "G";
+                break;
+            case "Siswa":
+                rl = "S";
+                break;
+
+        }
+        String Status = cStatus.getSelectedItem().toString();
+        String st = null;
+        switch (Status) {
+            case "Aktif":
+                st = "A";
+                break;
+            case "Nonaktif":
+                st = "N";
+                break;
+        }
+                modelPengguna pengguna = new modelPengguna(
+                UUID.randomUUID().toString(),
+                tNama.getText(),
+                tNama.getText(),
+                pPassword.getText(),
+                rl,
+                tEmail.getText(),
+                st        
+        );
+        boolean simpan = pengguna.tambah();
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+        } else {
+            JOptionPane.showMessageDialog(null, "Data Tidak Berhasil Disimpan");
+        }
+    }
+    public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
+        this(parent, modal);
+        idEdit = p.getIdPengguna();
+        jLabel1.setText("Ubah Data Pengguna");
+        tNama.setText(p.getNamaPengguna());
+        cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
+        tEmail.setText(p.getEmail());
+        cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
+        pPassword.setText("");          
+        btnSimpan1.setVisible(false);
+        btnUbah1.setVisible(true);
+        btnUbah1.addActionListener(e -> ubahPengguna());
+    }
+
+    private void ubahPengguna() {
+        String peran = cRole.getSelectedItem().toString();
+        String rl = "Admin".equals(peran) ? "A" : "Guru".equals(peran) ? "G" : "S";
+        String st = "Aktif".equals(cStatus.getSelectedItem().toString()) ? "A" : "N";
+
+        modelPengguna p = new modelPengguna(idEdit, tNama.getText(), tNama.getText(),
+                new String(pPassword.getPassword()), rl, tEmail.getText(), st);
+        if (p.ubah()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Diubah");
+        }
+    }//GEN-LAST:event_btnSimpan1ActionPerformed
 
     /**
      * @param args the command line arguments
