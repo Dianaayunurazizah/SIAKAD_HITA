@@ -59,13 +59,12 @@ public class panelTahun extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Tahun Ajaran");
         tabel.addColumn("Tahun Ajaran");
         tabel.addColumn("Semester");
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1,"TH34562026001", "2026/2027",
+        tabel.addRow(new Object[]{1, "2026/2027",
         "Ganjil","Aktif", ""});
         
         tTahun.setModel(tabel);
@@ -79,25 +78,25 @@ public class panelTahun extends javax.swing.JPanel {
         tTahun.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 140, 250 , 200, 150, 120};
+        int[] lebar = {50, 250 , 200, 150, 180};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0, 5}) {
+        for (int i : new int[]{0, 4}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0, 1, 2, 3}) {
+        for (int i : new int[]{0, 1, 2}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
-        kolom.getColumn(4).setCellRenderer(new statusRenderer());
+        kolom.getColumn(3).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
-        kolom.getColumn(5).setCellRenderer(aksi);
+        kolom.getColumn(4).setCellRenderer(aksi);
 
         tTahun.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tTahun.getTableHeader().setReorderingAllowed(false); //ngunci kolom

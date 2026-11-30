@@ -54,7 +54,6 @@ public class panelPergantian extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Pergantian");
         tabel.addColumn("Tanggal");
         tabel.addColumn("Jadwal");
         tabel.addColumn("Guru Asli");
@@ -62,8 +61,7 @@ public class panelPergantian extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1, "PGN2026001",
-        "22/10/2026","Matematika", "M. Abdul Rohman Hamid, S.Pd.", "Diana Ayu Nur Azizah, S.Pd.", "Aktif", ""});
+        tabel.addRow(new Object[]{1,"22/10/2026","Matematika", "M. Abdul Rohman Hamid, S.Pd.", "Diana Ayu Nur Azizah, S.Pd.", "Aktif", ""});
         
         tPergantian.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -87,24 +85,24 @@ public class panelPergantian extends javax.swing.JPanel {
         tPergantian.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 180, 100, 140, 250, 250, 100, 80};
+        int[] lebar = {50, 150, 140, 250, 250, 100, 140};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,3, 7}) {
+        for (int i : new int[]{0,3, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4,5})
+        for (int i : new int[]{0,1,2,3,4})
             kolom.getColumn(i).setCellRenderer(teks);
-        kolom.getColumn(6).setCellRenderer(new statusRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg" );
-        kolom.getColumn(7).setCellRenderer(aksi);
+        kolom.getColumn(6).setCellRenderer(aksi);
         
         tPergantian.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tPergantian.getTableHeader().setReorderingAllowed(false); //ngunci kolom

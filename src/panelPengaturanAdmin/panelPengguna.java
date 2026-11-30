@@ -6,19 +6,26 @@ package panelPengaturanAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import config.koneksi;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import popUp.popUpPengguna;
 import renderer.*;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import models.modelPengguna;
 /**
  *
  * @author ASUS
  */
 public class panelPengguna extends javax.swing.JPanel {
-
+private List<modelPengguna> daftarPengguna;
     /**
      * Creates new form panelPengguna
      */
@@ -27,6 +34,8 @@ public class panelPengguna extends javax.swing.JPanel {
         iconPanel();
         radiusPanel();
         loadTabel();
+        pasangKlikAksi();
+        
     }
     public void iconPanel() {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
@@ -51,20 +60,30 @@ public class panelPengguna extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Pengguna");
         tabel.addColumn("Nama Pengguna");
         tabel.addColumn("Email");
         tabel.addColumn("Role");
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        tabel.addRow(new Object[]{1,"P62026001", "Eka Futkiyana Sari",
-        "eka@gmail.com","Admin", "Aktif", ""});
-        
+        daftarPengguna = new modelPengguna().tampilSemua();
+
+            int no = 1;
+            for (modelPengguna p : daftarPengguna) {
+                tabel.addRow(new Object[]{
+                    no++,
+                    p.getNamaPengguna(),
+                    p.getEmail(),
+                    "A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa",
+                    "A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif",
+                    "" // kolom Aksi
+                });
+            }
+
         tPengguna.setModel(tabel);
         setupTabel();   
-    }
     
+    }    
         private void setupTabel(){ //LETAK ATUR LEBAR KOLMOM DAN MANGGIL RENDERER
         TableColumnModel kolom = tPengguna.getColumnModel();
         
@@ -72,29 +91,77 @@ public class panelPengguna extends javax.swing.JPanel {
         tPengguna.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 130, 250, 230, 100, 100, 100};
+        int[] lebar = {50, 250, 230, 100, 100, 100};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0, 1, 6}) {
+        for (int i : new int[]{0, 5}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4,5})
+        for (int i : new int[]{0,1,2,3})
             kolom.getColumn(i).setCellRenderer(teks);
-        kolom.getColumn(5).setCellRenderer(new statusRenderer());
+        kolom.getColumn(4).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg");
-        kolom.getColumn(6).setCellRenderer(aksi);
+        kolom.getColumn(5).setCellRenderer(aksi);
         
         tPengguna.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tPengguna.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tPengguna.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
     }
+
+    private void pasangKlikAksi(){
+        tPengguna.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tPengguna.rowAtPoint(e.getPoint());
+                int kolom = tPengguna.columnAtPoint(e.getPoint());
+                if(baris < 0 || kolom != 5 ) return;
+                
+                int x = e.getX() - tPengguna.getCellRect(baris, kolom, false).x;
+            String id = daftarPengguna.get(baris).getIdPengguna();
+
+            if (x < 40) {
+                ubahData(id);
+            } else if (x < 80) {
+                hapusData(id);
+            }
+            }
+        });
+        }
+        
+        private void hapusData(String id){
+            int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda Yakin Ingin menghapus data ini?", "Konfirmasi Hapus",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (pilih == JOptionPane.YES_OPTION) {
+                modelPengguna p = new modelPengguna(id,  null, null, null, null, null, null);
+                if (p.hapus()) {
+                    JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                    loadTabel();
+                }else {
+                    JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+                }
+            }
+        }
+        
+        private void ubahData(String id){
+            for (modelPengguna p : new modelPengguna().tampilSemua()) {
+                if(p.getIdPengguna().equals(id)) {
+                    java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                    popUpPengguna dialog = new popUpPengguna(parent, true,p);
+                    dialog.setLocationRelativeTo(parent);
+                    dialog.setVisible(true);
+                    loadTabel();
+                    break;
+                }
+            }
+        }
+        
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -247,6 +314,11 @@ public class panelPengguna extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpPengguna dialog = new popUpPengguna(parent, true);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
 
