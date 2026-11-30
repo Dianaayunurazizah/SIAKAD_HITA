@@ -3,18 +3,22 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package panelMasterAdmin;
-
+import models.modelKelas;
+import popUp.popUpKelas;
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import renderer.aksiRenderer;
 import renderer.headerRenderer;
-import renderer.statusRenderer;
 import renderer.teksRenderer;
 
 /**
@@ -22,6 +26,9 @@ import renderer.teksRenderer;
  * @author ASUS
  */
 public class panelKelas extends javax.swing.JPanel {
+    
+    //renderer kolom aksi , dipakai untuk mendeteksi ikon yang di klik (0=pensil, 1=hapus)
+    private aksiRenderer redererAksi;
 
     /**
      * Creates new form panelKelas
@@ -33,6 +40,32 @@ public class panelKelas extends javax.swing.JPanel {
         radiusPanel();
         setupTabel();
         loadTabel();
+        
+         // klik ikon di kolom Aksi
+        tKelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                tKelasMouseClicked(e);
+            }
+        });
+
+//        // pencarian langsung saat mengetik
+//        tCari.getDocument().addDocumentListener(new DocumentListener() {
+//            @Override
+//            public void insertUpdate(DocumentEvent e) {
+//                filterTabel();
+//            }
+//
+//            @Override
+//            public void removeUpdate(DocumentEvent e) {
+//                filterTabel();
+//            }
+//
+//            @Override
+//            public void changedUpdate(DocumentEvent e) {
+//                filterTabel();
+//            }
+//        });
     }
     
     public void iconPanel() {
@@ -56,7 +89,6 @@ public class panelKelas extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Kelas");
         tabel.addColumn("Tingkat");
         tabel.addColumn("Nama Kelas");
         tabel.addColumn("Aksi");
@@ -75,24 +107,24 @@ public class panelKelas extends javax.swing.JPanel {
         tKelas.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 230, 250, 230, 120};
+        int[] lebar = {50, 250, 230, 160};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0, 4}) {
+        for (int i : new int[]{0, 3}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0, 1, 2, 3}) {
+        for (int i : new int[]{0, 1, 2}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
-        kolom.getColumn(4).setCellRenderer(aksi);
+        kolom.getColumn(3).setCellRenderer(aksi);
 
         tKelas.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tKelas.getTableHeader().setReorderingAllowed(false); //ngunci kolom
@@ -247,6 +279,11 @@ public class panelKelas extends javax.swing.JPanel {
         tKelas.setSelectionBackground(new java.awt.Color(234, 242, 254));
         tKelas.setShowHorizontalLines(true);
         tKelas.getTableHeader().setReorderingAllowed(false);
+        tKelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tKelasMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tKelas);
         tKelas.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         if (tKelas.getColumnModel().getColumnCount() > 0) {
@@ -269,7 +306,16 @@ public class panelKelas extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame)SwingUtilities.getWindowAncestor(this);
+        popUpKelas popUp = new popUpKelas(parent, true);
+        popUp.setLocationRelativeTo(parent);
+        popUp.setVisible(true);
+        loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void tKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tKelasMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tKelasMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
