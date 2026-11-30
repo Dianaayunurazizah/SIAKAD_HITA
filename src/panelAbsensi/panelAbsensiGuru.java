@@ -54,7 +54,6 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Absensi");
         tabel.addColumn("Guru");
         tabel.addColumn("Tanggal");
         tabel.addColumn("Jam Masuk");
@@ -62,9 +61,9 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1, "AGR2026001", "M. Abdul Rohman Hamid, S.Pd.",
+        tabel.addRow(new Object[]{1, "M. Abdul Rohman Hamid, S.Pd.",
         "22/10/2026", "07.02", "14.18", "Aktif", ""});
-        tabel.addRow(new Object[]{2, "AGR2026002", "Diana Ayu Nur Azizah, S.Pd.",
+        tabel.addRow(new Object[]{2, "Diana Ayu Nur Azizah, S.Pd.",
         "22/10/2026", "07.00", "14.30", "Aktif", ""});
         
         tAbsensiGuru.setModel(tabel);
@@ -89,27 +88,27 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tAbsensiGuru.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 120, 260, 140, 200, 200, 100, 100};
+        int[] lebar = {50, 260, 140, 200, 200, 100, 100};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,4,5,6,7}) {
+        for (int i : new int[]{0,4,5,6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4,5})
+        for (int i : new int[]{0,1,2,3,4})
             kolom.getColumn(i).setCellRenderer(teks);
         absensiGuruRenderer jam = new absensiGuruRenderer();
+        kolom.getColumn(3).setCellRenderer(jam);
         kolom.getColumn(4).setCellRenderer(jam);
-        kolom.getColumn(5).setCellRenderer(jam);
-        kolom.getColumn(6).setCellRenderer(new statusRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg" );
-        kolom.getColumn(7).setCellRenderer(aksi);
+        kolom.getColumn(6).setCellRenderer(aksi);
         
         tAbsensiGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tAbsensiGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
