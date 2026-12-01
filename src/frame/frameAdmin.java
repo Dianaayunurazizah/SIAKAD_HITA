@@ -1620,6 +1620,7 @@ public class frameAdmin extends javax.swing.JFrame {
         getContentPane().add(panelContainer, java.awt.BorderLayout.CENTER);
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnDashboardMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardMouseClicked

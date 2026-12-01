@@ -9,7 +9,13 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatButtonBorder;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Insets;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumnModel;
+import renderer.backgroudPink;
+import renderer.headerRenderer;
+import renderer.persentaseRenderer;
 
 /**
  *
@@ -24,6 +30,7 @@ public class panelLapPagi extends javax.swing.JPanel {
         initComponents();
         radiusPanel();
         iconPanel();
+        loadTabel();
     }
     
     public void iconPanel() {
@@ -45,6 +52,59 @@ public class panelLapPagi extends javax.swing.JPanel {
         
         panelTabel.putClientProperty("FlatLaf.style", "arc: 20");
     }
+    
+    public void loadTabel() {
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        };
+        tabel.addColumn("No");
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Hadir");
+        tabel.addColumn("Sakit");
+        tabel.addColumn("Izin");
+        tabel.addColumn("Alpha");
+        tabel.addColumn("Persentase Kehadiran");
+        
+tabel.addRow(new Object[]{1, "HAMDAN ABI ABBAS ALI", 28, 0, 0, 0, 100.0});
+tabel.addRow(new Object[]{2, "Yuniar Nadinda",       27, 1, 0, 0, 96.4});
+tabel.addRow(new Object[]{3, "Abdul Wahid",          18, 4, 1, 1, 69.0});
+tabel.addRow(new Object[]{4, "Yura Mahesa",          28, 0, 0, 0, 100.0});
+tabel.addRow(new Object[]{5, "Lukmanullah",          26, 0, 1, 1, 92.9});
+
+        tGuru.setModel(tabel);
+        setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
+    }
+    
+    private void setupTabel(){
+        TableColumnModel kolom = tGuru.getColumnModel();
+        
+        // font isi baris disamakan dengan header
+        tGuru.setFont(new Font("Poppins", Font.PLAIN, 16));
+
+        // lebar kolom
+        int[] lebar = {50,260,90,90,90,90,260};
+        for (int i = 0; i < lebar.length; i++) {
+            kolom.getColumn(i).setPreferredWidth(lebar[i]);
+            kolom.getColumn(i).setResizable(false);
+        }
+
+         //kolom kecil dikunci supaya tidak ikut melebar
+        for (int i : new int[]{0,2,3,4,5}) {
+            kolom.getColumn(i).setMinWidth(lebar[i]);
+            kolom.getColumn(i).setMaxWidth(lebar[i]);
+        }
+        
+        backgroudPink teks = new backgroudPink();
+        for (int i : new int[]{0,1,2,3,4,5})
+            kolom.getColumn(i).setCellRenderer(teks);
+        kolom.getColumn(6).setCellRenderer(new persentaseRenderer());
+        tGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
+        tGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
+        tGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
+    }    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -96,7 +156,7 @@ public class panelLapPagi extends javax.swing.JPanel {
         btnPDF = new javax.swing.JButton();
         btnExcel = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tGuru = new javax.swing.JTable();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -491,9 +551,10 @@ public class panelLapPagi extends javax.swing.JPanel {
 
         panelTabel.add(jPanel5, java.awt.BorderLayout.NORTH);
 
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(1035, 402));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tGuru.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -504,8 +565,14 @@ public class panelLapPagi extends javax.swing.JPanel {
                 "No", "Nama Siswa", "Hadir", "Sakit", "Izin", "Alpa", "Persentase kehadiran"
             }
         ));
-        jTable1.setPreferredSize(new java.awt.Dimension(1035, 327));
-        jScrollPane1.setViewportView(jTable1);
+        tGuru.setFillsViewportHeight(true);
+        tGuru.setGridColor(new java.awt.Color(245, 247, 250));
+        tGuru.setIntercellSpacing(new java.awt.Dimension(0, 1));
+        tGuru.setPreferredSize(new java.awt.Dimension(1035, 327));
+        tGuru.setRowHeight(52);
+        tGuru.setSelectionBackground(new java.awt.Color(234, 242, 254));
+        tGuru.setShowHorizontalLines(true);
+        jScrollPane1.setViewportView(tGuru);
 
         panelTabel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -559,10 +626,10 @@ public class panelLapPagi extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel53;
     private javax.swing.JPanel jPanel54;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     private javax.swing.JPanel panelAtas;
     private javax.swing.JPanel panelBox;
     private javax.swing.JPanel panelTabel;
     private javax.swing.JPanel panelUtama;
+    private javax.swing.JTable tGuru;
     // End of variables declaration//GEN-END:variables
 }

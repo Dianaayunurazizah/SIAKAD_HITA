@@ -9,5 +9,9 @@ package models;
  * @author Acer
  */
 public class Session {
+    public static String idPengguna, username, namaPengguna, password, role, email, statusAktif;
     
+    public static boolean isLogin(){
+        return idPengguna != null;
+    }
 }

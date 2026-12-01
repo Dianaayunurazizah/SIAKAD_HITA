@@ -4,10 +4,240 @@
  */
 package models;
 
+import config.koneksi;
+import java.util.UUID;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 /**
  *
  * @author Acer
  */
 public class modelPengguna {
+private String idPengguna,username, namaPengguna, password, role, email, statusAktif;
+
+    public modelPengguna() {
+    }
+
+    public modelPengguna(String idPengguna, String username, String namaPengguna, String password, String role, String email, String statusAktif) {
+        this.idPengguna = idPengguna;
+        this.username = username;
+        this.namaPengguna = namaPengguna;
+        this.password = password;
+        this.role = role;
+        this.email = email;
+        this.statusAktif = statusAktif;
+    }
+
+    public String getIdPengguna() {
+        return idPengguna;
+    }
+
+    public void setIdPengguna() {
+        this.idPengguna = UUID.randomUUID().toString();
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getNamaPengguna() {
+        return namaPengguna;
+    }
+
+    public void setNamaPengguna(String namaPengguna) {
+        this.namaPengguna = namaPengguna;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getStatusAktif() {
+        return statusAktif;
+    }
+
+    public void setStatusAktif(String statusAktif) {
+        this.statusAktif = statusAktif;
+    }
+
+   
     
-}
+    public boolean tambah() {
+        String sql = "INSERT INTO pengguna "
+                + "(id_pengguna, username,nama_pengguna, password, role, email, status_aktif)"
+                + "VALUES (?,?,?, MD5(?),?,?,?)";
+        
+        try{
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, idPengguna);
+            ps.setString(2, username);
+            ps.setString(3, namaPengguna);
+            ps.setString(4, password);
+            ps.setString(5, role);
+            ps.setString(6, email);
+            ps.setString(7, statusAktif);
+            
+            return ps.executeUpdate() > 0;
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog(null, "Error"+e.getMessage());
+            return false;
+        }
+    }
+    
+    public boolean ubah() {
+        String sql;
+        if(password == null || password.isEmpty()){   //jika password kosong
+            sql = "UPDATE pengguna SET "
+                + "username = ?,nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
+                + "WHERE id_pengguna = ?";
+        }else{
+            sql = "UPDATE pengguna SET "       //jika password sudah terisi
+                + "username = ?, nama_pengguna = ?, password = md5(?), role = ?, email = ?, status_aktif = ? "
+                + "WHERE id_pengguna = ?";
+        }
+  
+        try{
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+                ps.setString(1, username);
+                ps.setString(2, namaPengguna);
+            if (password != null || password.isEmpty()) {   //jika password kosong
+                ps.setString(3, role);
+                ps.setString(4, email);
+                ps.setString(5, statusAktif);
+                ps.setString(6, idPengguna);
+            } else {    //jika password terisi
+                ps.setString(3, password);
+                ps.setString(4, role);
+                ps.setString(5, email);
+                ps.setString(6, statusAktif);
+                ps.setString(7, idPengguna);
+            }
+             
+            return ps.executeUpdate() > 0;
+            
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+    
+    public boolean hapus() {
+        String sql = "DELETE FROM pengguna WHERE id_pengguna = ?";
+        
+        try{
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, idPengguna);
+            
+            return ps.executeUpdate() > 0;
+            
+        } catch (SQLException e) {
+            System.out.println("Gagal hapus pengguna: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public List<modelPengguna>tampilSemua() {
+          List<modelPengguna> daftar = new ArrayList<>();
+          
+          String sql = "SELECT * FROM pengguna ORDER BY nama_pengguna ASC";
+        
+        try{
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
+            while (rs.next()) {
+                modelPengguna pengguna = new modelPengguna(
+                        rs.getString("id_pengguna"),
+                        rs.getString("username"),
+                        rs.getString("nama_pengguna"),
+                        rs.getString("password"),
+                        rs.getString("role"),
+                        rs.getString("email"),
+                        rs.getString("status_aktif")
+                );
+                
+                daftar.add(pengguna);
+            }
+            
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+        }
+        return daftar;
+    }
+    
+    public boolean login() {
+        String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?)";
+        
+        try{
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, username);
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                Session.idPengguna = rs.getString("id_pengguna");
+                Session.username = rs.getString("username");
+                Session.namaPengguna = rs.getString("nama_pengguna");
+                Session.password = rs.getString("password");
+                Session.role = rs.getString("role");
+                Session.email = rs.getString("email");
+                Session.statusAktif = rs.getString("status_aktif");
+                return true;
+            }else{
+                return false;
+            }
+            
+            
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public void logout() {
+                Session.idPengguna = null;
+                Session.username = null;
+                Session.namaPengguna = null;
+                Session.password = null;
+                Session.role = null;
+                Session.email = null;
+                Session.statusAktif = null;
+    }
+} 
+

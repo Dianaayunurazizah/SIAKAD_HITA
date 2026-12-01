@@ -56,12 +56,11 @@ public class panelMapel extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Mata Pelajaran");
         tabel.addColumn("Nama Mata Pelajaran");
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1,"1234562026001", "Bahasa Indonesia",
+        tabel.addRow(new Object[]{1, "Bahasa Indonesia",
         "Aktif",""});
         
         tMapel.setModel(tabel);
@@ -75,25 +74,25 @@ public class panelMapel extends javax.swing.JPanel {
         tMapel.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 230, 250, 230, 120};
+        int[] lebar = {50, 250, 230, 180};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0,4}) {
+        for (int i : new int[]{0,3}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0, 1, 2}) {
+        for (int i : new int[]{0, 1}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
-        kolom.getColumn(3).setCellRenderer(new statusRenderer());
+        kolom.getColumn(2).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
-        kolom.getColumn(4).setCellRenderer(aksi);
+        kolom.getColumn(3).setCellRenderer(aksi);
 
         tMapel.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tMapel.getTableHeader().setReorderingAllowed(false); //ngunci kolom
