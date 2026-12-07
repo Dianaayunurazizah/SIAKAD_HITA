@@ -39,7 +39,6 @@ public class popUpKelas extends javax.swing.JDialog {
         
         panelBtn.setLayout(new javax.swing.BoxLayout(panelBtn, javax.swing.BoxLayout.LINE_AXIS));
         btnBatal.addActionListener(e -> dispose());
-        btnSimpan.addActionListener(e -> simpanData());
         
         setLocationRelativeTo(parent);
     }
@@ -50,7 +49,7 @@ public class popUpKelas extends javax.swing.JDialog {
         idEdit = k.getIdKelas();
 
         jLabel1.setText("Ubah Data Kelas");
-        tTingkatan.setText(String.valueOf(k.getTingkat()));
+        tTingkatan.setText(modelKelas.toRomawi(k.getTingkat()));
         tNamaKelas.setText(k.getNamaKelas());
 
         btnSimpan.setVisible(false);
@@ -59,62 +58,29 @@ public class popUpKelas extends javax.swing.JDialog {
         btnUbah.addActionListener(e -> ubahData());
     }
 
-    // Validasi data
     private boolean valid() {
-        if (tTingkatan.getText().trim().isEmpty()
-                || tNamaKelas.getText().trim().isEmpty()) {
+    String tingkat = tTingkatan.getText().trim().toUpperCase();
 
-            JOptionPane.showMessageDialog(
-                this, "Semua data harus diisi!"
-            );
-            return false;
-        }
-
-        try {
-            int tingkat = Integer.parseInt(tTingkatan.getText().trim());
-
-            if (tingkat < 1 || tingkat > 12) {
-                JOptionPane.showMessageDialog(
-                    this, "Tingkatan harus antara 1 sampai 12!"
-                );
-                return false;
-            }
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(
-                this, "Tingkatan harus berupa angka!"
-            );
-            return false;
-        }
-
-        return true;
-    }
-
-    // Proses tambah data
-    private void simpanData() {
-        if (!valid()) {
-            return;
-        }
-
-        modelKelas kelas = new modelKelas();
-
-        kelas.setIdKelas();
-        kelas.setTingkat(
-            Integer.parseInt(tTingkatan.getText().trim())
+    if (tingkat.isEmpty() || tNamaKelas.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(
+            this, "Semua data harus diisi!"
         );
-        kelas.setNamaKelas(tNamaKelas.getText().trim());
-
-        if (kelas.tambah()) {
-            JOptionPane.showMessageDialog(
-                this, "Data Berhasil Disimpan"
-            );
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(
-                this, "Data Tidak Berhasil Disimpan"
-            );
-        }
+        return false;
     }
+
+    int nilai = modelKelas.fromRomawi(tingkat);
+
+    if (nilai < 1 || nilai > 12) {
+        JOptionPane.showMessageDialog(
+            this, "Tingkatan harus menggunakan angka Romawi I sampai XII!"
+        );
+        return false;
+    }
+
+    return true;
+}
+
+   
 
     // Proses ubah data
     private void ubahData() {
@@ -124,7 +90,7 @@ public class popUpKelas extends javax.swing.JDialog {
 
         modelKelas kelas = new modelKelas(
             idEdit,
-            Integer.parseInt(tTingkatan.getText().trim()),
+            modelKelas.fromRomawi(tTingkatan.getText().trim().toUpperCase()),
             tNamaKelas.getText().trim()
         );
 
@@ -161,9 +127,7 @@ public class popUpKelas extends javax.swing.JDialog {
         jPanel2 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0));
         btnSimpan = new javax.swing.JButton();
-        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0));
         btnUbah = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -315,7 +279,6 @@ public class popUpKelas extends javax.swing.JDialog {
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
         panelBtn.add(btnBatal);
-        panelBtn.add(filler1);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
         btnSimpan.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
@@ -324,8 +287,8 @@ public class popUpKelas extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
-        panelBtn.add(filler2);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
         btnUbah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
@@ -334,6 +297,7 @@ public class popUpKelas extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -365,6 +329,36 @@ public class popUpKelas extends javax.swing.JDialog {
     private void tTingkatanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTingkatanActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_tTingkatanActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        if (!valid()) {
+            return;
+        }
+
+        modelKelas kelas = new modelKelas();
+
+        kelas.setIdKelas();
+        kelas.setTingkat(
+    modelKelas.fromRomawi(tTingkatan.getText().trim().toUpperCase())
+        );
+        kelas.setNamaKelas(tNamaKelas.getText().trim());
+
+        if (kelas.tambah()) {
+            JOptionPane.showMessageDialog(
+                this, "Data Berhasil Disimpan"
+            );
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                this, "Data Tidak Berhasil Disimpan"
+            );
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
@@ -407,8 +401,6 @@ public class popUpKelas extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
-    private javax.swing.Box.Filler filler1;
-    private javax.swing.Box.Filler filler2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;

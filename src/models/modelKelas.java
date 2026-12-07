@@ -67,7 +67,7 @@ public class modelKelas {
 
     public static int fromRomawi(String s) {
         for (int i = 1; i <= 12; i++) {
-            if (ROMAWI[i].equals(s)) {
+            if (ROMAWI[i].equalsIgnoreCase(s.trim())) {
                 return i;
             }
         }
