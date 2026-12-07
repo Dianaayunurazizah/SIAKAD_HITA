@@ -4,13 +4,21 @@
  */
 package popUp;
 
+import java.text.SimpleDateFormat;
+import java.util.UUID;
+import javax.swing.Box;
+import javax.swing.JOptionPane;
+import models.modelTahunAjaran;
+
 /**
  *
  * @author ASUS
  */
 public class popUpTahun extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpTahun.class.getName());
+
+    private modelTahunAjaran tahun;
 
     /**
      * Creates new form popUpTahun
@@ -18,6 +26,30 @@ public class popUpTahun extends javax.swing.JDialog {
     public popUpTahun(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
+    }
+
+    public enum Mode {
+        TAMBAH, UBAH
+    }
+
+    public void setMode(Mode m) {
+        btnSimpan.setVisible(m == Mode.TAMBAH);
+        btnUbah.setVisible(m == Mode.UBAH);
+        lblJudul.setText(m == Mode.TAMBAH ? "Tambah Data Tahun Ajar" : "Ubah Data Tahun Ajar");
+    }
+
+    public void setData(modelTahunAjaran t) {
+        tahun = t;
+
+        tID.setText(t.getIdTahun());
+        cSemester.setSelectedItem("Ga".equals(t.getSemester()) ? "Ganjil" : "Genap");
+        tNamaTahun.setText(t.getNamaTahun());
+        cStatus.setSelectedItem("A".equals(t.getStatus()) ? "Aktif" : "Nonaktif");
     }
 
     /**
@@ -29,20 +61,21 @@ public class popUpTahun extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tID = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJudul = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
-        cWalikelas = new javax.swing.JComboBox<>();
-        cKelas = new javax.swing.JComboBox<>();
+        cSemester = new javax.swing.JComboBox<>();
+        tNamaTahun = new javax.swing.JTextField();
         jPanel14 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
-        cWalikelas1 = new javax.swing.JComboBox<>();
+        cStatus = new javax.swing.JComboBox<>();
         jPanel16 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
@@ -51,8 +84,13 @@ public class popUpTahun extends javax.swing.JDialog {
         btnSimpan = new javax.swing.JButton();
         btnUbah = new javax.swing.JButton();
 
+        tID.setText("jLabel1");
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(855, 520));
+        setMaximumSize(new java.awt.Dimension(833, 482));
+        setMinimumSize(new java.awt.Dimension(833, 482));
+        setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(833, 482));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
@@ -60,8 +98,8 @@ public class popUpTahun extends javax.swing.JDialog {
         jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
         jPanel1.setPreferredSize(new java.awt.Dimension(845, 100));
 
-        jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Tahun Ajar");
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblJudul.setText("Tambah Data Tahun Ajar");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -69,18 +107,16 @@ public class popUpTahun extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 445, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(544, Short.MAX_VALUE))
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 445, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
-
-        getContentPane().add(jPanel1, java.awt.BorderLayout.NORTH);
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -105,15 +141,13 @@ public class popUpTahun extends javax.swing.JDialog {
         jPanel13.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel13.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        cWalikelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cWalikelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semester", " ", " ", " " }));
-        cWalikelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cWalikelas);
+        cSemester.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cSemester.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ganjil", "Genap" }));
+        cSemester.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel13.add(cSemester);
 
-        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nama Tahun", " ", " " }));
-        cKelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cKelas);
+        tNamaTahun.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel13.add(tNamaTahun);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
 
@@ -152,10 +186,10 @@ public class popUpTahun extends javax.swing.JDialog {
         jPanel15.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel15.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        cWalikelas1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cWalikelas1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Status", " ", " " }));
-        cWalikelas1.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel15.add(cWalikelas1);
+        cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nonaktif", "Aktif" }));
+        cStatus.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel15.add(cStatus);
 
         jPanel10.add(jPanel15, java.awt.BorderLayout.SOUTH);
 
@@ -182,16 +216,14 @@ public class popUpTahun extends javax.swing.JDialog {
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(6, 6, 6))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
+            .addGroup(jPanel6Layout.createSequentialGroup()
                 .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(11, 11, 11))
+                .addGap(0, 11, Short.MAX_VALUE))
         );
-
-        getContentPane().add(jPanel6, java.awt.BorderLayout.CENTER);
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
         jPanel2.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(220, 220, 220)));
@@ -207,6 +239,7 @@ public class popUpTahun extends javax.swing.JDialog {
         btnBatal.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         panelBtn.add(btnBatal);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
@@ -216,6 +249,7 @@ public class popUpTahun extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -225,6 +259,7 @@ public class popUpTahun extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -232,7 +267,7 @@ public class popUpTahun extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(553, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 438, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37))
         );
@@ -244,10 +279,121 @@ public class popUpTahun extends javax.swing.JDialog {
                 .addGap(21, 21, 21))
         );
 
-        getContentPane().add(jPanel2, java.awt.BorderLayout.SOUTH);
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel6, javax.swing.GroupLayout.DEFAULT_SIZE, 833, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 833, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 292, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        modelTahunAjaran t = new modelTahunAjaran();
+        t.setIdTahun();
+        t.setNamaTahun(tNamaTahun.getText().trim());
+
+        String semester = cSemester.getSelectedItem().toString();
+        String sm;
+        switch (semester) {
+            case "Ganjil":
+                sm = "Ga";
+                break;
+            case "Genap":
+                sm = "Ge";
+                break;
+            default:
+                sm = null;
+                break;
+        }
+        t.setSemester(sm);
+        
+        String status = cStatus.getSelectedItem().toString();
+        String st;
+        switch (status) {
+            case "Aktif":
+                st = "A";
+                break;
+            case "Nonaktif":
+                st = "N";
+                break;
+            default:
+                st = null;
+                break;
+        }
+        t.setStatus(st);
+
+        boolean simpan = t.tambah();
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+        } else {
+            JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
+        }
+        dispose();
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        tID.getText();
+        tahun.setNamaTahun(tNamaTahun.getText().trim());
+
+        String semester = cSemester.getSelectedItem().toString();
+        String sm;
+        switch (semester) {
+            case "Ganjil":
+                sm = "Ga";
+                break;
+            case "Genap":
+                sm = "Ge";
+                break;
+            default:
+                sm = null;
+                break;
+        }
+        tahun.setSemester(sm);
+        
+        String status = cStatus.getSelectedItem().toString();
+        String st;
+        switch (status) {
+            case "Aktif":
+                st = "A";
+                break;
+            case "Nonaktif":
+                st = "N";
+                break;
+            default:
+                st = null;
+                break;
+        }
+        tahun.setStatus(st);
+
+        boolean ubah = tahun.ubah();
+        if (ubah == true) {
+            JOptionPane.showMessageDialog(null, "Data Berhasil Diubah");
+        } else {
+            JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
+        }
+        dispose();
+        
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
@@ -290,10 +436,8 @@ public class popUpTahun extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cWalikelas;
-    private javax.swing.JComboBox<String> cWalikelas1;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JComboBox<String> cSemester;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
@@ -307,6 +451,9 @@ public class popUpTahun extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel panelBtn;
+    private javax.swing.JLabel tID;
+    private javax.swing.JTextField tNamaTahun;
     // End of variables declaration//GEN-END:variables
 }
