@@ -4,6 +4,9 @@
  */
 package popUp;
 
+import javax.swing.JOptionPane;
+import models.modelKelas;
+
 /**
  *
  * @author ASUS
@@ -12,14 +15,130 @@ public class popUpKelas extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpKelas.class.getName());
 
+    private String idEdit;
     /**
      * Creates new form popUpKelas
      */
     public popUpKelas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        //aksi tombol
+        btnUbah.setVisible(false);
+        
+        //mempertahankan pengaaturan tampilan popUP
+        setMinimumSize(null);
+        setMaximumSize(null);
+        setPreferredSize(null);
+        
+        jPanel3.setMinimumSize(null);
+        jPanel3.setMaximumSize(null);
+        jPanel3.setPreferredSize(new java.awt.Dimension(816,290));
+        
+        jPanel2.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT,30, 23));
+        
+        panelBtn.setLayout(new javax.swing.BoxLayout(panelBtn, javax.swing.BoxLayout.LINE_AXIS));
+        btnBatal.addActionListener(e -> dispose());
+        btnSimpan.addActionListener(e -> simpanData());
+        
+        setLocationRelativeTo(parent);
+    }
+     // Constructor untuk proses ubah
+    public popUpKelas(java.awt.Frame parent, boolean modal, modelKelas k) {
+        this(parent, modal);
+
+        idEdit = k.getIdKelas();
+
+        jLabel1.setText("Ubah Data Kelas");
+        tTingkatan.setText(String.valueOf(k.getTingkat()));
+        tNamaKelas.setText(k.getNamaKelas());
+
+        btnSimpan.setVisible(false);
+        btnUbah.setVisible(true);
+
+        btnUbah.addActionListener(e -> ubahData());
     }
 
+    // Validasi data
+    private boolean valid() {
+        if (tTingkatan.getText().trim().isEmpty()
+                || tNamaKelas.getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                this, "Semua data harus diisi!"
+            );
+            return false;
+        }
+
+        try {
+            int tingkat = Integer.parseInt(tTingkatan.getText().trim());
+
+            if (tingkat < 1 || tingkat > 12) {
+                JOptionPane.showMessageDialog(
+                    this, "Tingkatan harus antara 1 sampai 12!"
+                );
+                return false;
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                this, "Tingkatan harus berupa angka!"
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    // Proses tambah data
+    private void simpanData() {
+        if (!valid()) {
+            return;
+        }
+
+        modelKelas kelas = new modelKelas();
+
+        kelas.setIdKelas();
+        kelas.setTingkat(
+            Integer.parseInt(tTingkatan.getText().trim())
+        );
+        kelas.setNamaKelas(tNamaKelas.getText().trim());
+
+        if (kelas.tambah()) {
+            JOptionPane.showMessageDialog(
+                this, "Data Berhasil Disimpan"
+            );
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                this, "Data Tidak Berhasil Disimpan"
+            );
+        }
+    }
+
+    // Proses ubah data
+    private void ubahData() {
+        if (!valid()) {
+            return;
+        }
+
+        modelKelas kelas = new modelKelas(
+            idEdit,
+            Integer.parseInt(tTingkatan.getText().trim()),
+            tNamaKelas.getText().trim()
+        );
+
+        if (kelas.ubah()) {
+            JOptionPane.showMessageDialog(
+                this, "Data Berhasil Diubah"
+            );
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                this, "Data Tidak Berhasil Diubah"
+            );
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -34,11 +153,11 @@ public class popUpKelas extends javax.swing.JDialog {
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
-        tNIP = new javax.swing.JTextField();
+        tTingkatan = new javax.swing.JTextField();
         jPanel12 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
-        tNamaGuru = new javax.swing.JTextField();
+        tNamaKelas = new javax.swing.JTextField();
         jPanel2 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -48,6 +167,7 @@ public class popUpKelas extends javax.swing.JDialog {
         btnUbah = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(490, 490));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
@@ -64,7 +184,7 @@ public class popUpKelas extends javax.swing.JDialog {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 304, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(485, Short.MAX_VALUE))
+                .addContainerGap(131, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -87,22 +207,34 @@ public class popUpKelas extends javax.swing.JDialog {
         jPanel11.setMinimumSize(new java.awt.Dimension(958, 51));
         jPanel11.setPreferredSize(new java.awt.Dimension(958, 51));
 
-        tNIP.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tTingkatan.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tTingkatan.addActionListener(this::tTingkatanActionPerformed);
 
         javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
         jPanel11.setLayout(jPanel11Layout);
         jPanel11Layout.setHorizontalGroup(
             jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel11Layout.createSequentialGroup()
-                .addComponent(tNIP, javax.swing.GroupLayout.PREFERRED_SIZE, 362, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(596, 596, 596))
+                .addComponent(tTingkatan, javax.swing.GroupLayout.PREFERRED_SIZE, 387, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel11Layout.setVerticalGroup(
             jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tNIP, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(tTingkatan, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
+
+        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
+        jPanel12.setLayout(jPanel12Layout);
+        jPanel12Layout.setHorizontalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 714, Short.MAX_VALUE)
+        );
+        jPanel12Layout.setVerticalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 28, Short.MAX_VALUE)
+        );
 
         jLabel11.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
@@ -111,31 +243,27 @@ public class popUpKelas extends javax.swing.JDialog {
         jLabel11.setIconTextGap(8);
         jLabel11.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
-        jPanel12.setLayout(jPanel12Layout);
-        jPanel12Layout.setHorizontalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 362, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(386, 386, 386))
-        );
-        jPanel12Layout.setVerticalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-        );
-
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
         jPanel8Layout.setHorizontalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, 748, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(jPanel8Layout.createSequentialGroup()
+                .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, 748, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel8Layout.createSequentialGroup()
+                        .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 381, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
         );
         jPanel8Layout.setVerticalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
-                .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
+                .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel8Layout.createSequentialGroup()
+                        .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, 0)))
                 .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -146,7 +274,8 @@ public class popUpKelas extends javax.swing.JDialog {
         jLabel10.setIconTextGap(8);
         jLabel10.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        tNamaGuru.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tNamaKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tNamaKelas.addActionListener(this::tNamaKelasActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -154,11 +283,11 @@ public class popUpKelas extends javax.swing.JDialog {
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(0, 0, 0)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(tNamaGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 362, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 362, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, 388, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tNamaKelas))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -167,7 +296,7 @@ public class popUpKelas extends javax.swing.JDialog {
                 .addGap(24, 24, 24)
                 .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
-                .addComponent(tNamaGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 60, Short.MAX_VALUE))
         );
 
@@ -212,22 +341,30 @@ public class popUpKelas extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(64, 64, 64)
+                .addGap(20, 20, 20)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(330, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
+                .addGap(27, 27, 27)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(35, Short.MAX_VALUE))
+                .addContainerGap(28, Short.MAX_VALUE))
         );
 
         getContentPane().add(jPanel2, java.awt.BorderLayout.SOUTH);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void tNamaKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaKelasActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tNamaKelasActionPerformed
+
+    private void tTingkatanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTingkatanActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tTingkatanActionPerformed
 
     /**
      * @param args the command line arguments
@@ -282,7 +419,7 @@ public class popUpKelas extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel panelBtn;
-    private javax.swing.JTextField tNIP;
-    private javax.swing.JTextField tNamaGuru;
+    private javax.swing.JTextField tNamaKelas;
+    private javax.swing.JTextField tTingkatan;
     // End of variables declaration//GEN-END:variables
 }

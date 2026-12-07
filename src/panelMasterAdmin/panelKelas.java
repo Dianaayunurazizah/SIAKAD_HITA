@@ -3,11 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package panelMasterAdmin;
+
 import models.modelKelas;
 import popUp.popUpKelas;
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
@@ -15,6 +14,8 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
 import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import renderer.aksiRenderer;
@@ -26,62 +27,35 @@ import renderer.teksRenderer;
  * @author ASUS
  */
 public class panelKelas extends javax.swing.JPanel {
-    
-    //renderer kolom aksi , dipakai untuk mendeteksi ikon yang di klik (0=pensil, 1=hapus)
-    private aksiRenderer redererAksi;
+
+    private List<modelKelas> daftarKelas;
 
     /**
      * Creates new form panelKelas
      */
     public panelKelas() {
         initComponents();
-        
+
         iconPanel();
         radiusPanel();
-        setupTabel();
         loadTabel();
-        
-         // klik ikon di kolom Aksi
-        tKelas.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                tKelasMouseClicked(e);
-            }
-        });
-
-//        // pencarian langsung saat mengetik
-//        tCari.getDocument().addDocumentListener(new DocumentListener() {
-//            @Override
-//            public void insertUpdate(DocumentEvent e) {
-//                filterTabel();
-//            }
-//
-//            @Override
-//            public void removeUpdate(DocumentEvent e) {
-//                filterTabel();
-//            }
-//
-//            @Override
-//            public void changedUpdate(DocumentEvent e) {
-//                filterTabel();
-//            }
-//        });
+        pasangKlikAksi();
     }
-    
+
     public void iconPanel() {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
-        
+
         tCari.setOpaque(false);
         tCari.putClientProperty("JTextField.placeholderText", "Cari");
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
     }
-    
+
     public void radiusPanel() {
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
-        panelUtama.putClientProperty("FlatLaf.style", "arc: 15");      
+        panelUtama.putClientProperty("FlatLaf.style", "arc: 15");
     }
 
-    public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
+    public void loadTabel() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -92,10 +66,19 @@ public class panelKelas extends javax.swing.JPanel {
         tabel.addColumn("Tingkat");
         tabel.addColumn("Nama Kelas");
         tabel.addColumn("Aksi");
-        
-        tabel.addRow(new Object[]{1,"1234562026001", "VII",
-        "A",""});
-        
+
+        daftarKelas = new modelKelas().tampilSemua();
+
+        int no = 1;
+
+        for (modelKelas k : daftarKelas) {
+            tabel.addRow(new Object[]{
+                no++,
+                modelKelas.toRomawi(k.getTingkat()),
+                k.getNamaKelas(),
+                ""
+            });
+        }
         tKelas.setModel(tabel);
         setupTabel();
     }
@@ -129,6 +112,73 @@ public class panelKelas extends javax.swing.JPanel {
         tKelas.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tKelas.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tKelas.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
+    }
+
+    private void pasangKlikAksi() {
+        tKelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+
+                int baris = tKelas.rowAtPoint(e.getPoint());
+                int kolom = tKelas.columnAtPoint(e.getPoint());
+
+                if (baris < 0 || kolom != 3) {
+                    return;
+                }
+
+                int x = e.getX() - tKelas.getCellRect(
+                        baris, kolom, false
+                ).x;
+
+                String id = daftarKelas.get(baris).getIdKelas();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+
+    private void ubahData(String id) {
+        for (modelKelas k : daftarKelas) {
+            if (k.getIdKelas().equals(id)) {
+
+                java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+                popUpKelas pop = new popUpKelas(parent, true, k);
+                pop.setVisible(true);
+
+                loadTabel();
+                break;
+            }
+        }
+    }
+
+    private void hapusData(String id) {
+        int jawab = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah Anda yakin ingin menghapus data kelas ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (jawab == JOptionPane.YES_OPTION) {
+
+            modelKelas kelas = new modelKelas(id, 0, null);
+
+            if (kelas.hapus()) {
+                JOptionPane.showMessageDialog(
+                        this, "Data Berhasil Dihapus"
+                );
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this, "Data Gagal Dihapus"
+                );
+            }
+        }
     }
 
     /**
@@ -306,9 +356,8 @@ public class panelKelas extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
-        java.awt.Frame parent = (java.awt.Frame)SwingUtilities.getWindowAncestor(this);
+        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         popUpKelas popUp = new popUpKelas(parent, true);
-        popUp.setLocationRelativeTo(parent);
         popUp.setVisible(true);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
