@@ -35,6 +35,19 @@ public class popUpPengguna extends javax.swing.JDialog {
     public void radiusPanel(){
         tNama.putClientProperty("FlatLaf.style", "arc: 20");
     }
+    
+    public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
+        this(parent, modal);
+        idEdit = p.getIdPengguna();
+        jLabel1.setText("Ubah Data Pengguna");
+        tNama.setText(p.getNamaPengguna());
+        cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
+        tEmail.setText(p.getEmail());
+        cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
+        pPassword.setText("");
+        btnSimpan1.setVisible(false);
+        btnUbah1.setVisible(true);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -350,19 +363,6 @@ public class popUpPengguna extends javax.swing.JDialog {
         } else {
             JOptionPane.showMessageDialog(null, "Data Tidak Berhasil Disimpan");
         }
-    }
-    public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
-        this(parent, modal);
-        idEdit = p.getIdPengguna();
-        jLabel1.setText("Ubah Data Pengguna");
-        tNama.setText(p.getNamaPengguna());
-        cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
-        tEmail.setText(p.getEmail());
-        cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
-        pPassword.setText("");          
-        btnSimpan1.setVisible(false);
-        btnUbah1.setVisible(true);
-    
     }//GEN-LAST:event_btnSimpan1ActionPerformed
 
     private void btnUbah1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbah1ActionPerformed

@@ -285,6 +285,13 @@ public class frameLogin extends javax.swing.JFrame {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
+            UIManager.put("Button.arc", 20);
+            UIManager.put("Component.arc", 15);
+            UIManager.put("TextComponent.arc", 15);
+            UIManager.put("Component.borderwidth", 1);
+            UIManager.put("Component.borderColor", new Color(0xA0A0A0));
+            UIManager.put("PopupMenu.borderCornerRadius", 50);
+            UIManager.put("PopupMenu.background", Color.WHITE);
             UIManager.setLookAndFeel(new FlatLightLaf());
         } catch (Exception e) {
         }

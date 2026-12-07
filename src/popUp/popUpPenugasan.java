@@ -62,8 +62,8 @@ public class popUpPenugasan extends javax.swing.JDialog {
         for (modelKelas k : listKelas) cKelas.addItem(k.getNamaKelas());
 
         cTahun.removeAllItems();
-        listTahun = new modelTahunAjaran().tampilSemua();
-        for (modelTahunAjaran t : listTahun) cTahun.addItem(t.getTahunAjaran());
+        listTahun = new modelTahunAjaran().tampilsemua();
+        for (modelTahunAjaran t : listTahun) cTahun.addItem(t.getNamaTahun());
     }
 
     /**
