@@ -13,38 +13,86 @@ import java.util.Map;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.text.StyleConstants;
+
 /**
  *
  * @author Acer
  */
-public class fotoRenderer extends DefaultTableCellRenderer{
+public class fotoRenderer extends DefaultTableCellRenderer {
+
     private static final int UKURAN = 36;
+    private static final int SKALA = 4;
     private final Map<String, Icon> cache = new HashMap<>();
-    
+
     @Override
     public Component getTableCellRendererComponent(JTable t, Object v,
             boolean sel, boolean foc, int r, int c) {
-        super.getTableCellRendererComponent(t,"",sel,false,r,c);
+        super.getTableCellRendererComponent(t, "", sel, false, r, c);
         setHorizontalAlignment(LEFT);
         setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
         String path = (v == null) ? "" : v.toString();
-        setIcon(cache.computeIfAbsent(path, this::buatIcon));
-        return this;    
+        setIcon(cache.computeIfAbsent(path, p -> buatIcon(p, UKURAN)));
+        return this;
     }
-    
-    private Icon buatIcon(String path) {
-        BufferedImage out = new BufferedImage(UKURAN, UKURAN, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = out.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setClip(new Ellipse2D.Float(0, 0, UKURAN, UKURAN));
-        URL url = path.isEmpty() ? null : getClass().getResource(path);
-        if (url != null) {
-            g.drawImage(new ImageIcon(url).getImage(), 0, 0, UKURAN, UKURAN, null);
+
+    public static Icon buatIcon(String path, int ukuran) {
+        int big = UKURAN * SKALA;
+
+        BufferedImage src = null;
+        if (!path.isEmpty()) {
+            try {
+                java.io.File f = new java.io.File(path);
+                if (f.exists()) {
+                    src = javax.imageio.ImageIO.read(f);
+                }
+            } catch (java.io.IOException e) {
+                // jatuh ke placeholder
+            }
+        }
+
+        // 1. kanvas besar berisi gambar (atau abu-abu)
+        BufferedImage besar = new BufferedImage(big, big, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = besar.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        if (src != null) {
+            int s = Math.min(src.getWidth(), src.getHeight());
+            int x = (src.getWidth() - s) / 2;
+            int y = (src.getHeight() - s) / 2;
+            g.drawImage(src, 0, 0, big, big, x, y, x + s, y + s, null);
         } else {
             g.setColor(new Color(0xD1D5DB));
-            g.fillRect(0, 0, UKURAN, UKURAN);
+            g.fillRect(0, 0, big, big);
         }
+
+        // 2. potong bulat memakai topeng seukuran penuh
+        BufferedImage mask = new BufferedImage(big, big, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D gm = mask.createGraphics();
+        gm.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        gm.setColor(Color.WHITE);
+        gm.fill(new Ellipse2D.Float(0, 0, big, big));
+        gm.dispose();
+
+        g.setComposite(AlphaComposite.DstIn);
+        g.drawImage(mask, 0, 0, null);
         g.dispose();
-        return new ImageIcon(out);
+
+        // 3. perkecil ke ukuran akhir secara bertahap
+        BufferedImage hasil = besar;
+        int w = big;
+        while (w > ukuran) {
+            w = Math.max(ukuran, w / 2);
+            BufferedImage kecil = new BufferedImage(w, w, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = kecil.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.drawImage(hasil, 0, 0, w, w, null);
+            g2.dispose();
+            hasil = kecil;
+        }
+        return new ImageIcon(hasil);
+    }
+
+    public void bersihkanCache() {
+        cache.clear();
     }
 }

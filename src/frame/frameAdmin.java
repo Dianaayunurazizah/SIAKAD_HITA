@@ -96,6 +96,7 @@ public class frameAdmin extends javax.swing.JFrame {
         pFotoProfil.putClientProperty("FlatLaf.style", "arc: 100");
         
         btnDashboard.putClientProperty("FlatLaf.style", "arc: 25");
+        btnMaster.putClientProperty("FlatLaf.style", "arc: 25");
         btnAkademik.putClientProperty("FlatLaf.style", "arc: 25");
         btnAbsensi.putClientProperty("FlatLaf.style", "arc: 25");
         btnLaporan.putClientProperty("FlatLaf.style", "arc: 25");
@@ -1775,10 +1776,11 @@ public class frameAdmin extends javax.swing.JFrame {
          */
         try {
             UIManager.put("Button.arc", 20);
-            UIManager.put("Component.arc", 20);
+            UIManager.put("Component.arc", 15);
+            UIManager.put("TextComponent.arc", 15);
             UIManager.put("Component.borderwidth", 1);
             UIManager.put("Component.borderColor", new Color(0xA0A0A0));
-            UIManager.put("PopupMenu.borderCornerRadius", 50); 
+            UIManager.put("PopupMenu.borderCornerRadius", 50);
             UIManager.put("PopupMenu.background", Color.WHITE);
             UIManager.setLookAndFeel(new FlatLightLaf());
         } catch (UnsupportedLookAndFeelException e) {
