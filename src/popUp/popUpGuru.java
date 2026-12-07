@@ -6,17 +6,16 @@ package popUp;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import helper.foto;
 import java.awt.Color;
-import java.awt.HeadlessException;
-import java.awt.Image;
 import java.awt.Insets;
 import java.io.File;
 import javax.swing.Box;
-import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import models.modelGuru;
 
 /**
  *
@@ -25,6 +24,10 @@ import javax.swing.UnsupportedLookAndFeelException;
 public class popUpGuru extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpGuru.class.getName());
+
+    private String pathFoto = null;
+    private String pathTtd = null;
+    private modelGuru guru;
 
     /**
      * Creates new form popUpGuru
@@ -63,61 +66,84 @@ public class popUpGuru extends javax.swing.JDialog {
     public void setMode(Mode mode) {
         btnSimpan.setVisible(mode == Mode.TAMBAH);
         btnUbah.setVisible(mode == Mode.UBAH);
-        lblJudul.setText(mode == Mode.TAMBAH ? "Tambah Data" : "Ubah Data");
+        lblJudul.setText(mode == Mode.TAMBAH ? "Tambah Data Guru" : "Ubah Data Guru");
+
+        boolean tambah = (mode == mode.TAMBAH);
+        cAkunPengguna.setVisible(tambah);
+        jLabel20.setVisible(tambah);
     }
 
-    void mouseClickedFoto() {
-        try {
-            JFileChooser chooser = new JFileChooser();
-            int result = chooser.showOpenDialog(null);
-            if (result == JFileChooser.APPROVE_OPTION) {
-                File file = chooser.getSelectedFile();
-                if (file != null) {
-                    ImageIcon icon = new ImageIcon(file.toString());
-                    Image image = icon.getImage().getScaledInstance(
-                            lFoto.getWidth(),
-                            lFoto.getHeight(),
-                            Image.SCALE_SMOOTH
-                    );
-                    ImageIcon ic = new ImageIcon(image);
-                    lFoto.setText(null);
-                    lFoto.setIcon(ic);
-                    String filename = file.getAbsolutePath();
-                    tFotoPath.setText(filename);
-                }
-            } else {
-                System.out.println("Pemilihan file dibatalkan oleh pengguna.");
-            }
-        } catch (HeadlessException e) {
-            JOptionPane.showMessageDialog(null, "Error Upload : " + e.getMessage());
+    private void unggahFoto() {
+        String path = pilihGambar(2 * 1024 * 1024); // maks 2 MB
+        if (path != null) {
+            pathFoto = path;
+            foto.preview(lFoto, pathFoto);
         }
     }
 
-    void mouseClickedTTD() {
-        try {
-            JFileChooser chooser = new JFileChooser();
-            int result = chooser.showOpenDialog(null);
-            if (result == JFileChooser.APPROVE_OPTION) {
-                File file = chooser.getSelectedFile();
-                if (file != null) {
-                    ImageIcon icon = new ImageIcon(file.toString());
-                    Image image = icon.getImage().getScaledInstance(
-                            lTTD.getWidth(),
-                            lTTD.getHeight(),
-                            Image.SCALE_SMOOTH
-                    );
-                    ImageIcon ic = new ImageIcon(image);
-                    lTTD.setText(null);
-                    lTTD.setIcon(ic);
-                    String filename = file.getAbsolutePath();
-                    tTTDPath.setText(filename);
-                }
-            } else {
-                System.out.println("Pemilihan file dibatalkan oleh pengguna.");
+    private void unggahTtd() {
+        String path = pilihGambar(1 * 1024 * 1024); // maks 1 MB
+        if (path != null) {
+            // tanda tangan harus PNG (latar transparan)
+            if (!path.toLowerCase().endsWith(".png")) {
+                JOptionPane.showMessageDialog(this, "Tanda tangan harus berformat PNG");
+                return;
             }
-        } catch (HeadlessException e) {
-            JOptionPane.showMessageDialog(null, "Error Upload : " + e.getMessage());
+            pathTtd = path;
+            foto.preview(lTTD, pathTtd);
         }
+    }
+
+    // method bantu di form: buka file chooser, validasi ukuran
+    private String pilihGambar(long maxBytes) {
+        JFileChooser fc = new JFileChooser();
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Gambar (JPG, PNG)", "jpg", "jpeg", "png"));
+
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+
+        File file = fc.getSelectedFile();
+        if (file.length() > maxBytes) {
+            JOptionPane.showMessageDialog(this,
+                    "Ukuran file maksimal " + (maxBytes / 1024 / 1024) + " MB");
+            return null;
+        }
+        return file.getPath();
+    }
+
+    public void setData(modelGuru g) {
+        guru = g;
+
+        tID.setText(g.getIdGuru());
+        pathFoto = g.getFotoGuru();
+        foto.preview(lFoto, pathFoto);
+
+        pathTtd = g.getTtdGuru();
+        foto.preview(lTTD, pathTtd);
+
+        tNIP.setText(g.getNipNiy());
+        tNamaGuru.setText(g.getNamaGuru());
+
+        if ("L".equals(g.getJenisKelamin())) {
+            rbLaki.setSelected(true);
+        } else {
+            rbPerempuan.setSelected(true);
+        }
+
+        tTempatLahir.setText(g.getTmptLahir());
+        tTanggalLahir.setDate(g.getTanggalLahir());
+        tAlamat.setText(g.getAlamat());
+        tNoHP.setText(g.getNoTelepon() == null || g.getNoTelepon().isBlank() ? "-" : g.getNoTelepon());
+        tEmail.setText(g.getAlamat() == null || g.getAlamat().isBlank() ? "-" : g.getEmail());
+        cStatusGuru.setSelectedItem("A".equals(g.getStatus()) ? "Aktif" : "N".equals(g.getStatus()) ? "Nonaktif" : "Cuti");
+    }
+    
+    private boolean berhasil = false;
+
+    public boolean isBerhasil() {
+        return berhasil;
     }
 
     /**
@@ -129,8 +155,11 @@ public class popUpGuru extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        tFotoPath = new javax.swing.JLabel();
+        tPathFoto = new javax.swing.JLabel();
         tTTDPath = new javax.swing.JLabel();
+        gJenisKelamin = new javax.swing.ButtonGroup();
+        tPathTTD = new javax.swing.JLabel();
+        tID = new javax.swing.JLabel();
         panelUtama = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
@@ -199,9 +228,13 @@ public class popUpGuru extends javax.swing.JDialog {
         btnSimpan = new javax.swing.JButton();
         btnUbah = new javax.swing.JButton();
 
-        tFotoPath.setText("jLabel1");
+        tPathFoto.setText("jLabel1");
 
         tTTDPath.setText("jLabel1");
+
+        tPathTTD.setText("jLabel1");
+
+        tID.setText("jLabel1");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(1070, 884));
@@ -376,6 +409,7 @@ public class popUpGuru extends javax.swing.JDialog {
         pLK.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 8, 1, 1));
         pLK.setLayout(new java.awt.BorderLayout());
 
+        gJenisKelamin.add(rbLaki);
         rbLaki.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rbLaki.setText("Laki - Laki");
         rbLaki.setIconTextGap(8);
@@ -387,6 +421,7 @@ public class popUpGuru extends javax.swing.JDialog {
         pPerempuan.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 8, 1, 1));
         pPerempuan.setLayout(new java.awt.BorderLayout());
 
+        gJenisKelamin.add(rbPerempuan);
         rbPerempuan.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rbPerempuan.setText("Perempuan");
         rbPerempuan.setIconTextGap(8);
@@ -464,6 +499,7 @@ public class popUpGuru extends javax.swing.JDialog {
         jScrollPane2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
 
         tAlamat.setColumns(20);
+        tAlamat.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tAlamat.setRows(5);
         jScrollPane2.setViewportView(tAlamat);
 
@@ -544,7 +580,7 @@ public class popUpGuru extends javax.swing.JDialog {
         jPanel29.add(cStatusGuru);
 
         cAkunPengguna.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cAkunPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tidak Dibuat", "Aktif", "Tidak Aktif" }));
+        cAkunPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", "Tidak Dibuat" }));
         jPanel29.add(cAkunPengguna);
 
         jPanel28.add(jPanel29, java.awt.BorderLayout.SOUTH);
@@ -668,6 +704,7 @@ public class popUpGuru extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -677,6 +714,7 @@ public class popUpGuru extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -710,23 +748,189 @@ public class popUpGuru extends javax.swing.JDialog {
 
     private void lFotoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lFotoMouseClicked
         // TODO add your handling code here:
-        mouseClickedFoto();
+        unggahFoto();
     }//GEN-LAST:event_lFotoMouseClicked
 
     private void lTTDMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lTTDMouseClicked
         // TODO add your handling code here:
-        mouseClickedTTD();
+        unggahTtd();
     }//GEN-LAST:event_lTTDMouseClicked
 
     private void btnUnggahFotoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnggahFotoActionPerformed
         // TODO add your handling code here:
-        mouseClickedFoto();
+        unggahFoto();
     }//GEN-LAST:event_btnUnggahFotoActionPerformed
 
     private void btnUnggahTTDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnggahTTDActionPerformed
         // TODO add your handling code here:
-        mouseClickedTTD();
+        unggahTtd();
     }//GEN-LAST:event_btnUnggahTTDActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:  
+        if (tNIP.getText().trim().isEmpty() || tNamaGuru.getText().trim().isEmpty()
+                || tTanggalLahir.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "NIP/NIY, Nama, dan Tanggal Lahir wajib diisi");
+            return;
+        }
+
+        //foto dan tanda tangan wajib diisi
+        if (pathFoto == null || pathTtd == null) {
+            JOptionPane.showMessageDialog(this, "Foto dam tanda tangan wajib diisi !");
+            return;
+        }
+
+        String fotoTersimpan = null;
+        String ttdTersimpan = null;
+
+        try {
+            fotoTersimpan = foto.salin(pathFoto, "foto/guru", "foto");
+            ttdTersimpan = foto.salin(pathTtd, "foto/ttd", "ttd");
+        } catch (Exception e) {
+            foto.hapus(fotoTersimpan);  //bersihkan path jika salah satu gagal
+            JOptionPane.showMessageDialog(this, "Gagal upload file: " + e.getMessage());
+        }
+
+        modelGuru guru = new modelGuru();
+        guru.setIdGuru();
+        guru.setNipNiy(tNIP.getText().trim());
+        guru.setNamaGuru(tNamaGuru.getText().trim());
+        guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
+        guru.setTmptLahir(tTempatLahir.getText().trim());
+        guru.setTanggalLahir(tTanggalLahir.getDate());
+        guru.setAlamat(tAlamat.getText().trim());
+        guru.setNoTelepon(tNoHP.getText().trim());
+        guru.setEmail(tEmail.getText().trim());
+        guru.setFotoGuru(fotoTersimpan);
+        guru.setTtdGuru(ttdTersimpan);
+
+        //Status guru
+        String statusGuru = cStatusGuru.getSelectedItem().toString();
+        String st;
+        switch (statusGuru) {
+            case "Aktif":
+                st = "A";
+                break;
+            case "Nonaktif":
+                st = "N";
+                break;
+            case "Cuti":
+                st = "C";
+                break;
+            default:
+                st = null;
+                break;
+        }
+        guru.setStatus(st);
+
+        // akun pengguna: A, N atau null(tidak dibuat)
+        String akun = cAkunPengguna.getSelectedItem().toString();
+        String opsiAkun = null;
+        if (akun.equals("Aktif")) {
+            opsiAkun = "A";
+        } else if (akun.equals("Nonaktif")) {
+            opsiAkun = "N";
+        }
+        guru.setOpsiAkun(opsiAkun);
+
+        boolean simpan = guru.tambahGuru();
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
+            foto.hapus(fotoTersimpan);
+            foto.hapus(ttdTersimpan);
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        if (tNIP.getText().trim().isEmpty() || tNamaGuru.getText().trim().isEmpty()
+                || tTanggalLahir.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "NIP/NIY, Nama, dan Tanggal Lahir wajib diisi");
+            return;
+        }
+
+        String fotoLama = guru.getFotoGuru();
+        String ttdLama = guru.getTtdGuru();
+
+        String fotoTersimpan = fotoLama;
+        String ttdTersimpan = ttdLama;
+
+        boolean fotoBaru = pathFoto != null && !pathFoto.equals(fotoLama);
+        boolean ttdBaru = pathTtd != null && !pathTtd.equals(ttdLama);
+
+        try {
+            if (fotoBaru) {
+                fotoTersimpan = foto.salin(pathFoto, "foto/guru", "foto");
+            }
+            if (ttdBaru) {
+                ttdTersimpan = foto.salin(pathTtd, "foto/ttd", "ttd");
+            }
+        } catch (Exception e) {
+            if (fotoBaru) {
+                foto.hapus(fotoTersimpan);
+            }
+            JOptionPane.showMessageDialog(this, "Gagal upload file: " + e.getMessage());
+        }
+
+        tID.getText();
+        guru.setNipNiy(tNIP.getText().trim());
+        guru.setNamaGuru(tNamaGuru.getText().trim());
+        guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
+        guru.setTmptLahir(tTempatLahir.getText().trim());
+        guru.setTanggalLahir(tTanggalLahir.getDate());
+        guru.setAlamat(tAlamat.getText().trim());
+        guru.setNoTelepon(tNoHP.getText().trim());
+        guru.setEmail(tEmail.getText().trim());
+        guru.setFotoGuru(fotoTersimpan);
+        guru.setTtdGuru(ttdTersimpan);
+
+        //Status guru
+        String statusGuru = cStatusGuru.getSelectedItem().toString();
+        String st;
+        switch (statusGuru) {
+            case "Aktif":
+                st = "A";
+                break;
+            case "Nonaktif":
+                st = "N";
+                break;
+            case "Cuti":
+                st = "C";
+                break;
+            default:
+                st = null;
+                break;
+        }
+        guru.setStatus(st);
+
+        boolean simpan = guru.ubahGuru();
+        if (simpan == true) {
+            if (fotoBaru && fotoLama != null && fotoLama.startsWith("foto")) {
+                foto.hapus(fotoLama);
+            }
+            if (ttdBaru && ttdLama != null && ttdLama.startsWith("foto")) {
+                foto.hapus(ttdLama);
+            }
+            JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+            berhasil = true;
+            dispose();
+        } else {
+            // update gagal: buang salinan baru dan kembalikan path lama
+            if (fotoBaru) {
+                foto.hapus(fotoTersimpan);
+            }
+            if (ttdBaru) {
+                foto.hapus(ttdTersimpan);
+            }
+            guru.setFotoGuru(fotoLama);
+            guru.setTtdGuru(ttdLama);
+            JOptionPane.showMessageDialog(this, "Data gagal diubah");
+            dispose();
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
@@ -774,6 +978,7 @@ public class popUpGuru extends javax.swing.JDialog {
     private javax.swing.JButton btnUnggahTTD;
     private javax.swing.JComboBox<String> cAkunPengguna;
     private javax.swing.JComboBox<String> cStatusGuru;
+    private javax.swing.ButtonGroup gJenisKelamin;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -829,10 +1034,12 @@ public class popUpGuru extends javax.swing.JDialog {
     private javax.swing.JRadioButton rbPerempuan;
     private javax.swing.JTextArea tAlamat;
     private javax.swing.JTextField tEmail;
-    private javax.swing.JLabel tFotoPath;
+    private javax.swing.JLabel tID;
     private javax.swing.JTextField tNIP;
     private javax.swing.JTextField tNamaGuru;
     private javax.swing.JTextField tNoHP;
+    private javax.swing.JLabel tPathFoto;
+    private javax.swing.JLabel tPathTTD;
     private javax.swing.JLabel tTTDPath;
     private com.toedter.calendar.JDateChooser tTanggalLahir;
     private javax.swing.JTextField tTempatLahir;

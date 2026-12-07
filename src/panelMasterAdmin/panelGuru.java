@@ -13,7 +13,9 @@ import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
+import models.modelGuru;
 import renderer.*;
+import java.util.List;
 import panelDetailAdmin.panelDetailGuru;
 import popUp.popUpGuru;
 
@@ -27,6 +29,7 @@ public class panelGuru extends javax.swing.JPanel {
     private int rowAktif = -1;
     private Timer anim;
     private static final int LEBAR_PANEL = panelDetailGuru.LEBAR + 16; // 16 = jarak kiri
+    private List<modelGuru> daftarGuru;
 
     /**
      * Creates new form panelGuru
@@ -70,8 +73,21 @@ public class panelGuru extends javax.swing.JPanel {
         tabel.addColumn("No Telepon");
         tabel.addColumn("Status");
 
-        tabel.addRow(new Object[]{1, "", "1234562026001", "Diana Ayu Nur Azizah, S.Pd.",
-            "Perempuan", "08599036670", "Aktif", ""});
+        daftarGuru = new modelGuru().tampil((String) cStatus.getSelectedItem());
+
+        int no = 1;
+        for (modelGuru g : daftarGuru) {
+            tabel.addRow(new Object[]{
+                no++,
+                g.getFotoGuru(),
+                g.getNipNiy(),
+                g.getNamaGuru(),
+                "L".equals(g.getJenisKelamin()) ? "Laki - Laki" : "perempuan",
+                g.getNoTelepon(),
+                "A".equals(g.getStatus()) ? "Aktif" : "Nonaktif",
+                "" //kolom aksi
+            });
+        }
 
         tGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -142,35 +158,73 @@ public class panelGuru extends javax.swing.JPanel {
             }
         });
 
-// pasang form detail ke pembungkus
+        // pasang form detail ke pembungkus
         detail = new panelDetailGuru();
         panelDetail.add(detail);
-        detail.setOnTutup(() -> {
-            geser(false);
-            rowAktif = -1;
-            tGuru.clearSelection();
-        });
+        detail.setOnTutup(this::tutupDetail);
 
-// klik baris tabel
-        tGuru.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                int row = tGuru.rowAtPoint(e.getPoint());
-                if (row < 0) {
-                    return;
-                }
+        detail.setOnEdit(() -> {
+            modelGuru g = detail.getGuruAktif();
+            if (g == null) {
+                return;
+            }
+            java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+            popUpGuru dialog = new popUpGuru(parent, true);
+            dialog.setMode(popUpGuru.Mode.UBAH);   // tombol Ubah tampil, Simpan disembunyikan
+            dialog.setData(g);                     // isi form dari data yang diklik
+            dialogGelap.tampilkanDialog(this, dialog);
 
-                if (row == rowAktif && panelDetail.getPreferredSize().width > 0) {
-                    geser(false);            // klik baris yang sama = tutup
-                    rowAktif = -1;
-                    tGuru.clearSelection();
-                } else {
-                    // TODO: isi data detail di sini (menyusul)
-                    geser(true);
-                    rowAktif = row;
+            // setelah dialog ditutup: muat ulang hanya kalau data benar-benar berubah
+            if (dialog.isBerhasil()) {
+                String id = g.getIdGuru();
+                loadTabel();
+
+                // cari guru yang sama di data baru (urutan bisa berubah karena diurutkan menurut nama)
+                for (int i = 0; i < daftarGuru.size(); i++) {
+                    if (daftarGuru.get(i).getIdGuru().equals(id)) {
+                        rowAktif = i;
+                        tGuru.setRowSelectionInterval(i, i);   // pilih lagi barisnya
+                        detail.setData(daftarGuru.get(i));     // detail menampilkan data terbaru
+                        break;
+                    }
                 }
             }
         });
+
+        detail.setOnHapus(() -> {
+            modelGuru g = detail.getGuruAktif();
+            if (g == null) {
+                return;
+            }
+
+            int p = JOptionPane.showConfirmDialog(this,
+                    "Hapus data " + g.getNamaGuru() + " beserta akun penggunanya?\n"
+                    + "Data yang dihapus tidak bisa dikembalikan.",
+                    "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+            if (p != JOptionPane.YES_OPTION) {
+                return;                                    // Tidak atau dialog ditutup
+            }
+
+            String fotoLama = g.getFotoGuru();
+            String ttdLama = g.getTtdGuru();
+
+            if (g.hapusGuru()) {
+                // file dihapus hanya setelah database berhasil (bukan default.jpg)
+                if (fotoLama != null && fotoLama.startsWith("foto")) {
+                    helper.foto.hapus(fotoLama);
+                }
+                if (ttdLama != null && ttdLama.startsWith("foto")) {
+                    helper.foto.hapus(ttdLama);
+                }
+
+                JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
+
+                loadTabel();               // muat ulang tabel
+                tutupDetail();
+            }
+        });
+
     }
 
     private void geser(boolean buka) {
@@ -192,6 +246,18 @@ public class panelGuru extends javax.swing.JPanel {
             revalidate();
         });
         anim.start();
+    }
+
+    private void tutupDetail() {
+        geser(false);
+        rowAktif = -1;
+        tGuru.clearSelection();
+    }
+
+    private void pilihBaris(int row) {
+        rowAktif = row;
+        tGuru.setRowSelectionInterval(row, row);
+        detail.setData(daftarGuru.get(row));
     }
 
     /**
@@ -294,8 +360,9 @@ public class panelGuru extends javax.swing.JPanel {
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Semua", "Tidak Aktif", "Cuti", " " }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Semua", "Nonaktif", "Cuti" }));
         cStatus.setPreferredSize(new java.awt.Dimension(72, 49));
+        cStatus.addActionListener(this::cStatusActionPerformed);
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -361,6 +428,11 @@ public class panelGuru extends javax.swing.JPanel {
         tGuru.setSelectionBackground(new java.awt.Color(234, 242, 254));
         tGuru.setShowHorizontalLines(true);
         tGuru.getTableHeader().setReorderingAllowed(false);
+        tGuru.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tGuruMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tGuru);
         tGuru.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         if (tGuru.getColumnModel().getColumnCount() > 0) {
@@ -410,7 +482,29 @@ public class panelGuru extends javax.swing.JPanel {
         popUpGuru dialog = new popUpGuru(parent, true);
         dialog.setMode(popUpGuru.Mode.TAMBAH);
         dialogGelap.tampilkanDialog(this, dialog);
+        loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void tGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tGuruMouseClicked
+        // TODO add your handling code here:
+        int row = tGuru.rowAtPoint(evt.getPoint());
+        if (row < 0) {
+            return;
+        }
+
+        if (row == rowAktif && panelDetail.getPreferredSize().width > 0) {
+            tutupDetail();
+        } else {
+            geser(true);
+            pilihBaris(row);
+        }
+    }//GEN-LAST:event_tGuruMouseClicked
+
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+        tutupDetail();
+    }//GEN-LAST:event_cStatusActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

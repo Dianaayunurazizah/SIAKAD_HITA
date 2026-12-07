@@ -12,12 +12,14 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+
 /**
  *
  * @author Acer
  */
 public class modelPengguna {
-private String idPengguna,username, namaPengguna, password, role, email, statusAktif;
+
+    private String idPengguna, username, namaPengguna, password, role, email, statusAktif;
 
     public modelPengguna() {
     }
@@ -88,17 +90,24 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
         this.statusAktif = statusAktif;
     }
 
-   
-    
+    //method tambah pengguna biasa
     public boolean tambah() {
+        try (Connection conn = koneksi.getConnection()) {
+            return tambah(conn);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog(null, "Error" + e.getMessage());
+            return false;
+        }
+    }
+
+    //method tambah pengguna yang digunakan bareng dengan menambah data guru dan siswa
+    public boolean tambah(Connection conn) throws SQLException {
         String sql = "INSERT INTO pengguna "
                 + "(id_pengguna, username,nama_pengguna, password, role, email, status_aktif)"
                 + "VALUES (?,?,?, MD5(?),?,?,?)";
-        
-        try{
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idPengguna);
             ps.setString(2, username);
             ps.setString(3, namaPengguna);
@@ -106,33 +115,49 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
             ps.setString(5, role);
             ps.setString(6, email);
             ps.setString(7, statusAktif);
-            
+
             return ps.executeUpdate() > 0;
-            
+
         } catch (SQLException e) {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(null, "Error"+e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(null, "Error" + e.getMessage());
             return false;
         }
     }
-    
+
+    //method untuk membuat akun
+    public static modelPengguna buatAkun(String username, String nama, String password,
+            String role, String email, String statusAktif) {
+
+        modelPengguna p = new modelPengguna();
+        p.setIdPengguna();
+        p.setUsername(username);
+        p.setNamaPengguna(nama);
+        p.setPassword(password);
+        p.setRole(role);
+        p.setEmail(email);
+        p.setStatusAktif(statusAktif);
+
+        return p;
+    }
+
     public boolean ubah() {
         String sql;
-        if(password == null || password.isEmpty()){   //jika password kosong
+        if (password == null || password.isEmpty()) {   //jika password kosong
             sql = "UPDATE pengguna SET "
-                + "username = ?,nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
-                + "WHERE id_pengguna = ?";
-        }else{
-            sql = "UPDATE pengguna SET "       //jika password sudah terisi
-                + "username = ?, nama_pengguna = ?, password = md5(?), role = ?, email = ?, status_aktif = ? "
-                + "WHERE id_pengguna = ?";
+                    + "username = ?,nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
+                    + "WHERE id_pengguna = ?";
+        } else {
+            sql = "UPDATE pengguna SET " //jika password sudah terisi
+                    + "username = ?, nama_pengguna = ?, password = md5(?), role = ?, email = ?, status_aktif = ? "
+                    + "WHERE id_pengguna = ?";
         }
-  
-        try{
+
+        try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-                ps.setString(1, username);
-                ps.setString(2, namaPengguna);
+            ps.setString(1, username);
+            ps.setString(2, namaPengguna);
             if (password != null || password.isEmpty()) {   //jika password kosong
                 ps.setString(3, role);
                 ps.setString(4, email);
@@ -145,41 +170,41 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
                 ps.setString(6, statusAktif);
                 ps.setString(7, idPengguna);
             }
-             
+
             return ps.executeUpdate() > 0;
-            
+
         } catch (SQLException e) {
             return false;
         }
     }
-    
+
     public boolean hapus() {
         String sql = "DELETE FROM pengguna WHERE id_pengguna = ?";
-        
-        try{
+
+        try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
             ps.setString(1, idPengguna);
-            
+
             return ps.executeUpdate() > 0;
-            
+
         } catch (SQLException e) {
             System.out.println("Gagal hapus pengguna: " + e.getMessage());
             return false;
         }
     }
-    
-    public List<modelPengguna>tampilSemua() {
-          List<modelPengguna> daftar = new ArrayList<>();
-          
-          String sql = "SELECT * FROM pengguna ORDER BY nama_pengguna ASC";
-        
-        try{
+
+    public List<modelPengguna> tampilSemua() {
+        List<modelPengguna> daftar = new ArrayList<>();
+
+        String sql = "SELECT * FROM pengguna ORDER BY nama_pengguna ASC";
+
+        try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
-            
+
             while (rs.next()) {
                 modelPengguna pengguna = new modelPengguna(
                         rs.getString("id_pengguna"),
@@ -190,26 +215,26 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
                         rs.getString("email"),
                         rs.getString("status_aktif")
                 );
-                
+
                 daftar.add(pengguna);
             }
-            
+
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
         }
         return daftar;
     }
-    
+
     public boolean login() {
         String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?)";
-        
-        try{
+
+        try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, username);
             ps.setString(2, password);
             ResultSet rs = ps.executeQuery();
-            
+
             if (rs.next()) {
                 Session.idPengguna = rs.getString("id_pengguna");
                 Session.username = rs.getString("username");
@@ -219,11 +244,10 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
                 Session.email = rs.getString("email");
                 Session.statusAktif = rs.getString("status_aktif");
                 return true;
-            }else{
+            } else {
                 return false;
             }
-            
-            
+
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
         }
@@ -231,13 +255,13 @@ private String idPengguna,username, namaPengguna, password, role, email, statusA
     }
 
     public void logout() {
-                Session.idPengguna = null;
-                Session.username = null;
-                Session.namaPengguna = null;
-                Session.password = null;
-                Session.role = null;
-                Session.email = null;
-                Session.statusAktif = null;
+        Session.idPengguna = null;
+        Session.username = null;
+        Session.namaPengguna = null;
+        Session.password = null;
+        Session.role = null;
+        Session.email = null;
+        Session.statusAktif = null;
     }
-} 
 
+}
