@@ -6,12 +6,20 @@ package panelMasterAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import custom.dialogGelap;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelPengguna;
+import models.modelTahunAjaran;
+import popUp.popUpPengguna;
+import popUp.popUpTahun;
 import renderer.aksiRenderer;
 import renderer.headerRenderer;
 import renderer.statusRenderer;
@@ -23,6 +31,8 @@ import renderer.teksRenderer;
  */
 public class panelTahun extends javax.swing.JPanel {
 
+    private List<modelTahunAjaran> daftarTahun;
+
     /**
      * Creates new form panelTahun
      */
@@ -31,8 +41,9 @@ public class panelTahun extends javax.swing.JPanel {
         iconPanel();
         loadTabel();
         radiusPanel();
+        pasangKlikAksi();
     }
-    
+
     public void iconPanel() {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
@@ -63,10 +74,20 @@ public class panelTahun extends javax.swing.JPanel {
         tabel.addColumn("Semester");
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
-        
-        tabel.addRow(new Object[]{1, "2026/2027",
-        "Ganjil","Aktif", ""});
-        
+
+        daftarTahun = new modelTahunAjaran().tampilsemua();
+
+        int no = 1;
+        for (modelTahunAjaran p : daftarTahun) {
+            tabel.addRow(new Object[]{
+                no++,
+                p.getNamaTahun(),
+                "Ga".equals(p.getSemester()) ? "Ganjil" : "Genap",
+                "A".equals(p.getStatus()) ? "Aktif" : "Nonaktif",
+                "" // kolom Aksi
+            });
+        }
+
         tTahun.setModel(tabel);
         setupTabel();
     }
@@ -78,7 +99,7 @@ public class panelTahun extends javax.swing.JPanel {
         tTahun.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 250 , 200, 150, 180};
+        int[] lebar = {50, 250, 200, 150, 180};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
@@ -103,6 +124,55 @@ public class panelTahun extends javax.swing.JPanel {
         tTahun.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
     }
 
+    private void pasangKlikAksi() {
+        tTahun.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tTahun.rowAtPoint(e.getPoint());
+                int kolom = tTahun.columnAtPoint(e.getPoint());
+                if (baris < 0 || kolom != 4) {
+                    return;
+                }
+
+                int x = e.getX() - tTahun.getCellRect(baris, kolom, false).x;
+                String id = daftarTahun.get(baris).getIdTahun();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+
+    private void hapusData(String id) {
+        int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda Yakin Ingin menghapus data ini?", "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (pilih == JOptionPane.YES_OPTION) {
+            modelTahunAjaran p = new modelTahunAjaran(id, null, null, null);
+            if (p.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            }
+        }
+    }
+
+    private void ubahData(String id) {
+        for (modelTahunAjaran p : new modelTahunAjaran().tampilsemua()) {
+            if (p.getIdTahun().equals(id)) {
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                popUpTahun dialog = new popUpTahun(parent, true);
+                dialog.setMode(popUpTahun.Mode.UBAH);
+                dialog.setData(p);
+                dialogGelap.tampilkanDialog(this, dialog);
+                loadTabel();
+                break;
+            }
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -191,6 +261,7 @@ public class panelTahun extends javax.swing.JPanel {
         btnTambah.setMaximumSize(new java.awt.Dimension(240, 56));
         btnTambah.setMinimumSize(new java.awt.Dimension(240, 56));
         btnTambah.setPreferredSize(new java.awt.Dimension(240, 56));
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
         pHeader.add(btnTambah, java.awt.BorderLayout.EAST);
 
         jPanel10.setBackground(new java.awt.Color(255, 255, 255));
@@ -252,6 +323,15 @@ public class panelTahun extends javax.swing.JPanel {
 
         add(panelUtama, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpTahun dialog = new popUpTahun(parent, true);
+        dialog.setMode(popUpTahun.Mode.TAMBAH);
+        dialogGelap.tampilkanDialog(this, dialog);
+        loadTabel();
+    }//GEN-LAST:event_btnTambahActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
