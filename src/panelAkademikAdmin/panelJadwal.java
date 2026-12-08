@@ -153,20 +153,13 @@ import renderer.teksRenderer;
     // Membuka popup untuk mengubah data
     private void ubahData(String id) {
 
-        for (modelJadwal j : daftarJadwal) {
-
+         for (modelJadwal j : new modelJadwal().tampilSemua()) {
             if (j.getIdJadwal().equals(id)) {
-
-                java.awt.Frame parent
-                        = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
-
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
                 popUpJadwal dialog = new popUpJadwal(parent, true, j);
-
                 dialog.setLocationRelativeTo(parent);
                 dialog.setVisible(true);
-
                 loadTabel();
-
                 break;
             }
         }
