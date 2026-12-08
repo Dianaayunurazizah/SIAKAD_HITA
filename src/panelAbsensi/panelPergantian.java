@@ -10,9 +10,15 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelPergantianGuru;
+import popUp.popUpPergantian;
 import renderer.*;
+import java.text.SimpleDateFormat;
+import java.util.List;
 
 /**
  *
@@ -20,6 +26,7 @@ import renderer.*;
  */
 public class panelPergantian extends javax.swing.JPanel {
 
+    private List<modelPergantianGuru> tampilSemua;
     /**
      * Creates new form panelPergantian
      */
@@ -29,6 +36,7 @@ public class panelPergantian extends javax.swing.JPanel {
         radiusPanel();
         loadTabel();
         aturTanggal();
+        pasangKlikAksi();
     }
     
     public void iconPanel() {
@@ -61,7 +69,22 @@ public class panelPergantian extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1,"22/10/2026","Matematika", "M. Abdul Rohman Hamid, S.Pd.", "Diana Ayu Nur Azizah, S.Pd.", "Aktif", ""});
+        tampilSemua = new modelPergantianGuru().tampilSemua();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+
+            int no = 1;
+            for (modelPergantianGuru p : tampilSemua) {
+                String infoJadwal = p.getHari() + ", Jam " + p.getJamKe() + " (" + p.getNamaKelas() + " - " + p.getNamaMapel() + ")";
+                tabel.addRow(new Object[]{
+                no++,
+                    p.getTanggal() != null ? sdf.format(p.getTanggal()) : "-",
+                    infoJadwal,
+                    p.getNamaGuruAsli(),
+                    p.getNamaGuruPengganti(),
+                    p.getKeterangan(),
+                    "" // kolom Aksi
+                });
+            }
         
         tPergantian.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -107,6 +130,53 @@ public class panelPergantian extends javax.swing.JPanel {
         tPergantian.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tPergantian.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tPergantian.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
+    }
+    
+    private void pasangKlikAksi() {
+        tPergantian.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tPergantian.rowAtPoint(e.getPoint());
+                int kolom = tPergantian.columnAtPoint(e.getPoint());
+                if (baris < 0 || kolom != 6) return;
+
+                int x = e.getX() - tPergantian.getCellRect(baris, kolom, false).x;
+                String id = tampilSemua.get(baris).getIdPergantian();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+    
+    private void hapusData(String id) {
+        int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda yakin ingin menghapus data ini?", "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (pilih == JOptionPane.YES_OPTION) {
+            modelPergantianGuru p = new modelPergantianGuru(id, null, null, null, null);
+            if (p.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            }
+        }
+    }
+    
+    private void ubahData(String id) {
+        for (modelPergantianGuru p : tampilSemua) {
+            if (p.getIdPergantian().equals(id)) {
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                popUpPergantian dialog = new popUpPergantian(parent, true, p);
+                dialog.setLocationRelativeTo(parent);
+                dialog.setVisible(true);
+                loadTabel();
+                break;
+            }
+        }
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -255,6 +325,11 @@ public class panelPergantian extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpPergantian dialog = new popUpPergantian(parent, true);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
 

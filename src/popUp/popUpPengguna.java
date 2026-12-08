@@ -360,6 +360,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         boolean simpan = pengguna.tambah();
         if (simpan == true) {
             JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+            dispose();
         } else {
             JOptionPane.showMessageDialog(null, "Data Tidak Berhasil Disimpan");
         }
