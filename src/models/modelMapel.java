@@ -33,7 +33,7 @@ public class modelMapel {
     }
 
     public void setIdMapel() {
-        this.idMapel = UUID.randomUUID().toString();
+        this.idMapel = this.idMapel = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
     public String getNamaMapel() {
