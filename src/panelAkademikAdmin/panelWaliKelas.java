@@ -8,6 +8,8 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
+import javax.swing.SwingUtilities;
+import popUp.popUpWaliKelas;
 
 
 /**
@@ -202,6 +204,10 @@ public class panelWaliKelas extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpWaliKelas dialog = new popUpWaliKelas(parent, true);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
     }//GEN-LAST:event_btnTambahActionPerformed
 
 

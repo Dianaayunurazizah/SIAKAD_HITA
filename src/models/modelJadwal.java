@@ -4,10 +4,296 @@
  */
 package models;
 
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 /**
  *
  * @author Acer
  */
 public class modelJadwal {
-    
+
+    private String idJadwal, hari, idPenugasan, idJamMulai, idJamSelesai;
+
+    private String namaKelas, namaMapel, namaGuru, jam;
+
+    public modelJadwal() {
+    }
+
+    public modelJadwal(String idJadwal, String hari, String idPenugasan, String idJamMulai, String idJamSelesai, String namaKelas, String namaMapel, String namaGuru, String jam) {
+        this.idJadwal = idJadwal;
+        this.hari = hari;
+        this.idPenugasan = idPenugasan;
+        this.idJamMulai = idJamMulai;
+        this.idJamSelesai = idJamSelesai;
+        this.namaKelas = namaKelas;
+        this.namaMapel = namaMapel;
+        this.namaGuru = namaGuru;
+        this.jam = jam;
+    }
+
+    public String getIdJadwal() {
+        return idJadwal;
+    }
+
+    public void setIdJadwal() {
+        this.idJadwal = UUID.randomUUID().toString();
+    }
+    public void setIdJadwal(String idJadwal) {
+        this.idJadwal = idJadwal;
+    }
+
+    public String getHari() {
+        return hari;
+    }
+
+    public void setHari(String hari) {
+        this.hari = hari;
+    }
+
+    public String getIdPenugasan() {
+        return idPenugasan;
+    }
+
+    public void setIdPenugasan(String idPenugasan) {
+        this.idPenugasan = idPenugasan;
+    }
+
+    public String getIdJamMulai() {
+        return idJamMulai;
+    }
+
+    public void setIdMulai(String idMulai) {
+        this.idJamMulai = idMulai;
+    }
+
+    public String getIdJamSelesai() {
+        return idJamSelesai;
+    }
+
+    public void setIdJamSelesai(String idJamSelesai) {
+        this.idJamSelesai = idJamSelesai;
+    }
+
+    public String getNamaKelas() {
+        return namaKelas;
+    }
+
+    public void setNamaKelas(String namaKelas) {
+        this.namaKelas = namaKelas;
+    }
+
+    public String getNamaMapel() {
+        return namaMapel;
+    }
+
+    public void setNamaMapel(String namaMapel) {
+        this.namaMapel = namaMapel;
+    }
+
+    public String getNamaGuru() {
+        return namaGuru;
+    }
+
+    public void setNamaGuru(String namaGuru) {
+        this.namaGuru = namaGuru;
+    }
+
+    public String getJam() {
+        return jam;
+    }
+
+    public void setJam(String jam) {
+        this.jam = jam;
+    }
+
+        // CREATE
+    public boolean tambah() {
+
+        String sql = "INSERT INTO jadwal "
+                + "(id_jadwal, hari, id_penugasan, id_jam_mulai, id_jam_selesai) "
+                + "VALUES (?, ?, ?, ?, ?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idJadwal);
+            ps.setString(2, hari);
+            ps.setString(3, idPenugasan);
+            ps.setString(4, idJamMulai);
+            ps.setString(5, idJamSelesai);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal tambah jadwal: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // UPDATE
+    public boolean ubah() {
+
+        String sql = "UPDATE jadwal SET "
+                + "hari = ?, id_penugasan = ?, "
+                + "id_jam_mulai = ?, id_jam_selesai = ? "
+                + "WHERE id_jadwal = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, hari);
+            ps.setString(2, idPenugasan);
+            ps.setString(3, idJamMulai);
+            ps.setString(4, idJamSelesai);
+            ps.setString(5, idJadwal);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal ubah jadwal: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // DELETE
+    public boolean hapus() {
+
+        String sql = "DELETE FROM jadwal WHERE id_jadwal = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idJadwal);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal hapus jadwal: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // READ
+    public List<modelJadwal> tampilSemua() {
+
+        List<modelJadwal> daftar = new ArrayList<>();
+
+        String sql = "SELECT j.id_jadwal, j.hari, j.id_penugasan, "
+                + "j.id_jam_mulai, j.id_jam_selesai, "
+                + "k.nama_kelas, m.nama_mapel, g.nama_guru, "
+                + "CONCAT(TIME_FORMAT(jm.jam_mulai, '%H.%i'), "
+                + "' - ', TIME_FORMAT(js.jam_selesai, '%H.%i')) AS jam "
+                + "FROM jadwal j "
+                + "JOIN penugasan_guru p ON p.id_penugasan = j.id_penugasan "
+                + "JOIN guru g ON g.id_guru = p.id_guru "
+                + "JOIN mapel m ON m.id_mapel = p.id_mapel "
+                + "JOIN kelas k ON k.id_kelas = p.id_kelas "
+                + "JOIN jam_pelajaran jm ON jm.id_jam = j.id_jam_mulai "
+                + "JOIN jam_pelajaran js ON js.id_jam = j.id_jam_selesai "
+                + "ORDER BY FIELD(j.hari, 'Senin', 'Selasa', 'Rabu', "
+                + "'Kamis', 'Jumat', 'Sabtu'), jm.jam_ke";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+
+                modelJadwal jadwal = new modelJadwal(
+                        rs.getString("id_jadwal"),
+                        rs.getString("hari"),
+                        rs.getString("id_penugasan"),
+                        rs.getString("id_jam_mulai"),
+                        rs.getString("id_jam_selesai"),
+                        rs.getString("nama_kelas"),
+                        rs.getString("nama_mapel"),
+                        rs.getString("nama_guru"),
+                        rs.getString("jam")
+                );
+
+                daftar.add(jadwal);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan jadwal: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    // ComboBox Penugasan Guru
+    public List<String[]> daftarPenugasan() {
+
+        List<String[]> daftar = new ArrayList<>();
+
+        String sql = "SELECT p.id_penugasan, "
+                + "CONCAT(k.nama_kelas, ' - ', m.nama_mapel, "
+                + "' - ', g.nama_guru) AS teks "
+                + "FROM penugasan_guru p "
+                + "JOIN guru g ON g.id_guru = p.id_guru "
+                + "JOIN mapel m ON m.id_mapel = p.id_mapel "
+                + "JOIN kelas k ON k.id_kelas = p.id_kelas "
+                + "JOIN tahun_ajaran t ON t.id_tahun = p.id_tahun "
+                + "WHERE t.status = 'A' "
+                + "ORDER BY k.nama_kelas, m.nama_mapel";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                daftar.add(new String[]{
+                    rs.getString("id_penugasan"),
+                    rs.getString("teks")
+                });
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan penugasan: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    // ComboBox Jam Pelajaran
+    public List<String[]> daftarJam() {
+
+        List<String[]> daftar = new ArrayList<>();
+
+        String sql = "SELECT id_jam, "
+                + "CONCAT('Jam ke-', jam_ke, ' (', "
+                + "TIME_FORMAT(jam_mulai, '%H.%i'), "
+                + "' - ', TIME_FORMAT(jam_selesai, '%H.%i'), ')') AS teks "
+                + "FROM jam_pelajaran ORDER BY jam_ke";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                daftar.add(new String[]{
+                    rs.getString("id_jam"),
+                    rs.getString("teks")
+                });
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan jam: " + e.getMessage());
+        }
+
+        return daftar;
+    }
 }
