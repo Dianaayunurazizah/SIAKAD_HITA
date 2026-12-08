@@ -34,7 +34,6 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         jPanel2 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
-        btnSimpan = new javax.swing.JButton();
         btnUbah = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jPanel3 = new javax.swing.JPanel();
@@ -155,15 +154,6 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
         panelBtn.add(btnBatal);
 
-        btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
-        btnSimpan.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
-        btnSimpan.setText("Simpan");
-        btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
-        btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
-        btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
-        panelBtn.add(btnSimpan);
-
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
         btnUbah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         btnUbah.setForeground(new java.awt.Color(255, 255, 255));
@@ -171,6 +161,7 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -607,13 +598,10 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(pFoto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(pFoto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 13, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -643,6 +631,11 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
@@ -683,7 +676,6 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
-    private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
     private javax.swing.JButton jButton1;
     private javax.swing.JComboBox<String> jComboBox4;
