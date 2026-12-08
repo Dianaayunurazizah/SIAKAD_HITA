@@ -126,7 +126,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
         btnTambah.setIconTextGap(8);
         btnTambah.setMaximumSize(new java.awt.Dimension(216, 49));
         btnTambah.setMinimumSize(new java.awt.Dimension(216, 49));
-        btnTambah.setPreferredSize(new java.awt.Dimension(216, 49));
+        btnTambah.setPreferredSize(new java.awt.Dimension(230, 49));
         btnTambah.addActionListener(this::btnTambahActionPerformed);
         pHeader.add(btnTambah, java.awt.BorderLayout.EAST);
 
@@ -150,7 +150,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
                 .addComponent(cStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 33, Short.MAX_VALUE))
+                .addGap(0, 19, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

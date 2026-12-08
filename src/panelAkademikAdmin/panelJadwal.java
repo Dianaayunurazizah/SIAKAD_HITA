@@ -55,7 +55,6 @@ public class panelJadwal extends javax.swing.JPanel {
             }
         };
         tabel.addColumn("No");
-        tabel.addColumn("ID Jam");
         tabel.addColumn("Hari");
         tabel.addColumn("Jam");
         tabel.addColumn("Kelas");
@@ -63,7 +62,7 @@ public class panelJadwal extends javax.swing.JPanel {
         tabel.addColumn("Guru");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1, "11234", "Selasa",
+        tabel.addRow(new Object[]{1, "Selasa",
         "11.00", "VII A", "Bahasa Indonesia", "Diana Ayu Nur Azizah, S.Pd.", ""});
                 
         tJadwal.setModel(tabel);
@@ -77,24 +76,24 @@ public class panelJadwal extends javax.swing.JPanel {
         tJadwal.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50,120, 90, 180, 90, 180, 260, 100};
+        int[] lebar = {50, 150, 180, 90, 180, 260, 120};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0, 2,3, 4, 7}) {
+        for (int i : new int[]{0,3, 4, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4,5,6}) {
+        for (int i : new int[]{0,1,2,3,4,5}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
-        kolom.getColumn(7).setCellRenderer(aksi);
+        kolom.getColumn(6).setCellRenderer(aksi);
 
         tJadwal.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tJadwal.getTableHeader().setReorderingAllowed(false); //ngunci kolom

@@ -12,7 +12,7 @@
   </Properties>
   <SyntheticProperties>
     <SyntheticProperty name="formSizePolicy" type="int" value="1"/>
-    <SyntheticProperty name="generateCenter" type="boolean" value="false"/>
+    <SyntheticProperty name="generateCenter" type="boolean" value="true"/>
   </SyntheticProperties>
   <AuxValues>
     <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
@@ -60,10 +60,10 @@
           </Border>
         </Property>
         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[1028, 100]"/>
+          <Dimension value="[1054, 100]"/>
         </Property>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[1028, 100]"/>
+          <Dimension value="[1054, 100]"/>
         </Property>
       </Properties>
 
@@ -200,11 +200,10 @@
                           <Font name="Poppins" size="16" style="0"/>
                         </Property>
                         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                          <StringArray count="4">
-                            <StringItem index="0" value="Pilih Role"/>
-                            <StringItem index="1" value="Admin"/>
-                            <StringItem index="2" value="Guru"/>
-                            <StringItem index="3" value="Siswa"/>
+                          <StringArray count="3">
+                            <StringItem index="0" value="Admin"/>
+                            <StringItem index="1" value="Guru"/>
+                            <StringItem index="2" value="Siswa"/>
                           </StringArray>
                         </Property>
                       </Properties>
@@ -365,6 +364,11 @@
               </SubComponents>
             </Container>
             <Container class="javax.swing.JPanel" name="jPanel4">
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                </Property>
+              </Properties>
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
@@ -401,10 +405,12 @@
                           <Font name="Poppins" size="16" style="0"/>
                         </Property>
                         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                          <StringArray count="3">
-                            <StringItem index="0" value="Pilih Status"/>
-                            <StringItem index="1" value=" "/>
+                          <StringArray count="5">
+                            <StringItem index="0" value="Aktif"/>
+                            <StringItem index="1" value="Nonaktif"/>
                             <StringItem index="2" value=" "/>
+                            <StringItem index="3" value=" "/>
+                            <StringItem index="4" value=" "/>
                           </StringArray>
                         </Property>
                       </Properties>
@@ -514,6 +520,9 @@
                   <Dimension value="[138, 44]"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnBatal1ActionPerformed"/>
+              </Events>
             </Component>
             <Component class="javax.swing.JButton" name="btnSimpan1">
               <Properties>
@@ -537,6 +546,9 @@
                   <Dimension value="[138, 44]"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSimpan1ActionPerformed"/>
+              </Events>
             </Component>
             <Component class="javax.swing.JButton" name="btnUbah1">
               <Properties>
@@ -560,6 +572,9 @@
                   <Dimension value="[138, 44]"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUbah1ActionPerformed"/>
+              </Events>
             </Component>
           </SubComponents>
         </Container>

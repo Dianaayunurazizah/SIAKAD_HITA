@@ -197,7 +197,7 @@ public class panelSiswa extends javax.swing.JPanel {
 
         cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cKelas.setForeground(new java.awt.Color(141, 143, 155));
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Kelas", "VII-A", "VII-B", "VII-C", "VIII-A", "VIII-B", "VIIII-C", "IX-A", "IX-B", "IX-C", " " }));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Kelas", " " }));
         cKelas.setPreferredSize(new java.awt.Dimension(180, 49));
         jPanel10.add(cKelas);
 
