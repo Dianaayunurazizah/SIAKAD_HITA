@@ -4,13 +4,23 @@
  */
 package popUp;
 
+import java.util.List;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import models.modelJadwal;
+
 /**
  *
  * @author ASUS
  */
 public class popUpJadwal extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpJadwal.class.getName());
+
+    private List<String> idPenugasan = new ArrayList<>();
+    private List<String> idJam = new ArrayList<>();
+
+    private String idEdit;
 
     /**
      * Creates new form popUpJadwal
@@ -18,6 +28,55 @@ public class popUpJadwal extends javax.swing.JDialog {
     public popUpJadwal(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+
+        btnUbah.setVisible(false);
+
+        isiCombo();
+        btnBatal.addActionListener(e -> dispose());
+    }
+
+    private void isiCombo() {
+
+        cPenugasan.removeAllItems();
+        cPenugasan.addItem("Pilih Penugasan Guru");
+
+        cHari.removeAllItems();
+        cHari.addItem("Pilih Hari");
+
+        String[] hari = {
+            "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
+        };
+
+        for (String h : hari) {
+            cHari.addItem(h);
+        }
+
+        cJamMulai.removeAllItems();
+        cJamMulai.addItem("Pilih Jam Mulai");
+
+        cJamSelesai.removeAllItems();
+        cJamSelesai.addItem("Pilih Jam Selesai");
+
+        modelJadwal model = new modelJadwal();
+
+        idPenugasan.clear();
+
+        List<String[]> daftarPenugasan = model.daftarPenugasan();
+
+        for (String[] data : daftarPenugasan) {
+            idPenugasan.add(data[0]);
+            cPenugasan.addItem(data[1]);
+        }
+
+        idJam.clear();
+
+        List<String[]> daftarJam = model.daftarJam();
+
+        for (String[] data : daftarJam) {
+            idJam.add(data[0]);
+            cJamMulai.addItem(data[1]);
+            cJamSelesai.addItem(data[1]);
+        }
     }
 
     /**
@@ -35,15 +94,15 @@ public class popUpJadwal extends javax.swing.JDialog {
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
-        cWalikelas = new javax.swing.JComboBox<>();
-        cKelas = new javax.swing.JComboBox<>();
+        cPenugasan = new javax.swing.JComboBox<>();
+        cHari = new javax.swing.JComboBox<>();
         jPanel14 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
-        cWalikelas1 = new javax.swing.JComboBox<>();
-        cKelas1 = new javax.swing.JComboBox<>();
+        cJamMulai = new javax.swing.JComboBox<>();
+        cJamSelesai = new javax.swing.JComboBox<>();
         jPanel16 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
@@ -64,7 +123,7 @@ public class popUpJadwal extends javax.swing.JDialog {
         jPanel1.setPreferredSize(new java.awt.Dimension(845, 100));
 
         jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Penugasan Guru");
+        jLabel1.setText("Tambah Data Jadwal");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -106,15 +165,15 @@ public class popUpJadwal extends javax.swing.JDialog {
         jPanel13.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel13.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        cWalikelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cWalikelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Mata Pelajaran", " ", " ", " " }));
-        cWalikelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cWalikelas);
+        cPenugasan.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cPenugasan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "PIlih Penugasan Guru", " ", " ", " ", " ", " " }));
+        cPenugasan.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel13.add(cPenugasan);
 
-        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Guru", " ", " ", " " }));
-        cKelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cKelas);
+        cHari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cHari.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pililh Hari", " ", " ", " " }));
+        cHari.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel13.add(cHari);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
 
@@ -124,7 +183,7 @@ public class popUpJadwal extends javax.swing.JDialog {
 
         jLabel12.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel12.setText("Mata Pelajaran");
+        jLabel12.setText("Penugasan Guru");
         jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel12.setIconTextGap(8);
         jLabel12.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -132,7 +191,7 @@ public class popUpJadwal extends javax.swing.JDialog {
 
         jLabel14.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel14.setText("Guru");
+        jLabel14.setText("Hari");
         jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel14.setIconTextGap(8);
         jLabel14.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -153,15 +212,15 @@ public class popUpJadwal extends javax.swing.JDialog {
         jPanel15.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel15.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        cWalikelas1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cWalikelas1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kelas", " ", " " }));
-        cWalikelas1.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel15.add(cWalikelas1);
+        cJamMulai.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cJamMulai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Jam Mulai", " ", " " }));
+        cJamMulai.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel15.add(cJamMulai);
 
-        cKelas1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tahun Ajaran", " ", " " }));
-        cKelas1.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel15.add(cKelas1);
+        cJamSelesai.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cJamSelesai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Jam Selesai", " ", " ", " " }));
+        cJamSelesai.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel15.add(cJamSelesai);
 
         jPanel10.add(jPanel15, java.awt.BorderLayout.SOUTH);
 
@@ -171,7 +230,7 @@ public class popUpJadwal extends javax.swing.JDialog {
 
         jLabel13.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel13.setText("Kelas");
+        jLabel13.setText("Jam Mulai");
         jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel13.setIconTextGap(8);
         jLabel13.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -179,7 +238,7 @@ public class popUpJadwal extends javax.swing.JDialog {
 
         jLabel15.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel15.setText("Tahun Ajaran");
+        jLabel15.setText("Jam Selesai");
         jLabel15.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel15.setIconTextGap(8);
         jLabel15.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -228,6 +287,7 @@ public class popUpJadwal extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -277,6 +337,108 @@ public class popUpJadwal extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        if (cPenugasan.getSelectedIndex() == 0
+                || cHari.getSelectedIndex() == 0
+                || cJamMulai.getSelectedIndex() == 0
+                || cJamSelesai.getSelectedIndex() == 0) {
+
+            JOptionPane.showMessageDialog(this, "Semua data harus diisi!");
+            return;
+        }
+
+        modelJadwal jadwal = new modelJadwal();
+
+        jadwal.setIdJadwal();
+        jadwal.setHari(cHari.getSelectedItem().toString());
+        jadwal.setIdPenugasan(
+                idPenugasan.get(cPenugasan.getSelectedIndex() - 1)
+        );
+        jadwal.setIdMulai(
+                idJam.get(cJamMulai.getSelectedIndex() - 1)
+        );
+        jadwal.setIdJamSelesai(
+                idJam.get(cJamSelesai.getSelectedIndex() - 1)
+        );
+
+        boolean simpan = jadwal.tambah();
+
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Disimpan");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Disimpan");
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    public popUpJadwal(java.awt.Frame parent, boolean modal, modelJadwal j) {
+        this(parent, modal);
+
+        idEdit = j.getIdJadwal();
+
+        jLabel1.setText("Ubah Data Jadwal");
+
+        cHari.setSelectedItem(j.getHari());
+
+        for (int i = 0; i < idPenugasan.size(); i++) {
+            if (idPenugasan.get(i).equals(j.getIdPenugasan())) {
+                cPenugasan.setSelectedIndex(i + 1);
+                break;
+            }
+        }
+
+        for (int i = 0; i < idJam.size(); i++) {
+            if (idJam.get(i).equals(j.getIdJamMulai())) {
+                cJamMulai.setSelectedIndex(i + 1);
+            }
+
+            if (idJam.get(i).equals(j.getIdJamSelesai())) {
+                cJamSelesai.setSelectedIndex(i + 1);
+            }
+        }
+
+        btnSimpan.setVisible(false);
+        btnUbah.setVisible(true);
+
+        btnUbah.addActionListener(e -> ubahJadwal());
+    }
+
+    private void ubahJadwal() {
+
+        if (cPenugasan.getSelectedIndex() == 0
+                || cHari.getSelectedIndex() == 0
+                || cJamMulai.getSelectedIndex() == 0
+                || cJamSelesai.getSelectedIndex() == 0) {
+
+            JOptionPane.showMessageDialog(this, "Semua data harus diisi!");
+            return;
+        }
+
+        modelJadwal jadwal = new modelJadwal();
+
+        jadwal.setIdJadwal(idEdit);
+        jadwal.setHari(cHari.getSelectedItem().toString());
+        jadwal.setIdPenugasan(
+                idPenugasan.get(cPenugasan.getSelectedIndex() - 1)
+        );
+        jadwal.setIdMulai(
+                idJam.get(cJamMulai.getSelectedIndex() - 1)
+        );
+        jadwal.setIdJamSelesai(
+                idJam.get(cJamSelesai.getSelectedIndex() - 1)
+        );
+
+        boolean ubah = jadwal.ubah();
+
+        if (ubah == true) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Diubah");
+        }
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -318,10 +480,10 @@ public class popUpJadwal extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cKelas1;
-    private javax.swing.JComboBox<String> cWalikelas;
-    private javax.swing.JComboBox<String> cWalikelas1;
+    private javax.swing.JComboBox<String> cHari;
+    private javax.swing.JComboBox<String> cJamMulai;
+    private javax.swing.JComboBox<String> cJamSelesai;
+    private javax.swing.JComboBox<String> cPenugasan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
