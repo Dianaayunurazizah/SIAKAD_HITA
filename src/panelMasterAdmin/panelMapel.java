@@ -6,23 +6,29 @@ package panelMasterAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import custom.dialogGelap;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelMapel;
+import popUp.popUpMapel;
 import renderer.aksiRenderer;
 import renderer.headerRenderer;
 import renderer.statusRenderer;
 import renderer.teksRenderer;
-
+import java.util.List;
+import java.util.ArrayList;
 /**
  *
  * @author ASUS
  */
 public class panelMapel extends javax.swing.JPanel {
-
+private List<modelMapel> daftarMapel = new ArrayList<>();
     /**
      * Creates new form panelMapel
      */
@@ -31,6 +37,7 @@ public class panelMapel extends javax.swing.JPanel {
         iconPanel();
         loadTabel();
         radiusPanel();
+        pasangKlikAksi();
         
     }
     
@@ -60,13 +67,16 @@ public class panelMapel extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1, "Bahasa Indonesia",
-        "Aktif",""});
-        
-        tMapel.setModel(tabel);
-        setupTabel();
+      daftarMapel = new modelMapel().tampilSemua();   // simpan agar bisa dipakai saat klik
+    int no = 1;
+    for (modelMapel m : daftarMapel) {
+    String status = "A".equals(m.getStatusMapel()) ? "Aktif" : "Nonaktif";
+    tabel.addRow(new Object[]{no++, m.getNamaMapel(), status, ""});
     }
 
+    tMapel.setModel(tabel);
+    setupTabel();
+}
     private void setupTabel() { //LETAK ATUR LEBAR KOLMOM DAN MANGGIL RENDERER
         TableColumnModel kolom = tMapel.getColumnModel();
 
@@ -99,6 +109,57 @@ public class panelMapel extends javax.swing.JPanel {
         tMapel.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
     }
     
+    
+     private void pasangKlikAksi() {
+        tMapel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tMapel.rowAtPoint(e.getPoint());
+                int kolom = tMapel.columnAtPoint(e.getPoint());
+                 if (baris < 0 || baris >= daftarMapel.size() || kolom != 3) {
+                return;
+            }
+
+                int x = e.getX() - tMapel.getCellRect(baris, kolom, false).x;
+                String id = daftarMapel.get(baris).getIdMapel();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+     
+      private void hapusData(String id) {
+        int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda Yakin Ingin menghapus data ini?", "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (pilih == JOptionPane.YES_OPTION) {
+            modelMapel m = new modelMapel(id, null, null);
+            if (m.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            }
+        }
+    }
+
+    private void ubahData(String id) {
+        for (modelMapel m : new modelMapel().tampilSemua()) {
+            if (m.getIdMapel().equals(id)) {
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                popUpMapel dialog = new popUpMapel(parent, true);
+                dialog.setMode(popUpMapel.Mode.UBAH);
+                dialog.setData(m);
+                dialogGelap.tampilkanDialog(this, dialog);
+                loadTabel();
+                break;
+            }
+        }
+    }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -197,7 +258,7 @@ public class panelMapel extends javax.swing.JPanel {
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif", "Cuti", " " }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Non Aktif" }));
         cStatus.setPreferredSize(new java.awt.Dimension(72, 49));
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
@@ -260,6 +321,11 @@ public class panelMapel extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+    java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+    popUpMapel dialog = new popUpMapel(parent, true);
+    dialog.setMode(popUpMapel.Mode.TAMBAH);
+    dialogGelap.tampilkanDialog(this, dialog);
+    loadTabel();    
     }//GEN-LAST:event_btnTambahActionPerformed
 
 
