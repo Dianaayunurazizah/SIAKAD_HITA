@@ -4,6 +4,14 @@
  */
 package popUp;
 
+import java.util.List;
+import java.util.UUID;
+import javax.swing.JOptionPane;
+import models.modelGuru;
+import models.modelKelas;
+import models.modelWaliKelas;
+import models.modelTahunAjaran;
+
 /**
  *
  * @author acer
@@ -12,12 +20,44 @@ public class popUpWaliKelas extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpWaliKelas.class.getName());
 
+    private String idEdit;
+    private List<modelGuru> listGuru;
+    private List<modelTahunAjaran> listTahun;
+    private List<modelKelas> listKelas;
     /**
      * Creates new form popUpWaliKelas
      */
     public popUpWaliKelas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        loadComboBox();
+        btnUbah.setVisible(false);
+    }
+    
+    public popUpWaliKelas(java.awt.Frame parent, boolean modal, modelWaliKelas p) {
+        this(parent, modal);
+        idEdit = p.getIdWali();
+        jLabel1.setText("Ubah Data Penugasan Guru");
+        cWalikelas.setSelectedItem(p.getNamaGuru());
+        cTahunAjaran.setSelectedItem(p.getTahunAjaran());
+        cKelas.setSelectedItem(p.getNamaKelas());
+        btnSimpan.setVisible(false);
+        btnUbah.setVisible(true);
+    }
+    
+        //buat manggil combo box dari databse
+    private void loadComboBox() {
+        cWalikelas.removeAllItems();
+        listGuru = new modelGuru().tampil();
+        for (modelGuru g : listGuru) cWalikelas.addItem(g.getNamaGuru());
+
+        cKelas.removeAllItems();
+        listKelas = new modelKelas().tampilSemua();
+        for (modelKelas k : listKelas) cKelas.addItem(k.getNamaKelas());
+
+        cTahunAjaran.removeAllItems();
+        listTahun = new modelTahunAjaran().tampilsemua();
+        for (modelTahunAjaran t : listTahun) cTahunAjaran.addItem(t.getNamaTahun());
     }
 
     /**
@@ -169,6 +209,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         cTahunAjaran.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cTahunAjaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Tahun Ajaran", " ", " " }));
         cTahunAjaran.setPreferredSize(new java.awt.Dimension(765, 31));
+        cTahunAjaran.addActionListener(this::cTahunAjaranActionPerformed);
 
         javax.swing.GroupLayout jPanel29Layout = new javax.swing.GroupLayout(jPanel29);
         jPanel29.setLayout(jPanel29Layout);
@@ -242,6 +283,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         btnBatal.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         panelBtn.add(btnBatal);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
@@ -251,6 +293,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -260,6 +303,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -283,6 +327,49 @@ public class popUpWaliKelas extends javax.swing.JDialog {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        modelWaliKelas wl = new modelWaliKelas(
+                UUID.randomUUID().toString(),
+                listGuru.get(cWalikelas.getSelectedIndex()).getIdGuru(),
+                listKelas.get(cKelas.getSelectedIndex()).getIdKelas(),
+                listTahun.get(cTahunAjaran.getSelectedIndex()).getIdTahun()
+        );
+
+        if (wl.tambah()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Disimpan");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Disimpan");
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void cTahunAjaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunAjaranActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cTahunAjaranActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        modelWaliKelas wl = new modelWaliKelas(
+                idEdit,
+                listGuru.get(cWalikelas.getSelectedIndex()).getIdGuru(),
+                listKelas.get(cKelas.getSelectedIndex()).getIdKelas(),
+                listTahun.get(cTahunAjaran.getSelectedIndex()).getIdTahun()
+        );
+
+        if (wl.ubah()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Diubah");
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
