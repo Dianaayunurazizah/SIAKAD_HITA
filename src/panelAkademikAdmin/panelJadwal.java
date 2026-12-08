@@ -10,64 +10,87 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelJadwal;
+import popUp.popUpJadwal;
 import renderer.aksiRenderer;
 import renderer.headerRenderer;
-import renderer.statusRenderer;
 import renderer.teksRenderer;
 
 /**
  *
  * @author ASUS
  */
-public class panelJadwal extends javax.swing.JPanel {
+  
 
-    /**
-     * Creates new form panelJadwal
-     */
-    public panelJadwal() {
-        initComponents();
-        iconPanel();
-        loadTabel();
-        radiusPanel();
-    }
-    
-    public void iconPanel() {
-        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
+    public class panelJadwal extends javax.swing.JPanel {
 
-        tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        private List<modelJadwal> daftarJadwal;
 
-        btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
-    }
-    
-    public void radiusPanel(){
-        pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
-        panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
-    }
-    
-    public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
-        DefaultTableModel tabel = new DefaultTableModel() {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
+        /**
+         * Creates new form panelJadwal
+         */
+        public panelJadwal() {
+            initComponents();
+            iconPanel();
+            loadTabel();
+            radiusPanel();
+            pasangKlikAksi();
+        }
+
+        public void iconPanel() {
+            iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
+
+            tCari.setOpaque(false);
+            tCari.putClientProperty("JTextField.placeholderText", "Cari");
+
+            btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
+        }
+
+        public void radiusPanel() {
+            pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
+            panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
+        }
+
+        public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
+            DefaultTableModel tabel = new DefaultTableModel() {
+                @Override
+                public boolean isCellEditable(int r, int c) {
+                    return false;
+                }
+            };
+
+            tabel.addColumn("No");
+            tabel.addColumn("Hari");
+            tabel.addColumn("Jam");
+            tabel.addColumn("Kelas");
+            tabel.addColumn("Mata Pelajaran");
+            tabel.addColumn("Guru");
+            tabel.addColumn("Aksi");
+
+            modelJadwal jadwal = new modelJadwal();
+            daftarJadwal = jadwal.tampilSemua();
+
+            for (int i = 0; i < daftarJadwal.size(); i++) {
+                tabel.addRow(new Object[]{
+                    i + 1,
+                    daftarJadwal.get(i).getHari(),
+                    daftarJadwal.get(i).getJam(),
+                    daftarJadwal.get(i).getNamaKelas(),
+                    daftarJadwal.get(i).getNamaMapel(),
+                    daftarJadwal.get(i).getNamaGuru(),
+                    ""
+                });
             }
-        };
-        tabel.addColumn("No");
-        tabel.addColumn("Hari");
-        tabel.addColumn("Jam");
-        tabel.addColumn("Kelas");
-        tabel.addColumn("Mata Pelajaran");
-        tabel.addColumn("Guru");
-        tabel.addColumn("Aksi");
-        
-        tabel.addRow(new Object[]{1, "Selasa",
-        "11.00", "VII A", "Bahasa Indonesia", "Diana Ayu Nur Azizah, S.Pd.", ""});
-                
-        tJadwal.setModel(tabel);
-        setupTabel();
-    }
+
+            tJadwal.setModel(tabel);
+            setupTabel();
+        }
+    
 
     private void setupTabel() { //LETAK ATUR LEBAR KOLMOM DAN MANGGIL RENDERER
         TableColumnModel kolom = tJadwal.getColumnModel();
@@ -83,13 +106,13 @@ public class panelJadwal extends javax.swing.JPanel {
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0,3, 4, 6}) {
+        for (int i : new int[]{0, 3, 4, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4,5}) {
+        for (int i : new int[]{0, 1, 2, 3, 4, 5}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
@@ -99,6 +122,97 @@ public class panelJadwal extends javax.swing.JPanel {
         tJadwal.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tJadwal.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
     }
+
+    // Event klik pada kolom aksi
+    private void pasangKlikAksi() {
+    tJadwal.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseClicked(java.awt.event.MouseEvent e) {
+            int baris = tJadwal.rowAtPoint(e.getPoint());
+            int kolom = tJadwal.columnAtPoint(e.getPoint());
+
+            if (baris < 0 || kolom != 6) {
+                return;
+            }
+
+            int x = e.getX()
+                    - tJadwal.getCellRect(baris, kolom, false).x;
+
+            int barisModel = tJadwal.convertRowIndexToModel(baris);
+            String id = daftarJadwal.get(barisModel).getIdJadwal();
+
+            if (x < 40) {
+                ubahData(id);
+            } else if (x < 80) {
+                hapusData(id);
+            }
+        }
+    });
+}
+
+    // Membuka popup untuk mengubah data
+    private void ubahData(String id) {
+
+        for (modelJadwal j : daftarJadwal) {
+
+            if (j.getIdJadwal().equals(id)) {
+
+                java.awt.Frame parent
+                        = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+
+                popUpJadwal dialog = new popUpJadwal(parent, true, j);
+
+                dialog.setLocationRelativeTo(parent);
+                dialog.setVisible(true);
+
+                loadTabel();
+
+                break;
+            }
+        }
+    }
+
+    // Menghapus data jadwal
+    private void hapusData(String id) {
+
+        int pilih = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah Anda Yakin Ingin menghapus data ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (pilih == JOptionPane.YES_OPTION) {
+
+            // Menggunakan constructor kosong
+            modelJadwal jadwal = new modelJadwal();
+
+            // Mengisi ID jadwal yang akan dihapus
+            jadwal.setIdJadwal(id);
+
+            boolean hapus = jadwal.hapus();
+
+            if (hapus == true) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data Berhasil Dihapus"
+                );
+
+                loadTabel();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data Gagal Dihapus"
+                );
+            }
+        }
+    }
+
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -259,6 +373,15 @@ public class panelJadwal extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+         java.awt.Frame parent =
+            (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+
+    popUpJadwal dialog = new popUpJadwal(parent, true);
+
+    dialog.setLocationRelativeTo(parent);
+    dialog.setVisible(true);
+
+    loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
 
