@@ -6,6 +6,7 @@ package popUp;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import com.github.weisj.jsvg.renderer.output.impl.GraphicsUtil;
 import java.awt.Color;
 import java.awt.Insets;
 import java.util.UUID;
@@ -31,13 +32,22 @@ public class popUpPengguna extends javax.swing.JDialog {
         radiusPanel();
       
     }
-
     public void radiusPanel(){
         tNama.putClientProperty("FlatLaf.style", "arc: 20");
     }
     
-        
-
+    public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
+        this(parent, modal);
+        idEdit = p.getIdPengguna();
+        jLabel1.setText("Ubah Data Pengguna");
+        tNama.setText(p.getNamaPengguna());
+        cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
+        tEmail.setText(p.getEmail());
+        cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
+        pPassword.setText("");
+        btnSimpan1.setVisible(false);
+        btnUbah1.setVisible(true);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -250,6 +260,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         btnBatal1.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal1.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal1.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal1.addActionListener(this::btnBatal1ActionPerformed);
         panelBtn.add(btnBatal1);
 
         btnSimpan1.setBackground(new java.awt.Color(35, 128, 234));
@@ -269,6 +280,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         btnUbah1.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah1.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah1.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah1.addActionListener(this::btnUbah1ActionPerformed);
         panelBtn.add(btnUbah1);
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
@@ -351,35 +363,36 @@ public class popUpPengguna extends javax.swing.JDialog {
         } else {
             JOptionPane.showMessageDialog(null, "Data Tidak Berhasil Disimpan");
         }
-    }
-    public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
-        this(parent, modal);
-        idEdit = p.getIdPengguna();
-        jLabel1.setText("Ubah Data Pengguna");
-        tNama.setText(p.getNamaPengguna());
-        cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
-        tEmail.setText(p.getEmail());
-        cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
-        pPassword.setText("");          
-        btnSimpan1.setVisible(false);
-        btnUbah1.setVisible(true);
-        btnUbah1.addActionListener(e -> ubahPengguna());
-    }
+    }//GEN-LAST:event_btnSimpan1ActionPerformed
 
-    private void ubahPengguna() {
+    private void btnUbah1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbah1ActionPerformed
+        // TODO add your handling code here:
         String peran = cRole.getSelectedItem().toString();
         String rl = "Admin".equals(peran) ? "A" : "Guru".equals(peran) ? "G" : "S";
         String st = "Aktif".equals(cStatus.getSelectedItem().toString()) ? "A" : "N";
 
-        modelPengguna p = new modelPengguna(idEdit, tNama.getText(), tNama.getText(),
-                new String(pPassword.getPassword()), rl, tEmail.getText(), st);
+        modelPengguna p = new modelPengguna(
+                idEdit,
+                tNama.getText(),
+                tNama.getText(),
+                new String(pPassword.getPassword()),
+                rl,
+                tEmail.getText(),
+                st
+        );
+
         if (p.ubah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
             dispose();
         } else {
             JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Diubah");
         }
-    }//GEN-LAST:event_btnSimpan1ActionPerformed
+    }//GEN-LAST:event_btnUbah1ActionPerformed
+
+    private void btnBatal1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatal1ActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatal1ActionPerformed
 
     /**
      * @param args the command line arguments
