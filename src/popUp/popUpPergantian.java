@@ -53,9 +53,15 @@ public class popUpPergantian extends javax.swing.JDialog {
      public popUpPergantian(java.awt.Frame parent, boolean modal, modelPergantianGuru p) {
         this(parent, modal);
         idEdit = p.getIdPergantian();
-        jLabel1.setText("Ubah Data Pergantian Guru");
+        lblJudul.setText("Ubah Data Pergantian Guru");
         tTanggal.setDate(p.getTanggal());
         tKeterangan.setText(p.getKeterangan());
+        for (int i = 0; i < listJadwal.size(); i++) {
+            if (listJadwal.get(i).getIdJadwal().equals(p.getIdJadwal())) {
+                cJadwal.setSelectedIndex(i);
+                break;
+            }
+        }
         cGuruAsli.setSelectedItem(p.getNamaGuruAsli());
         cGuruPengganti.setSelectedItem(p.getNamaGuruPengganti());
         btnSimpan1.setVisible(false);
@@ -67,7 +73,7 @@ public class popUpPergantian extends javax.swing.JDialog {
         cJadwal.removeAllItems();
         listJadwal = new modelJadwal().tampilSemua();
         for (modelJadwal jadwal : listJadwal){
-            cJadwal.addItem(jadwal.getHari() + " | Jam " + jadwal.getJamKe() + " | " + jadwal.getNamaKelas() + " - " + j.getNamaMapel());
+            cJadwal.addItem(jadwal.getHari() + " | Jam " + jadwal.getJam() + " | " + jadwal.getNamaKelas() + " - " + jadwal.getNamaMapel());
         }
 
         cGuruAsli.removeAllItems();
@@ -90,7 +96,7 @@ public class popUpPergantian extends javax.swing.JDialog {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJudul = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
@@ -126,8 +132,8 @@ public class popUpPergantian extends javax.swing.JDialog {
         jPanel1.setMaximumSize(new java.awt.Dimension(1028, 100));
         jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
 
-        jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Pergantian Guru");
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblJudul.setText("Tambah Data Pergantian Guru");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -135,14 +141,14 @@ public class popUpPergantian extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel1)
+                .addComponent(lblJudul)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -394,7 +400,7 @@ public class popUpPergantian extends javax.swing.JDialog {
             return;
         }
         java.sql.Date sqlTanggal = new java.sql.Date(tTanggal.getDate().getTime());
-        modelPenugasanGuru pg = new modelPenugasanGuru(
+        modelPergantianGuru pg = new modelPergantianGuru(
                 idEdit,
                 tKeterangan.getText(),
                 listJadwal.get(cJadwal.getSelectedIndex()).getIdJadwal(),
@@ -454,7 +460,6 @@ public class popUpPergantian extends javax.swing.JDialog {
     private javax.swing.JComboBox<String> cGuruAsli;
     private javax.swing.JComboBox<String> cGuruPengganti;
     private javax.swing.JComboBox<String> cJadwal;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel19;
@@ -473,6 +478,7 @@ public class popUpPergantian extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel panelBtn;
     private javax.swing.JTextField tKeterangan;
     private com.toedter.calendar.JDateChooser tTanggal;

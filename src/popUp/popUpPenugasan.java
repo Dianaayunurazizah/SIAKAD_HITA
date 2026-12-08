@@ -39,7 +39,7 @@ public class popUpPenugasan extends javax.swing.JDialog {
     public popUpPenugasan(java.awt.Frame parent, boolean modal, modelPenugasanGuru p) {
         this(parent, modal);
         idEdit = p.getIdPenugasan();
-        jLabel1.setText("Ubah Data Penugasan Guru");
+        lblJudul.setText("Ubah Data Penugasan Guru");
         cNama.setSelectedItem(p.getNamaGuru());
         cMapel.setSelectedItem(p.getNamaMapel());
         cKelas.setSelectedItem(p.getNamaKelas());
@@ -76,7 +76,7 @@ public class popUpPenugasan extends javax.swing.JDialog {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJudul = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
@@ -110,8 +110,8 @@ public class popUpPenugasan extends javax.swing.JDialog {
         jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
         jPanel1.setPreferredSize(new java.awt.Dimension(900, 100));
 
-        jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Penugasan Guru");
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblJudul.setText("Tambah Data Penugasan Guru");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -119,14 +119,14 @@ public class popUpPenugasan extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel1)
+                .addComponent(lblJudul)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -466,7 +466,6 @@ public class popUpPenugasan extends javax.swing.JDialog {
     private javax.swing.JComboBox<String> cMapel;
     private javax.swing.JComboBox<String> cNama;
     private javax.swing.JComboBox<String> cTahun;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel19;
@@ -481,6 +480,7 @@ public class popUpPenugasan extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel panelBtn;
     // End of variables declaration//GEN-END:variables
 }
