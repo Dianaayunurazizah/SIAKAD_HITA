@@ -18,7 +18,7 @@ import java.util.UUID;
  * @author Acer
  */
 public class modelTahunAjaran {
-    
+
     private String idTahun, namaTahun, semester, status;
 
     public modelTahunAjaran() {
@@ -62,12 +62,12 @@ public class modelTahunAjaran {
     public String getStatus() {
         return status;
     }
-    
-    public boolean tambah(){
+
+    public boolean tambah() {
         String sql = "INSERT INTO tahun_ajaran "
                 + "(id_tahun, nama_tahun, semester, status) "
                 + "VALUES (?, ?, ?, ?)";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -76,15 +76,14 @@ public class modelTahunAjaran {
             ps.setString(2, namaTahun);
             ps.setString(3, semester);
             ps.setString(4, status);
-            
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             System.out.println("error " + e.getMessage());
-            return false;           
+            return false;
         }
-        
-    }
 
+    }
 
     public boolean ubah() {
         String sql = "UPDATE tahun_ajaran SET "
@@ -98,29 +97,29 @@ public class modelTahunAjaran {
             ps.setString(2, semester);
             ps.setString(3, status);
             ps.setString(4, idTahun);
-            
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            return false;           
-        }
-    }
-    
-    public boolean hapus() {
-        String sql = "DELETE FROM tahun_ajaran WHERE id_tahun = ?";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idTahun);
-            
-            return ps.executeUpdate() > 0;
-        } catch (Exception e) {
-            
             return false;
         }
     }
-    
+
+    public boolean hapus() {
+        String sql = "DELETE FROM tahun_ajaran WHERE id_tahun = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idTahun);
+
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+
+            return false;
+        }
+    }
+
     public List<modelTahunAjaran> tampilsemua() {
         List<modelTahunAjaran> daftar = new ArrayList<>();
 
@@ -135,7 +134,7 @@ public class modelTahunAjaran {
                 modelTahunAjaran tahunAjaran = new modelTahunAjaran(
                         rs.getString("id_tahun"),
                         rs.getString("nama_tahun"),
-                        rs.getString("semester"),                   
+                        rs.getString("semester"),
                         rs.getString("status")
                 );
 
@@ -146,5 +145,15 @@ public class modelTahunAjaran {
         }
 
         return daftar;
+    }
+
+    public static String tahunAktif(Connection conn) throws SQLException {
+        String sql = "SELECT id_tahun FROM tahun_ajaran WHERE status = 'A' LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getString("id_tahun");
+            }
+        }
+        throw new SQLException("Tahun ajaran aktif belum diatur");
     }
 }

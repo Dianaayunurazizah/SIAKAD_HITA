@@ -5,6 +5,7 @@
 package models;
 
 import config.koneksi;
+import helper.foto;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -292,27 +293,46 @@ public class modelGuru {
     // hapusAkun = true -> akun pengguna milik guru ini ikut dihapus
     public boolean hapusGuru() {
         Connection conn = null;
+        String pathFoto = null, pathTtd = null, idPenggunaDb = null;
+
         try {
             conn = koneksi.getConnection();
             conn.setAutoCommit(false);
 
-            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM guru WHERE id_guru = ?")) {
+            // 0. Ambil path file dan id pengguna dari database
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT foto_guru, ttd, id_pengguna FROM guru WHERE id_guru = ?")) {
                 ps.setString(1, idGuru);
-                if (ps.executeUpdate() == 0) {
-                    throw new SQLException("Data guru tidak ditemukan");
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new SQLException("Data guru tidak ditemukan");
+                    }
+                    pathFoto = rs.getString("foto_guru");
+                    pathTtd = rs.getString("ttd");
+                    idPenggunaDb = rs.getString("id_pengguna");
                 }
             }
 
-            if (idPengguna != null) {
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "DELETE FROM pengguna WHERE id_pengguna = ? AND role = 'G'")) {
-                    ps.setString(1, idPengguna);
-                    ps.executeUpdate();
-                }
+            // 1. Guru dulu (guru merujuk ke pengguna)
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "DELETE FROM guru WHERE id_guru = ?")) {
+                ps.setString(1, idGuru);
+                ps.executeUpdate();
             }
+
+            // 2. Pengguna
+            modelPengguna.hapus(conn, idPenggunaDb, "G");
 
             conn.commit();
+
+            // 3. File dihapus setelah commit berhasil
+            if (pathFoto != null && !pathFoto.endsWith("default.jpg")) {
+                foto.hapus(pathFoto);
+            }
+            foto.hapus(pathTtd);
+
             return true;
+
         } catch (java.sql.SQLIntegrityConstraintViolationException e) {
             try {
                 if (conn != null) {
@@ -334,6 +354,7 @@ public class modelGuru {
                 ex.printStackTrace();
             }
             e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal menghapus guru: " + e.getMessage());
             return false;
         } finally {
             try {

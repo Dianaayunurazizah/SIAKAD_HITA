@@ -8,6 +8,7 @@ import config.koneksi;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,10 @@ public class modelKelas {
         this.idKelas = UUID.randomUUID().toString();
     }
 
+    public void setIdKelas(String idKelas) {
+        this.idKelas = idKelas;
+    }
+
     public String getNamaKelas() {
         return namaKelas;
     }
@@ -58,7 +63,7 @@ public class modelKelas {
 
     //konversi angka ke romawi 
     private static final String[] ROMAWI = {"",
-        "I", "II", "III", "IV", "V", "VI","VII", "VIII", "IX", "X", "XI", "XII"
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"
     };
 
     public static String toRomawi(int n) {
@@ -143,6 +148,34 @@ public class modelKelas {
             }
         } catch (Exception e) {
             System.out.println("Gagal menampilkan kelas: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    // Mengambil daftar kelas dari database
+    private String label;
+
+    public String getLabel() {
+        return label;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
+    }
+
+    public List<modelKelas> getDaftarKelasLengkap() {
+        List<modelKelas> daftar = new ArrayList<>();
+        String sql = "SELECT id_kelas, CONCAT(tingkat, nama_kelas) AS label "
+                + "FROM kelas ORDER BY tingkat ASC, nama_kelas ASC";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                modelKelas k = new modelKelas();
+                k.setIdKelas(rs.getString("id_kelas"));
+                k.setLabel(rs.getString("label"));
+                daftar.add(k);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return daftar;
     }
