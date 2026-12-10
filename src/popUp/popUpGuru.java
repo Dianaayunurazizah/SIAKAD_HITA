@@ -139,7 +139,7 @@ public class popUpGuru extends javax.swing.JDialog {
         tEmail.setText(g.getAlamat() == null || g.getAlamat().isBlank() ? "-" : g.getEmail());
         cStatusGuru.setSelectedItem("A".equals(g.getStatus()) ? "Aktif" : "N".equals(g.getStatus()) ? "Nonaktif" : "Cuti");
     }
-    
+
     private boolean berhasil = false;
 
     public boolean isBerhasil() {
@@ -786,61 +786,63 @@ public class popUpGuru extends javax.swing.JDialog {
         try {
             fotoTersimpan = foto.salin(pathFoto, "foto/guru", "foto");
             ttdTersimpan = foto.salin(pathTtd, "foto/ttd", "ttd");
+
+            modelGuru guru = new modelGuru();
+            guru.setIdGuru();
+            guru.setNipNiy(tNIP.getText().trim());
+            guru.setNamaGuru(tNamaGuru.getText().trim());
+            guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
+            guru.setTmptLahir(tTempatLahir.getText().trim());
+            guru.setTanggalLahir(tTanggalLahir.getDate());
+            guru.setAlamat(tAlamat.getText().trim());
+            guru.setNoTelepon(tNoHP.getText().trim());
+            guru.setEmail(tEmail.getText().trim());
+            guru.setFotoGuru(fotoTersimpan);
+            guru.setTtdGuru(ttdTersimpan);
+
+            //Status guru
+            String statusGuru = cStatusGuru.getSelectedItem().toString();
+            String st;
+            switch (statusGuru) {
+                case "Aktif":
+                    st = "A";
+                    break;
+                case "Nonaktif":
+                    st = "N";
+                    break;
+                case "Cuti":
+                    st = "C";
+                    break;
+                default:
+                    st = null;
+                    break;
+            }
+            guru.setStatus(st);
+
+            // akun pengguna: A, N atau null(tidak dibuat)
+            String akun = cAkunPengguna.getSelectedItem().toString();
+            String opsiAkun = null;
+            if (akun.equals("Aktif")) {
+                opsiAkun = "A";
+            } else if (akun.equals("Nonaktif")) {
+                opsiAkun = "N";
+            }
+            guru.setOpsiAkun(opsiAkun);
+
+            boolean simpan = guru.tambahGuru();
+            if (simpan == true) {
+                JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
+                foto.hapus(fotoTersimpan);
+                foto.hapus(ttdTersimpan);
+            }
+
         } catch (Exception e) {
             foto.hapus(fotoTersimpan);  //bersihkan path jika salah satu gagal
-            JOptionPane.showMessageDialog(this, "Gagal upload file: " + e.getMessage());
-        }
-
-        modelGuru guru = new modelGuru();
-        guru.setIdGuru();
-        guru.setNipNiy(tNIP.getText().trim());
-        guru.setNamaGuru(tNamaGuru.getText().trim());
-        guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
-        guru.setTmptLahir(tTempatLahir.getText().trim());
-        guru.setTanggalLahir(tTanggalLahir.getDate());
-        guru.setAlamat(tAlamat.getText().trim());
-        guru.setNoTelepon(tNoHP.getText().trim());
-        guru.setEmail(tEmail.getText().trim());
-        guru.setFotoGuru(fotoTersimpan);
-        guru.setTtdGuru(ttdTersimpan);
-
-        //Status guru
-        String statusGuru = cStatusGuru.getSelectedItem().toString();
-        String st;
-        switch (statusGuru) {
-            case "Aktif":
-                st = "A";
-                break;
-            case "Nonaktif":
-                st = "N";
-                break;
-            case "Cuti":
-                st = "C";
-                break;
-            default:
-                st = null;
-                break;
-        }
-        guru.setStatus(st);
-
-        // akun pengguna: A, N atau null(tidak dibuat)
-        String akun = cAkunPengguna.getSelectedItem().toString();
-        String opsiAkun = null;
-        if (akun.equals("Aktif")) {
-            opsiAkun = "A";
-        } else if (akun.equals("Nonaktif")) {
-            opsiAkun = "N";
-        }
-        guru.setOpsiAkun(opsiAkun);
-
-        boolean simpan = guru.tambahGuru();
-        if (simpan == true) {
-            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
-            foto.hapus(fotoTersimpan);
             foto.hapus(ttdTersimpan);
+            JOptionPane.showMessageDialog(this, "Gagal upload file: " + e.getMessage());
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
@@ -855,79 +857,86 @@ public class popUpGuru extends javax.swing.JDialog {
         String fotoLama = guru.getFotoGuru();
         String ttdLama = guru.getTtdGuru();
 
-        String fotoTersimpan = fotoLama;
-        String ttdTersimpan = ttdLama;
-
         boolean fotoBaru = pathFoto != null && !pathFoto.equals(fotoLama);
         boolean ttdBaru = pathTtd != null && !pathTtd.equals(ttdLama);
 
+        String fotoSalinan = null;
+        String ttdSalinan = null;
+
         try {
             if (fotoBaru) {
-                fotoTersimpan = foto.salin(pathFoto, "foto/guru", "foto");
+                fotoSalinan = foto.salin(pathFoto, "foto/guru", "foto");
             }
             if (ttdBaru) {
-                ttdTersimpan = foto.salin(pathTtd, "foto/ttd", "ttd");
+                ttdSalinan = foto.salin(pathTtd, "foto/ttd", "ttd");
+            }
+
+            tID.getText();
+            guru.setNipNiy(tNIP.getText().trim());
+            guru.setNamaGuru(tNamaGuru.getText().trim());
+            guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
+            guru.setTmptLahir(tTempatLahir.getText().trim());
+            guru.setTanggalLahir(tTanggalLahir.getDate());
+            guru.setAlamat(tAlamat.getText().trim());
+            guru.setNoTelepon(tNoHP.getText().trim());
+            guru.setEmail(tEmail.getText().trim());
+            guru.setFotoGuru(fotoBaru ? fotoSalinan : fotoLama);
+            guru.setTtdGuru(ttdBaru ? ttdSalinan : ttdLama);
+
+            //Status guru
+            String statusGuru = cStatusGuru.getSelectedItem().toString();
+            String st;
+            switch (statusGuru) {
+                case "Aktif":
+                    st = "A";
+                    break;
+                case "Nonaktif":
+                    st = "N";
+                    break;
+                case "Cuti":
+                    st = "C";
+                    break;
+                default:
+                    st = null;
+                    break;
+            }
+            guru.setStatus(st);
+
+            boolean simpan = guru.ubahGuru();
+            if (simpan == true) {
+                if (fotoBaru && fotoLama != null && fotoLama.startsWith("foto")) {
+                    foto.hapus(fotoLama);
+                }
+                if (ttdBaru && ttdLama != null && ttdLama.startsWith("foto")) {
+                    foto.hapus(ttdLama);
+                }
+                JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+                berhasil = true;
+                dispose();
+            } else {
+                // update gagal: buang salinan baru dan kembalikan path lama
+                if (fotoSalinan != null) {
+                    foto.hapus(fotoSalinan);
+                }
+                if (ttdSalinan != null) {
+                    foto.hapus(ttdSalinan);
+                }
+                guru.setFotoGuru(fotoLama);
+                guru.setTtdGuru(ttdLama);
+                JOptionPane.showMessageDialog(this, "Data gagal diubah");
+                dispose();
             }
         } catch (Exception e) {
-            if (fotoBaru) {
-                foto.hapus(fotoTersimpan);
+            if (fotoSalinan != null) {
+                foto.hapus(fotoSalinan);
             }
-            JOptionPane.showMessageDialog(this, "Gagal upload file: " + e.getMessage());
-        }
-
-        tID.getText();
-        guru.setNipNiy(tNIP.getText().trim());
-        guru.setNamaGuru(tNamaGuru.getText().trim());
-        guru.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
-        guru.setTmptLahir(tTempatLahir.getText().trim());
-        guru.setTanggalLahir(tTanggalLahir.getDate());
-        guru.setAlamat(tAlamat.getText().trim());
-        guru.setNoTelepon(tNoHP.getText().trim());
-        guru.setEmail(tEmail.getText().trim());
-        guru.setFotoGuru(fotoTersimpan);
-        guru.setTtdGuru(ttdTersimpan);
-
-        //Status guru
-        String statusGuru = cStatusGuru.getSelectedItem().toString();
-        String st;
-        switch (statusGuru) {
-            case "Aktif":
-                st = "A";
-                break;
-            case "Nonaktif":
-                st = "N";
-                break;
-            case "Cuti":
-                st = "C";
-                break;
-            default:
-                st = null;
-                break;
-        }
-        guru.setStatus(st);
-
-        boolean simpan = guru.ubahGuru();
-        if (simpan == true) {
-            if (fotoBaru && fotoLama != null && fotoLama.startsWith("foto")) {
-                foto.hapus(fotoLama);
-            }
-            if (ttdBaru && ttdLama != null && ttdLama.startsWith("foto")) {
-                foto.hapus(ttdLama);
-            }
-            JOptionPane.showMessageDialog(this, "Data berhasil diubah");
-            berhasil = true;
-            dispose();
-        } else {
-            // update gagal: buang salinan baru dan kembalikan path lama
-            if (fotoBaru) {
-                foto.hapus(fotoTersimpan);
-            }
-            if (ttdBaru) {
-                foto.hapus(ttdTersimpan);
+            if (ttdSalinan != null) {
+                foto.hapus(ttdSalinan);
             }
             guru.setFotoGuru(fotoLama);
             guru.setTtdGuru(ttdLama);
-            JOptionPane.showMessageDialog(this, "Data gagal diubah");
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + e.getMessage());
             dispose();
         }
     }//GEN-LAST:event_btnUbahActionPerformed
