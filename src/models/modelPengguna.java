@@ -277,5 +277,58 @@ public class modelPengguna {
         Session.email = null;
         Session.statusAktif = null;
     }
+    
+    public List<modelPengguna> tampilFilter(String kata, String role, String status) {
+        List<modelPengguna> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM pengguna WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+            String keyword = kata.trim();
+            if (keyword.length() < 3) {
+                sql.append(" AND nama_pengguna LIKE ?");
+                param.add(keyword + "%");
+            } else {
+                sql.append(" AND MATCH(nama_pengguna) AGAINST(?)");
+                param.add(keyword);
+            }
+        }
+        if (role != null) {
+            sql.append(" AND role = ?");
+            param.add(role);
+        }
+        if (status != null) {
+            sql.append(" AND status_aktif = ?");
+            param.add(status);
+        }
+        sql.append(" ORDER BY nama_pengguna ASC");
+
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelPengguna pengguna = new modelPengguna(
+                        rs.getString("id_pengguna"),
+                        rs.getString("username"),
+                        rs.getString("nama_pengguna"),
+                        rs.getString("password"),
+                        rs.getString("role"),
+                        rs.getString("email"),
+                        rs.getString("status_aktif")
+                );
+                    daftar.add(pengguna);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data pengguna! " + e.getMessage());
+        }
+        return daftar;
+    }
 
 }

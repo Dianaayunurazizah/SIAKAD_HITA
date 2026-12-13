@@ -10,6 +10,7 @@ import com.github.weisj.jsvg.renderer.output.impl.GraphicsUtil;
 import java.awt.Color;
 import java.awt.Insets;
 import java.util.UUID;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelPengguna;
 
@@ -30,6 +31,8 @@ public class popUpPengguna extends javax.swing.JDialog {
         initComponents();
         btnUbah1.setVisible(false);
         radiusPanel();
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
       
     }
     public void radiusPanel(){

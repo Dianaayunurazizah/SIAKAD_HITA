@@ -4,6 +4,13 @@
  */
 package panelAbsensi;
 
+import card.cardMapel;
+import java.awt.Color;
+import java.awt.GridLayout;
+import java.util.List;
+import javax.swing.JButton;
+import models.modelAbsJam;
+
 /**
  *
  * @author ASUS
@@ -13,8 +20,53 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
     /**
      * Creates new form panelAbsensiMapel
      */
+    private String filterAktif = "BELUM";
     public panelAbsensiMapel() {
         initComponents();
+        containerMapel.setLayout(new GridLayout(0,3,20,20)); // //3 card perbaris
+        loadCard("BELUM");
+    }
+    
+    private void loadCard(String mode) {
+        this.filterAktif = mode;
+        updateWarnaTombol();
+        containerMapel.removeAll();
+
+        modelAbsJam model = new modelAbsJam();
+        List<modelAbsJam> daftar;
+        boolean sudahDiabsen;
+
+        if ("BELUM".equals(mode)) {
+            daftar = model.tampilJadwalBelumDiabsenHariIni();
+            sudahDiabsen = false;
+        } else if ("HARI_INI".equals(mode)) {
+            daftar = model.tampilRekapCard(true);
+            sudahDiabsen = true;
+        } else {
+            daftar = model.tampilRekapCard(false);
+            sudahDiabsen = true;
+        }
+
+        for (modelAbsJam item : daftar) {
+            cardMapel card = new cardMapel(item, sudahDiabsen, () -> loadCard(filterAktif));
+            containerMapel.add(card);
+        }
+
+        containerMapel.revalidate();
+        containerMapel.repaint();
+    }
+    
+    private void updateWarnaTombol() {
+        JButton[] tombol = {btnBelum, btnHariIni, btnSemua};
+        String[] mode = {"BELUM", "HARI_INI", "SEMUA"};
+        
+        for (int i = 0; i < tombol.length; i++) {
+            if (filterAktif.equals(mode[i])) {
+                tombol[i].setForeground(new Color(35, 128, 234));
+            } else {
+                tombol[i].setForeground(new Color(141, 143, 155));
+            }
+        }
     }
 
     /**
@@ -31,11 +83,11 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         panelUtama = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        btnBelum = new javax.swing.JButton();
+        btnHariIni = new javax.swing.JButton();
+        btnSemua = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
-        containerQR = new javax.swing.JPanel();
+        containerMapel = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setLayout(new java.awt.BorderLayout());
@@ -74,22 +126,24 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         jPanel6.setPreferredSize(new java.awt.Dimension(470, 42));
         jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
 
-        jButton1.setForeground(new java.awt.Color(141, 143, 155));
-        jButton1.setText("Belum Diabsen");
-        jButton1.setPreferredSize(new java.awt.Dimension(126, 36));
-        jButton1.setRequestFocusEnabled(false);
-        jPanel6.add(jButton1);
+        btnBelum.setForeground(new java.awt.Color(141, 143, 155));
+        btnBelum.setText("Belum Diabsen");
+        btnBelum.setPreferredSize(new java.awt.Dimension(126, 36));
+        btnBelum.setRequestFocusEnabled(false);
+        btnBelum.addActionListener(this::btnBelumActionPerformed);
+        jPanel6.add(btnBelum);
 
-        jButton3.setForeground(new java.awt.Color(141, 143, 155));
-        jButton3.setText("Hari ini");
-        jButton3.setPreferredSize(new java.awt.Dimension(126, 36));
-        jPanel6.add(jButton3);
+        btnHariIni.setForeground(new java.awt.Color(141, 143, 155));
+        btnHariIni.setText("Hari ini");
+        btnHariIni.setPreferredSize(new java.awt.Dimension(126, 36));
+        btnHariIni.addActionListener(this::btnHariIniActionPerformed);
+        jPanel6.add(btnHariIni);
 
-        jButton4.setForeground(new java.awt.Color(141, 143, 155));
-        jButton4.setText("Semua");
-        jButton4.setPreferredSize(new java.awt.Dimension(126, 36));
-        jButton4.addActionListener(this::jButton4ActionPerformed);
-        jPanel6.add(jButton4);
+        btnSemua.setForeground(new java.awt.Color(141, 143, 155));
+        btnSemua.setText("Semua");
+        btnSemua.setPreferredSize(new java.awt.Dimension(126, 36));
+        btnSemua.addActionListener(this::btnSemuaActionPerformed);
+        jPanel6.add(btnSemua);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -111,36 +165,47 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
 
         jScrollPane2.setBorder(null);
 
-        containerQR.setBackground(new java.awt.Color(255, 255, 255));
+        containerMapel.setBackground(new java.awt.Color(255, 255, 255));
 
-        javax.swing.GroupLayout containerQRLayout = new javax.swing.GroupLayout(containerQR);
-        containerQR.setLayout(containerQRLayout);
-        containerQRLayout.setHorizontalGroup(
-            containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        javax.swing.GroupLayout containerMapelLayout = new javax.swing.GroupLayout(containerMapel);
+        containerMapel.setLayout(containerMapelLayout);
+        containerMapelLayout.setHorizontalGroup(
+            containerMapelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 1137, Short.MAX_VALUE)
         );
-        containerQRLayout.setVerticalGroup(
-            containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        containerMapelLayout.setVerticalGroup(
+            containerMapelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 434, Short.MAX_VALUE)
         );
 
-        jScrollPane2.setViewportView(containerQR);
+        jScrollPane2.setViewportView(containerMapel);
 
         panelUtama.add(jScrollPane2, java.awt.BorderLayout.CENTER);
 
         add(panelUtama, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSemuaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton4ActionPerformed
+        loadCard("SEMUA");
+    }//GEN-LAST:event_btnSemuaActionPerformed
+
+    private void btnBelumActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBelumActionPerformed
+        // TODO add your handling code here:
+        loadCard("BELUM");
+    }//GEN-LAST:event_btnBelumActionPerformed
+
+    private void btnHariIniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHariIniActionPerformed
+        // TODO add your handling code here:
+        loadCard("HARI_INI");
+    }//GEN-LAST:event_btnHariIniActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPanel containerQR;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
+    private javax.swing.JButton btnBelum;
+    private javax.swing.JButton btnHariIni;
+    private javax.swing.JButton btnSemua;
+    private javax.swing.JPanel containerMapel;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel6;

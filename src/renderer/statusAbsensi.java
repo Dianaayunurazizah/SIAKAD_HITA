@@ -10,8 +10,8 @@ import java.awt.Color;
  * @author Acer
  */
 public enum statusAbsensi {
-    HADIR("Hadir", new Color(0xDBEAFE), new Color(0x2563EB)),
-    IZIN("Izin", new Color(0xE0E7FF), new Color(0x4F46E5)),
+    HADIR("Hadir", new Color(0xDCFCE7), new Color(0x16A34A)),
+    IZIN("Izin", new Color(0xFEF3C7), new Color(0xB45309)),
     SAKIT("Sakit", new Color(0xFEF3C7), new Color(0xB45309)),
     ALPA("Alpa", new Color(0xFEE2E2), new Color(0xDC2626));
     

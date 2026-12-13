@@ -7,6 +7,7 @@ package popUp;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelGuru;
 import models.modelJadwal;
@@ -36,6 +37,8 @@ public class popUpPergantian extends javax.swing.JDialog {
         aturTanggal();
         btnUbah1.setVisible(false);
         loadComboBox();
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
     }
     
     private void aturTanggal() {
