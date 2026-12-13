@@ -195,6 +195,20 @@ public class modelPengguna {
         }
     }
 
+    // Dipanggil dari hapusGuru() dan hapusSiswa(), ikut transaction pemanggil.
+    // role: "G" untuk guru, "S" untuk siswa
+    public static boolean hapus(Connection conn, String idPengguna, String role) throws SQLException {
+        if (idPengguna == null) {
+            return false;   // guru/siswa tanpa akun, tidak ada yang dihapus
+        }
+        String sql = "DELETE FROM pengguna WHERE id_pengguna = ? AND role = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idPengguna);
+            ps.setString(2, role);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public List<modelPengguna> tampilSemua() {
         List<modelPengguna> daftar = new ArrayList<>();
 

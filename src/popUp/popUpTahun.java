@@ -90,7 +90,6 @@ public class popUpTahun extends javax.swing.JDialog {
         setMaximumSize(new java.awt.Dimension(833, 482));
         setMinimumSize(new java.awt.Dimension(833, 482));
         setUndecorated(true);
-        setPreferredSize(new java.awt.Dimension(833, 482));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));

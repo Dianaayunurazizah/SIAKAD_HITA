@@ -85,7 +85,6 @@ public class panelGuru extends javax.swing.JPanel {
                 "L".equals(g.getJenisKelamin()) ? "Laki - Laki" : "perempuan",
                 g.getNoTelepon(),
                 "A".equals(g.getStatus()) ? "Aktif" : "Nonaktif",
-                "" //kolom aksi
             });
         }
 

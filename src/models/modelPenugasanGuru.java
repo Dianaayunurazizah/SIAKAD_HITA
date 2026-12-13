@@ -173,7 +173,7 @@ public class modelPenugasanGuru {
     }
          
 //BUAT VIEW UNTUK TAMPILKAN PENUGASAN GURU
-//         CREATE OR REPLACE VIEW view_penugasan_guru AS
+//CREATE OR REPLACE VIEW view_penugasan_guru AS
 //SELECT 
 //    pg.id_penugasan,
 //    pg.id_guru,
@@ -183,7 +183,7 @@ public class modelPenugasanGuru {
 //    pg.id_kelas,
 //    k.nama_kelas,
 //    pg.id_tahun,
-//    ta.tahun_ajaran
+//    CONCAT(ta.nama_tahun, ' (', IF(ta.semester = 'Ga', 'Ganjil', 'Genap'), ')') AS tahun_ajaran
 //FROM penugasan_guru pg
 //JOIN guru g ON pg.id_guru = g.id_guru
 //JOIN mapel m ON pg.id_mapel = m.id_mapel

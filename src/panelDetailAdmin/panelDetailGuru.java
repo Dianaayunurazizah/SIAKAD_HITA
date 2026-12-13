@@ -5,15 +5,9 @@
 package panelDetailAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
-import custom.dialogGelap;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
-import javax.imageio.ImageIO;
-import javax.swing.SwingUtilities;
 import models.modelGuru;
-import popUp.popUpGuru;
 import renderer.fotoRenderer;
 
 /**
@@ -23,7 +17,6 @@ import renderer.fotoRenderer;
 public class panelDetailGuru extends javax.swing.JPanel {
 
     public static final int LEBAR = 384;
-    private Runnable onTutup;
 
     /**
      * Creates new form panelDetailGuru
@@ -63,6 +56,7 @@ public class panelDetailGuru extends javax.swing.JPanel {
         onTutup = r;
     }
     private modelGuru guruAktif;
+    private Runnable onTutup;
     private Runnable onEdit;
     private Runnable onHapus;
 

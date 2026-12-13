@@ -6,19 +6,30 @@ package popUp;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import helper.foto;
 import java.awt.Color;
 import java.awt.Insets;
+import java.io.File;
+import java.util.List;
 import javax.swing.Box;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import models.modelKelas;
+import models.modelSiswa;
 
 /**
  *
  * @author ASUS
  */
 public class popUpSiswa extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpSiswa.class.getName());
+
+    private String pathFoto = null;
+    private modelSiswa siswa;
+    private List<modelKelas> daftarKelas;
 
     /**
      * Creates new form popUpSiswa
@@ -26,23 +37,189 @@ public class popUpSiswa extends javax.swing.JDialog {
     public popUpSiswa(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+
         radiusPanel();
-        
+
+        isiComboKelas();
+
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
         panelBtn.add(Box.createHorizontalStrut(12), 1);
         panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
-    
-    private void radiusPanel(){
+
+    private void radiusPanel() {
         tNISN.putClientProperty("JTextField.placeholderText", "Masukkan NISN");
         tNamaSiswa.putClientProperty("JTextField.placeholderText", "Masukkan Nama Siswa");
         tTempatLahir.putClientProperty("JTextField.placeholderText", "Masukkan Tempat Lahir");
         tEmail.putClientProperty("JTextField.placeholderText", "Masukkan Email");
         tNoHP.putClientProperty("JTextField.placeholderText", "Masukkan No HP");
-        
+
         pLK.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         pPerempuan.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
-        pFoto.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 25));
+        yegtrje.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 25));
+    }
+
+    public enum Mode {
+        TAMBAH, UBAH
+    }
+
+    public void setMode(Mode mode) {
+        btnSimpan.setVisible(mode == Mode.TAMBAH);
+        btnUbah.setVisible(mode == Mode.UBAH);
+        lblJudul.setText(mode == Mode.TAMBAH ? "Tambah Data Siswa" : "Ubah Data Siswa");
+
+        boolean tambah = (mode == mode.TAMBAH);
+        cAkunPengguna.setVisible(tambah);
+        jLabel21.setVisible(tambah);
+    }
+
+    private void unggahFoto() {
+        String path = pilihGambar(2 * 1024 * 1024); // maks 2 MB
+        if (path != null) {
+            pathFoto = path;
+            foto.preview(lFoto, pathFoto);
+        }
+    }
+
+    // method bantu di form: buka file chooser, validasi ukuran
+    private String pilihGambar(long maxBytes) {
+        JFileChooser fc = new JFileChooser();
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Gambar (JPG, PNG)", "jpg", "jpeg", "png"));
+
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+
+        File file = fc.getSelectedFile();
+        if (file.length() > maxBytes) {
+            JOptionPane.showMessageDialog(this,
+                    "Ukuran file maksimal " + (maxBytes / 1024 / 1024) + " MB");
+            return null;
+        }
+        return file.getPath();
+    }
+
+    public void setData(modelSiswa s) {
+        siswa = s;
+
+        tID.setText(s.getIdSiswa());
+        pathFoto = s.getFotoSiswa();
+        foto.preview(lFoto, pathFoto);
+
+        tNISN.setText(s.getNisn());
+        tNamaSiswa.setText(s.getNamaSiswa());
+
+        if ("L".equals(s.getJenisKelamin())) {
+            rbLaki.setSelected(true);
+        } else {
+            rbPerempuan.setSelected(true);
+        }
+
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            if (daftarKelas.get(i).getIdKelas().equals(s.getIdKelas())) {
+                cPilihKelas.setSelectedIndex(i);
+                break;
+            }
+        }
+
+        tTempatLahir.setText(s.getTempatLahir());
+        tTanggalLahir.setDate(s.getTanggalLahir());
+        tAlamat.setText(s.getAlamat());
+        tNoHP.setText(s.getNoTelepon() == null || s.getNoTelepon().isBlank() ? "-" : s.getNoTelepon());
+        tEmail.setText(s.getAlamat() == null || s.getAlamat().isBlank() ? "-" : s.getEmail());
+        cStatusSiswa.setSelectedItem(teksStatus(s.getStatusSiswa()));
+    }
+
+    private boolean berhasil = false;
+
+    public boolean isBerhasil() {
+        return berhasil;
+    }
+
+    private void isiComboKelas() {
+        daftarKelas = new modelKelas().getDaftarKelasLengkap();
+        cPilihKelas.removeAllItems();
+        for (modelKelas k : daftarKelas) {
+            cPilihKelas.addItem(k.getLabel());   // tanpa "Semua"
+        }
+    }
+
+    private String kodeStatus(String teks) {
+        switch (teks) {
+            case "Lulus":
+                return "L";
+            case "Pindah":
+                return "P";
+            case "Keluar":
+                return "K";
+            default:
+                return "A";
+        }
+    }
+
+    private String teksStatus(String kode) {
+        if (kode == null) {
+            return "Aktif";
+        }
+        switch (kode) {
+            case "L":
+                return "Lulus";
+            case "P":
+                return "Pindah";
+            case "K":
+                return "Keluar";
+            default:
+                return "Aktif";
+        }
+    }
+
+    private boolean valid() {
+        if (tNISN.getText().isBlank()) {
+            return gagal("NISN wajib diisi");
+        }
+        if (tNamaSiswa.getText().isBlank()) {
+            return gagal("Nama siswa wajib diisi");
+        }
+        if (!rbLaki.isSelected() && !rbPerempuan.isSelected()) {
+            return gagal("Pilih jenis kelamin");
+        }
+        if (cPilihKelas.getSelectedIndex() < 0) {
+            return gagal("Pilih kelas");
+        }
+        if (tTempatLahir.getText().isBlank()) {
+            return gagal("Tempat lahir wajib diisi");
+        }
+        if (tTanggalLahir.getDate() == null) {
+            return gagal("Tanggal lahir wajib diisi");
+        }
+        if (tAlamat.getText().isBlank()) {
+            return gagal("Alamat wajib diisi");
+        }
+        return true;
+    }
+
+    private boolean gagal(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan);
+        return false;
+    }
+
+    // isi field yang sama untuk tambah dan ubah
+    private void isiDariForm(modelSiswa s) {
+        String noHp = tNoHP.getText().trim();
+        String email = tEmail.getText().trim();
+
+        s.setNisn(tNISN.getText().trim());
+        s.setNamaSiswa(tNamaSiswa.getText().trim());
+        s.setJenisKelamin(rbLaki.isSelected() ? "L" : "P");
+        s.setTempatLahir(tTempatLahir.getText().trim());
+        s.setTanggalLahir(tTanggalLahir.getDate());
+        s.setAlamat(tAlamat.getText().trim());
+        s.setNoTelepon(noHp.isEmpty() ? null : noHp);
+        s.setEmail(email.isEmpty() ? null : email);
+        s.setStatusSiswa(kodeStatus((String) cStatusSiswa.getSelectedItem()));
+        s.setIdKelas(daftarKelas.get(cPilihKelas.getSelectedIndex()).getIdKelas());
     }
 
     /**
@@ -54,8 +231,9 @@ public class popUpSiswa extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tID = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJudul = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -63,8 +241,9 @@ public class popUpSiswa extends javax.swing.JDialog {
         btnUbah = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jPanel3 = new javax.swing.JPanel();
-        pFoto = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
+        yegtrje = new javax.swing.JPanel();
+        lFoto = new javax.swing.JLabel();
+        btnUnggah = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
@@ -100,7 +279,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         jPanel26 = new javax.swing.JPanel();
         jPanel27 = new javax.swing.JPanel();
         tEmail = new javax.swing.JTextField();
-        tNoHP = new com.toedter.calendar.JDateChooser();
+        tNoHP = new javax.swing.JTextField();
         jPanel28 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
@@ -112,17 +291,20 @@ public class popUpSiswa extends javax.swing.JDialog {
         jLabel20 = new javax.swing.JLabel();
         jLabel21 = new javax.swing.JLabel();
 
+        tID.setText("jLabel1");
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(1054, 841));
         setMinimumSize(new java.awt.Dimension(1054, 841));
+        setUndecorated(true);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
         jPanel1.setMaximumSize(new java.awt.Dimension(1028, 100));
         jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
 
-        jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Siswa");
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblJudul.setText("Tambah Data Siswa");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -130,14 +312,14 @@ public class popUpSiswa extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 304, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 304, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(711, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -156,6 +338,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         btnBatal.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         panelBtn.add(btnBatal);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
@@ -165,6 +348,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -174,6 +358,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -207,22 +392,24 @@ public class popUpSiswa extends javax.swing.JDialog {
         jPanel3.setMinimumSize(new java.awt.Dimension(1054, 651));
         jPanel3.setPreferredSize(new java.awt.Dimension(1054, 651));
 
-        pFoto.setPreferredSize(new java.awt.Dimension(189, 238));
+        yegtrje.setPreferredSize(new java.awt.Dimension(189, 238));
+        yegtrje.setLayout(new java.awt.BorderLayout());
 
-        javax.swing.GroupLayout pFotoLayout = new javax.swing.GroupLayout(pFoto);
-        pFoto.setLayout(pFotoLayout);
-        pFotoLayout.setHorizontalGroup(
-            pFotoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 189, Short.MAX_VALUE)
-        );
-        pFotoLayout.setVerticalGroup(
-            pFotoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 238, Short.MAX_VALUE)
-        );
+        lFoto.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lFotoMouseClicked(evt);
+            }
+        });
+        yegtrje.add(lFoto, java.awt.BorderLayout.CENTER);
 
-        jButton1.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(35, 128, 234));
-        jButton1.setText("Unggah Foto");
+        btnUnggah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        btnUnggah.setForeground(new java.awt.Color(35, 128, 234));
+        btnUnggah.setText("Unggah Foto");
+        btnUnggah.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnUnggahMouseClicked(evt);
+            }
+        });
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setPreferredSize(new java.awt.Dimension(946, 263));
@@ -308,7 +495,6 @@ public class popUpSiswa extends javax.swing.JDialog {
         jPanel17.add(jPanel22);
 
         cPilihKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cPilihKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         jPanel17.add(cPilihKelas);
 
         jPanel16.add(jPanel17, java.awt.BorderLayout.SOUTH);
@@ -390,6 +576,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         jScrollPane2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
 
         tAlamat.setColumns(20);
+        tAlamat.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tAlamat.setRows(5);
         jScrollPane2.setViewportView(tAlamat);
 
@@ -460,11 +647,11 @@ public class popUpSiswa extends javax.swing.JDialog {
         jPanel30.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
         cStatusSiswa.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatusSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", "Cuti" }));
+        cStatusSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Lulus", "Pindah", "Keluar" }));
         jPanel30.add(cStatusSiswa);
 
         cAkunPengguna.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cAkunPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tidak Dibuat", "Aktif", "Tidak Aktif" }));
+        cAkunPengguna.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", "Tidak Dibuat" }));
         jPanel30.add(cAkunPengguna);
 
         jPanel29.add(jPanel30, java.awt.BorderLayout.SOUTH);
@@ -495,8 +682,8 @@ public class popUpSiswa extends javax.swing.JDialog {
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pFoto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(yegtrje, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUnggah, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jPanel6, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 759, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -511,9 +698,9 @@ public class popUpSiswa extends javax.swing.JDialog {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(pFoto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(yegtrje, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnUnggah, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 263, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
@@ -532,6 +719,106 @@ public class popUpSiswa extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        if (!valid()) {
+            return;
+        }
+
+        String fotoBaru = null;
+        try {
+            fotoBaru = foto.salin(pathFoto, "foto/siswa", "siswa");
+
+            modelSiswa s = new modelSiswa();
+            s.setIdSiswa();                      // UUID baru
+            isiDariForm(s);
+            s.setFotoSiswa(fotoBaru);
+
+            String akun = cAkunPengguna.getSelectedItem().toString();
+            String opsiAkun = null;
+            if (akun.equals("Aktif")) {
+                opsiAkun = "A";
+            } else if (akun.equals("Nonaktif")) {
+                opsiAkun = "N";
+            }
+            s.setOpsiAkun(opsiAkun);
+
+            if (s.tambahSiswa()) {               // pengguna + QR + siswa + riwayat, satu transaction
+                berhasil = true;
+                JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+                dispose();
+            } else {
+                if (fotoBaru != null) {
+                    foto.hapus(fotoBaru);   // database gagal, salinan foto dibuang
+                }
+                JOptionPane.showMessageDialog(this, "Data Gagal Disimpan");          // database gagal, salinan foto dibuang
+            }
+        } catch (Exception e) {
+            if (fotoBaru != null) {
+                foto.hapus(fotoBaru);       // null kalau salin() sendiri yang gagal
+            }
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + e.getMessage());
+            dispose();
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void lFotoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lFotoMouseClicked
+        // TODO add your handling code here:
+        unggahFoto();
+    }//GEN-LAST:event_lFotoMouseClicked
+
+    private void btnUnggahMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnUnggahMouseClicked
+        // TODO add your handling code here:
+        unggahFoto();
+    }//GEN-LAST:event_btnUnggahMouseClicked
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        if (!valid()) {
+            return;
+        }
+
+        String fotoLama = siswa.getFotoSiswa();
+        boolean fotoBaru = pathFoto != null && !pathFoto.equals(fotoLama);
+        String fotoSalinan = null;
+
+        try {
+            if (fotoBaru) {
+                fotoSalinan = foto.salin(pathFoto, "foto/siswa", "siswa");
+            }
+
+            isiDariForm(siswa);                       // objek lama, bukan new modelSiswa()
+            siswa.setFotoSiswa(fotoBaru ? fotoSalinan : fotoLama);
+
+            if (siswa.ubahSiswa()) {
+                if (fotoBaru && fotoLama != null && fotoLama.startsWith("foto")) {
+                    foto.hapus(fotoLama);
+                }
+                berhasil = true;
+                JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+                dispose();
+            } else {
+                if (fotoSalinan != null) {
+                    foto.hapus(fotoSalinan);
+                }
+                siswa.setFotoSiswa(fotoLama);
+                JOptionPane.showMessageDialog(this, "Data gagal diubah");
+            }
+        } catch (Exception e) {
+            if (fotoSalinan != null) {
+                foto.hapus(fotoSalinan);
+            }
+            siswa.setFotoSiswa(fotoLama);
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Gagal mengubah: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -547,7 +834,7 @@ public class popUpSiswa extends javax.swing.JDialog {
             UIManager.put("TextComponent.arc", 15);
             UIManager.put("Component.borderwidth", 1);
             UIManager.put("Component.borderColor", new Color(0xA0A0A0));
-            UIManager.put("PopupMenu.borderCornerRadius", 50); 
+            UIManager.put("PopupMenu.borderCornerRadius", 50);
             UIManager.put("PopupMenu.background", Color.WHITE);
             UIManager.setLookAndFeel(new FlatLightLaf());
         } catch (UnsupportedLookAndFeelException e) {
@@ -574,11 +861,10 @@ public class popUpSiswa extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
+    private javax.swing.JButton btnUnggah;
     private javax.swing.JComboBox<String> cAkunPengguna;
     private javax.swing.JComboBox<String> cPilihKelas;
     private javax.swing.JComboBox<String> cStatusSiswa;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel13;
@@ -615,7 +901,8 @@ public class popUpSiswa extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JPanel pFoto;
+    private javax.swing.JLabel lFoto;
+    private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel pLK;
     private javax.swing.JPanel pPerempuan;
     private javax.swing.JPanel panelBtn;
@@ -623,10 +910,12 @@ public class popUpSiswa extends javax.swing.JDialog {
     private javax.swing.JRadioButton rbPerempuan;
     private javax.swing.JTextArea tAlamat;
     private javax.swing.JTextField tEmail;
+    private javax.swing.JLabel tID;
     private javax.swing.JTextField tNISN;
     private javax.swing.JTextField tNamaSiswa;
-    private com.toedter.calendar.JDateChooser tNoHP;
+    private javax.swing.JTextField tNoHP;
     private com.toedter.calendar.JDateChooser tTanggalLahir;
     private javax.swing.JTextField tTempatLahir;
+    private javax.swing.JPanel yegtrje;
     // End of variables declaration//GEN-END:variables
 }

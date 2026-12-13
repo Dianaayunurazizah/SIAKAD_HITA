@@ -4,6 +4,10 @@
  */
 package panelPengaturanAdmin;
 
+import javax.swing.SwingUtilities;
+import popUp.popUpPengguna;
+import popUp.popUpProfilSekolah;
+
 /**
  *
  * @author ASUS
@@ -29,7 +33,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         lSelamatNama = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        btnTambah = new javax.swing.JButton();
+        btnUbah = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         pProfilSekolah = new javax.swing.JPanel();
@@ -129,14 +133,15 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel3.setForeground(new java.awt.Color(106, 109, 127));
         jLabel3.setText("Identitas, alamat, dan kontak sekolah. Data ini dipakai di kop Laporan");
 
-        btnTambah.setBackground(new java.awt.Color(35, 127, 234));
-        btnTambah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        btnTambah.setForeground(new java.awt.Color(255, 255, 255));
-        btnTambah.setText("Ubah Data");
-        btnTambah.setIconTextGap(8);
-        btnTambah.setMaximumSize(new java.awt.Dimension(216, 49));
-        btnTambah.setMinimumSize(new java.awt.Dimension(216, 49));
-        btnTambah.setPreferredSize(new java.awt.Dimension(216, 49));
+        btnUbah.setBackground(new java.awt.Color(35, 127, 234));
+        btnUbah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        btnUbah.setForeground(new java.awt.Color(255, 255, 255));
+        btnUbah.setText("Ubah Data");
+        btnUbah.setIconTextGap(8);
+        btnUbah.setMaximumSize(new java.awt.Dimension(216, 49));
+        btnUbah.setMinimumSize(new java.awt.Dimension(216, 49));
+        btnUbah.setPreferredSize(new java.awt.Dimension(216, 49));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -147,7 +152,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                     .addComponent(lSelamatNama, javax.swing.GroupLayout.PREFERRED_SIZE, 517, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 316, Short.MAX_VALUE)
-                .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -155,7 +160,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(lSelamatNama, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -259,20 +264,19 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pProfilSekolahLayout.createSequentialGroup()
                                         .addComponent(jLabel5)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jLabel9)))))
-                        .addContainerGap())
-                    .addGroup(pProfilSekolahLayout.createSequentialGroup()
-                        .addGap(9, 9, 9)
-                        .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jLabel9))))
                             .addGroup(pProfilSekolahLayout.createSequentialGroup()
-                                .addComponent(jLabel6)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addGroup(pProfilSekolahLayout.createSequentialGroup()
+                                .addGap(9, 9, 9)
                                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel8)
-                                    .addComponent(jLabel7))
-                                .addGap(0, 0, Short.MAX_VALUE)))
+                                    .addGroup(pProfilSekolahLayout.createSequentialGroup()
+                                        .addComponent(jLabel6)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addGroup(pProfilSekolahLayout.createSequentialGroup()
+                                        .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel8)
+                                            .addComponent(jLabel7))
+                                        .addGap(0, 0, Short.MAX_VALUE)))))
                         .addContainerGap())))
             .addGroup(pProfilSekolahLayout.createSequentialGroup()
                 .addGap(94, 94, 94)
@@ -305,9 +309,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                     .addComponent(jLabel5)
                     .addComponent(jLabel9))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel8)
-                    .addComponent(jLabel10))
+                .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel8))
                 .addGap(18, 18, 18)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
@@ -742,9 +746,17 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpProfilSekolah dialog = new popUpProfilSekolah(parent, true);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_btnUbahActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnTambah;
+    private javax.swing.JButton btnUbah;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
