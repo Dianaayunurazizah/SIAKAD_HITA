@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
@@ -43,6 +44,8 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         aturTanggal();
         btnUbah.setVisible(false);
         tTanggal.setDate(new Date());
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
     }
     
     public void iconPanel() {

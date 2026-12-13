@@ -9,6 +9,7 @@ import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.Box;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
@@ -39,6 +40,8 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         setupTabel();
         loadJadwal();
         setMode(Mode.TAMBAH);
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
     }
     
     public void iconPanel() {
