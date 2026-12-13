@@ -149,7 +149,47 @@ public class modelMapel {
         }
         return false;
     }         
-         
+    
+    //gunakan index reguler (biasa) dengan query 
+    //ALTER TABLE mapel ADD INDEX nama_mapel(nama_mapel);
+        public List<modelMapel> tampilFilter(String kata, String status) {
+        List<modelMapel> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM mapel WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+                sql.append(" AND nama_mapel LIKE ?");
+                param.add(kata.trim() + "%");
+             
+        }
+        if (status != null) {
+            sql.append(" AND status_mapel = ?");
+            param.add(status);
+        }
+        sql.append(" ORDER BY nama_mapel ASC");
+
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelMapel mapel = new modelMapel(
+                            rs.getString("id_mapel"),
+                            rs.getString("nama_mapel"),
+                            rs.getString("status_mapel")
+                    );
+                    daftar.add(mapel);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data mapel! " + e.getMessage());
+        }
+        return daftar;
+    }    
     
 }
 

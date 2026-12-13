@@ -45,7 +45,7 @@ private List<modelMapel> daftarMapel = new ArrayList<>();
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "CariNama Mapel");
 
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
     }
@@ -67,7 +67,15 @@ private List<modelMapel> daftarMapel = new ArrayList<>();
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-      daftarMapel = new modelMapel().tampilSemua();   // simpan agar bisa dipakai saat klik
+        String kata = tCari.getText().trim();
+        
+        String pilihStatus = cStatus.getSelectedItem() != null ? cStatus.getSelectedItem().toString().trim() : "";
+        String statusFilter = null;
+        if ("Aktif".equals(pilihStatus)) statusFilter = "A";
+        else if ("Nonaktif".equals(pilihStatus)) statusFilter = "N";
+        
+        daftarMapel= new modelMapel().tampilFilter(kata, statusFilter);
+   // simpan agar bisa dipakai saat klik
     int no = 1;
     for (modelMapel m : daftarMapel) {
     String status = "A".equals(m.getStatusMapel()) ? "Aktif" : "Nonaktif";
@@ -238,6 +246,11 @@ private List<modelMapel> daftarMapel = new ArrayList<>();
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -258,8 +271,9 @@ private List<modelMapel> daftarMapel = new ArrayList<>();
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Non Aktif" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif" }));
         cStatus.setPreferredSize(new java.awt.Dimension(72, 49));
+        cStatus.addActionListener(this::cStatusActionPerformed);
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -327,6 +341,16 @@ private List<modelMapel> daftarMapel = new ArrayList<>();
     dialogGelap.tampilkanDialog(this, dialog);
     loadTabel();    
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
+
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_cStatusActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

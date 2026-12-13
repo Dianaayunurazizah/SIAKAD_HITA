@@ -41,7 +41,7 @@ private List<modelPengguna> daftarPengguna;
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
         
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Pengguna");
         
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
         
@@ -283,7 +283,7 @@ private List<modelPengguna> daftarPengguna;
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
         cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status", "Aktif", "Tidak Aktif", " " }));
-        cStatus.setPreferredSize(new java.awt.Dimension(150, 49));
+        cStatus.setPreferredSize(new java.awt.Dimension(180, 49));
         cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel10.add(cStatus);
 

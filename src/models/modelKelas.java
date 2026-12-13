@@ -179,4 +179,43 @@ public class modelKelas {
         }
         return daftar;
     }
+    
+    //gunakan index reguler (biasa) dengan query 
+    //ALTER TABLE kelas ADD INDEX nama_kelas(nama_kelas);
+        public List<modelKelas> tampilFilter(String kata) {
+        List<modelKelas> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM kelas WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+            String keyword = kata.trim();
+            if (keyword.length() < 3) {
+                sql.append(" AND nama_kelas LIKE ?");
+                param.add(keyword + "%");
+            }    
+        }
+        sql.append(" ORDER BY tingkat ASC, nama_kelas ASC");
+
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelKelas kelas = new modelKelas(
+                            rs.getString("id_kelas"),
+                            rs.getInt("tingkat"),
+                            rs.getString("nama_kelas")
+                    );
+                    daftar.add(kelas);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data kelas! " + e.getMessage());
+        }
+        return daftar;
+    }
 }

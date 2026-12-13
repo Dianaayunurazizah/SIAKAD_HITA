@@ -295,7 +295,7 @@
                           </StringArray>
                         </Property>
                         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                          <Dimension value="[150, 49]"/>
+                          <Dimension value="[180, 49]"/>
                         </Property>
                       </Properties>
                       <Events>

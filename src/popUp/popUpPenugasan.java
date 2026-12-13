@@ -7,6 +7,7 @@ package popUp;
 import models.modelPenugasanGuru;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelGuru;
 import models.modelKelas;
@@ -34,6 +35,8 @@ public class popUpPenugasan extends javax.swing.JDialog {
         initComponents();
         loadComboBox();
         btnUbah1.setVisible(false);
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
     }
     
     public popUpPenugasan(java.awt.Frame parent, boolean modal, modelPenugasanGuru p) {

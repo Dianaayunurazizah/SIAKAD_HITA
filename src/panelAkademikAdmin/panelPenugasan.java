@@ -20,6 +20,8 @@ import renderer.headerRenderer;
 import renderer.teksRenderer;
 import java.util.List;
 import javax.swing.JOptionPane;
+import java.util.ArrayList;
+import models.modelKelas;
 
 /**
  *
@@ -31,10 +33,13 @@ public class panelPenugasan extends javax.swing.JPanel {
      * Creates new form panelPenugasan
      */
     private List<modelPenugasanGuru> tampilSemua;
+    private List<String> listIdTahun = new ArrayList<>();
+    private List<String> listIdKelas = new ArrayList<>();
     
     public panelPenugasan() {
         initComponents();
         iconPanel();
+        isiComboFilter();
         loadTabel();
         radiusPanel();
         pasangKlikAksi();
@@ -45,7 +50,7 @@ public class panelPenugasan extends javax.swing.JPanel {
 
         tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Guru");
 
         pCari.setBackground(Color.WHITE);
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
@@ -57,6 +62,29 @@ public class panelPenugasan extends javax.swing.JPanel {
     public void radiusPanel() {
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
     }
+    
+    private void isiComboFilter() {
+        // 1. Isi ComboBox Tahun Ajaran (cStatus)
+        cTahunajaran.removeAllItems();
+        listIdTahun.clear();
+        cTahunajaran.addItem("Semua Tahun Ajaran");
+        listIdTahun.add(null);
+
+        for (String[] ta : new modelPenugasanGuru().getDaftarTahunAjaran()) {
+            listIdTahun.add(ta[0]);
+            cTahunajaran.addItem(ta[1]);
+        }
+        
+        cKelas.removeAllItems();
+        listIdKelas.clear();
+        cKelas.addItem("Semua Kelas");
+        listIdKelas.add(null);
+
+        for (modelKelas k : new modelKelas().tampilSemua()) {
+            listIdKelas.add(k.getIdKelas());
+            cKelas.addItem(modelKelas.toRomawi(k.getTingkat()) + " " + k.getNamaKelas());
+        }
+    }    
 
     public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
         DefaultTableModel tabel = new DefaultTableModel() {
@@ -72,7 +100,15 @@ public class panelPenugasan extends javax.swing.JPanel {
         tabel.addColumn("Tahun Ajaran");
         tabel.addColumn("Aksi");
         
-        tampilSemua = new modelPenugasanGuru().tampilSemua();
+        String kata = tCari.getText().trim();
+
+        int idxTahun = cTahunajaran.getSelectedIndex();
+        String idTahun = (idxTahun > 0 && idxTahun < listIdTahun.size()) ? listIdTahun.get(idxTahun) : null;
+
+        int idxKelas = cKelas.getSelectedIndex();
+        String idKelas = (idxKelas > 0 && idxKelas < listIdKelas.size()) ? listIdKelas.get(idxKelas) : null;
+
+        tampilSemua = new modelPenugasanGuru().tampilFilter(kata, idTahun, idKelas);
 
             int no = 1;
             for (modelPenugasanGuru p : tampilSemua) {
@@ -186,8 +222,8 @@ public class panelPenugasan extends javax.swing.JPanel {
         tCari = new javax.swing.JTextField();
         btnTambah = new javax.swing.JButton();
         jPanel10 = new javax.swing.JPanel();
-        cStatus = new javax.swing.JComboBox<>();
-        cStatus1 = new javax.swing.JComboBox<>();
+        cTahunajaran = new javax.swing.JComboBox<>();
+        cKelas = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tPenugasan = new javax.swing.JTable();
 
@@ -244,6 +280,11 @@ public class panelPenugasan extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -263,17 +304,19 @@ public class panelPenugasan extends javax.swing.JPanel {
         jPanel10.setPreferredSize(new java.awt.Dimension(370, 49));
         jPanel10.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 16, 0));
 
-        cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026/2027.Ganjil", " " }));
-        cStatus.setPreferredSize(new java.awt.Dimension(200, 49));
-        jPanel10.add(cStatus);
+        cTahunajaran.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cTahunajaran.setForeground(new java.awt.Color(141, 143, 155));
+        cTahunajaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026/2027.Ganjil", " " }));
+        cTahunajaran.setPreferredSize(new java.awt.Dimension(200, 49));
+        cTahunajaran.addActionListener(this::cTahunajaranActionPerformed);
+        jPanel10.add(cTahunajaran);
 
-        cStatus1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatus1.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua kelas" }));
-        cStatus1.setPreferredSize(new java.awt.Dimension(160, 49));
-        jPanel10.add(cStatus1);
+        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cKelas.setForeground(new java.awt.Color(141, 143, 155));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua kelas" }));
+        cKelas.setPreferredSize(new java.awt.Dimension(160, 49));
+        cKelas.addActionListener(this::cKelasActionPerformed);
+        jPanel10.add(cKelas);
 
         pHeader.add(jPanel10, java.awt.BorderLayout.CENTER);
 
@@ -332,11 +375,26 @@ public class panelPenugasan extends javax.swing.JPanel {
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
+
+    private void cTahunajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunajaranActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_cTahunajaranActionPerformed
+
+    private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_cKelasActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTambah;
-    private javax.swing.JComboBox<String> cStatus;
-    private javax.swing.JComboBox<String> cStatus1;
+    private javax.swing.JComboBox<String> cKelas;
+    private javax.swing.JComboBox<String> cTahunajaran;
     private javax.swing.JLabel iconCari;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
