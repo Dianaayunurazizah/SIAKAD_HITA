@@ -17,7 +17,6 @@ import renderer.hadirRenderer;
 import renderer.headerRenderer;
 import renderer.teksRenderer;
 
-
 /**
  *
  * @author ASUS
@@ -25,51 +24,50 @@ import renderer.teksRenderer;
 public class panelAbsensiQR extends javax.swing.JPanel {
 
     /**
-     * Creates new form panelAbsensiQR
+     * Creates new form panelKenaikan
      */
     public panelAbsensiQR() {
         initComponents();
-        
         iconPanel();
         radiusPanel();
-        aturTanggal();
         loadTabel();
+        aturTanggal();
     }
+    
     public void iconPanel() {
-        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
-        
+        tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
+        lblIconKamera.setIcon(new FlatSVGIcon("iconPanel/icon_bullet.svg", 20, 20));
+        lblCentang.setIcon(new FlatSVGIcon("iconPanel/icon_centang.svg", 35, 35));
+        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
+        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_informasi.svg", 25, 25));
+
+        tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
         tCari.setOpaque(false);
         tCari.putClientProperty("JTextField.placeholderText", "Cari");
-        tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
-        btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
-        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_bullet.svg", 20, 20));
-        
-        
+
+        pCari.setBackground(Color.WHITE);
+        pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
+
+
     }
-    
-   
     public void radiusPanel(){
+        panelHeader.putClientProperty("FlatLaf.style", "arc: 20");
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
-        pContainer.putClientProperty("FlatLaf.style", "arc: 20");
-        panelKamera.putClientProperty("FlatLaf.style", "arc: 20");
-        panelNotif.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
+        panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
+        panelNotif.putClientProperty("FlatLaf.style", "arc: 20");
+        jPanel1.putClientProperty("FlatLaf.style", "arc: 20");
     }
-    
+         
          private void aturTanggal() {
          tTanggal.setBorder(new FlatLineBorder(
-                  new Insets(0, 12, 0, 8), new Color(0xA0A0A0), 1, 20));
-//         tTanggal.setBorder(new FlatLineBorder(
-//                  new java.awt.Insets(0, 12, 0, 8),
-//                  new java.awt.Color(0xA0A0A0), 1, 20));
+                  new java.awt.Insets(0, 12, 0, 8),
+                  new java.awt.Color(0xA0A0A0), 1, 20));
          javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
          editor.setOpaque(false);
          editor.setBorder(null);
-         
-         javax.swing.JButton btn = tTanggal.getCalendarButton();
-         btn.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg",18, 18));
-         btn.setBorder(null);
-         btn.setContentAreaFilled(false);
-         btn.setOpaque(false);
+         tTanggal.getCalendarButton().setBorder(null);
+         tTanggal.getCalendarButton().setContentAreaFilled(false);
+         tTanggal.getCalendarButton().setOpaque(false);
      }
     
     public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
@@ -119,8 +117,8 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         tQR.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tQR.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tQR.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
-    }         
-  
+    }   
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -131,212 +129,352 @@ public class panelAbsensiQR extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPanel3 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
+        lSelamatNama = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        panelHeader = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
+        jPanel7 = new javax.swing.JPanel();
+        jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
+        jPanel5 = new javax.swing.JPanel();
+        panelNotif = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        pContainer = new javax.swing.JPanel();
-        panelKiri = new javax.swing.JPanel();
+        lblCentang = new javax.swing.JLabel();
+        jPanel9 = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        lblIconKamera = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        jPanel6 = new javax.swing.JPanel();
+        lblIcon = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        panelUtama = new javax.swing.JPanel();
+        panel = new javax.swing.JPanel();
         jPanel33 = new javax.swing.JPanel();
+        pHeader = new javax.swing.JPanel();
+        jPanel10 = new javax.swing.JPanel();
         pCari = new javax.swing.JPanel();
         iconCari = new javax.swing.JLabel();
         tCari = new javax.swing.JTextField();
-        jPanel34 = new javax.swing.JPanel();
+        jPanel11 = new javax.swing.JPanel();
         tTanggal = new com.toedter.calendar.JDateChooser();
-        jPanel35 = new javax.swing.JPanel();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        cStatus1 = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tQR = new javax.swing.JTable();
-        panelKanan = new javax.swing.JPanel();
-        jPanel10 = new javax.swing.JPanel();
-        panelKamera = new javax.swing.JPanel();
-        panelPilihKamera = new javax.swing.JPanel();
-        panelNotif = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jComboBox3 = new javax.swing.JComboBox<>();
-        jButton2 = new javax.swing.JButton();
-        jPanel5 = new javax.swing.JPanel();
-        jPanel6 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jPanel8 = new javax.swing.JPanel();
-        jPanel7 = new javax.swing.JPanel();
-        lblstatusKamera = new javax.swing.JLabel();
-        lblIcon = new javax.swing.JLabel();
-        btnTambah = new javax.swing.JButton();
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 983, Short.MAX_VALUE)
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 593, Short.MAX_VALUE)
-        );
-
-        jLabel6.setText("jLabel6");
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        setPreferredSize(new java.awt.Dimension(1083, 693));
         setLayout(new java.awt.BorderLayout());
 
-        jPanel2.setPreferredSize(new java.awt.Dimension(1623, 89));
-        jPanel2.setLayout(new java.awt.GridLayout(1, 2));
+        jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
 
-        jLabel2.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel2.setText("Absensi QR Pagi Siswa");
+        lSelamatNama.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lSelamatNama.setText("Absensi QR Pagi Siswa");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addComponent(lSelamatNama)
+                .addGap(0, 815, Short.MAX_VALUE))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addComponent(lSelamatNama)
+                .addGap(0, 46, Short.MAX_VALUE))
+        );
+
+        add(jPanel2, java.awt.BorderLayout.PAGE_START);
+
+        jPanel3.setLayout(new java.awt.BorderLayout(0, 24));
+
+        panelHeader.setBackground(new java.awt.Color(255, 255, 255));
+        panelHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        panelHeader.setPreferredSize(new java.awt.Dimension(1035, 180));
+        panelHeader.setLayout(new java.awt.BorderLayout());
+
+        jPanel4.setLayout(new java.awt.BorderLayout());
+
+        jPanel7.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel7.setPreferredSize(new java.awt.Dimension(1035, 45));
+        jPanel7.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        jButton3.setForeground(new java.awt.Color(141, 143, 155));
+        jButton3.setText("QR Scanner");
+        jButton3.setPreferredSize(new java.awt.Dimension(126, 36));
+        jPanel7.add(jButton3);
+
+        jButton4.setForeground(new java.awt.Color(141, 143, 155));
+        jButton4.setText("Manual");
+        jButton4.setPreferredSize(new java.awt.Dimension(126, 36));
+        jPanel7.add(jButton4);
+
+        jPanel4.add(jPanel7, java.awt.BorderLayout.NORTH);
+
+        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel5.setPreferredSize(new java.awt.Dimension(1065, 50));
+        jPanel5.setLayout(new java.awt.BorderLayout(15, 0));
+
+        panelNotif.setBackground(new java.awt.Color(233, 247, 239));
+        panelNotif.setMaximumSize(new java.awt.Dimension(0, 0));
+        panelNotif.setPreferredSize(new java.awt.Dimension(800, 50));
+
+        jLabel2.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(36, 116, 67));
+        jLabel2.setText("Berhasil dicatat");
+
+        jLabel3.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(36, 116, 67));
+        jLabel3.setText("M. Abdul Rohman H / VII E / 07:12 /Hadir");
+
+        lblCentang.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblCentang.setPreferredSize(new java.awt.Dimension(40, 40));
+
+        javax.swing.GroupLayout panelNotifLayout = new javax.swing.GroupLayout(panelNotif);
+        panelNotif.setLayout(panelNotifLayout);
+        panelNotifLayout.setHorizontalGroup(
+            panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelNotifLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addComponent(lblCentang, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3))
+                .addContainerGap(465, Short.MAX_VALUE))
+        );
+        panelNotifLayout.setVerticalGroup(
+            panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelNotifLayout.createSequentialGroup()
+                .addGap(5, 5, 5)
+                .addGroup(panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblCentang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(panelNotifLayout.createSequentialGroup()
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, 0)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 29, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+
+        jPanel5.add(panelNotif, java.awt.BorderLayout.CENTER);
+
+        jPanel9.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel9.setMaximumSize(new java.awt.Dimension(0, 0));
+        jPanel9.setPreferredSize(new java.awt.Dimension(265, 50));
+
+        jPanel1.setBackground(new java.awt.Color(233, 247, 239));
+        jPanel1.setPreferredSize(new java.awt.Dimension(265, 50));
+
+        lblIconKamera.setPreferredSize(new java.awt.Dimension(30, 30));
+
+        jLabel6.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(36, 116, 67));
+        jLabel6.setText("Scanner Siap");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jLabel2)
-                .addGap(0, 535, Short.MAX_VALUE))
+            .addGap(0, 265, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(11, 11, 11)
+                    .addComponent(lblIconKamera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel6)
+                    .addContainerGap(127, Short.MAX_VALUE)))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jLabel2)
-                .addGap(0, 46, Short.MAX_VALUE))
+            .addGap(0, 50, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(10, 10, 10)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(lblIconKamera, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addContainerGap(10, Short.MAX_VALUE)))
         );
 
-        jPanel2.add(jPanel1);
-
-        jLabel3.setFont(new java.awt.Font("Poppins SemiBold", 0, 32)); // NOI18N
-        jLabel3.setText("20:42:23");
-
-        jLabel4.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        jLabel4.setText("Minggu, 22 November 2026");
-
-        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(0, 611, Short.MAX_VALUE)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING)))
+        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
+        jPanel9.setLayout(jPanel9Layout);
+        jPanel9Layout.setHorizontalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel9Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
-        jPanel4Layout.setVerticalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel4)
-                .addContainerGap(18, Short.MAX_VALUE))
+        jPanel9Layout.setVerticalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel9Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
-        jPanel2.add(jPanel4);
+        jPanel5.add(jPanel9, java.awt.BorderLayout.EAST);
 
-        add(jPanel2, java.awt.BorderLayout.PAGE_START);
+        jPanel4.add(jPanel5, java.awt.BorderLayout.CENTER);
 
-        pContainer.setBackground(new java.awt.Color(255, 255, 255));
-        pContainer.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        pContainer.setPreferredSize(new java.awt.Dimension(1043, 653));
-        pContainer.setLayout(new java.awt.BorderLayout());
+        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel6.setPreferredSize(new java.awt.Dimension(1089, 30));
 
-        panelKiri.setBackground(new java.awt.Color(255, 255, 255));
-        panelKiri.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 10));
-        panelKiri.setOpaque(false);
-        panelKiri.setLayout(new java.awt.BorderLayout());
+        lblIcon.setPreferredSize(new java.awt.Dimension(30, 30));
+
+        jLabel1.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        jLabel1.setText("Hasil Scan akan diproses otomatis");
+
+        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(jLabel1)
+                .addGap(0, 815, Short.MAX_VALUE))
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
+        jPanel4.add(jPanel6, java.awt.BorderLayout.PAGE_END);
+
+        panelHeader.add(jPanel4, java.awt.BorderLayout.CENTER);
+
+        jPanel3.add(panelHeader, java.awt.BorderLayout.PAGE_START);
+
+        panelUtama.setBackground(new java.awt.Color(255, 255, 255));
+        panelUtama.setLayout(new java.awt.BorderLayout());
+
+        panel.setBackground(new java.awt.Color(255, 255, 255));
+        panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        panel.setOpaque(false);
+        panel.setLayout(new java.awt.BorderLayout());
 
         jPanel33.setBackground(new java.awt.Color(255, 255, 255));
         jPanel33.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 20, 0));
         jPanel33.setPreferredSize(new java.awt.Dimension(434, 75));
-        jPanel33.setLayout(new java.awt.GridLayout(1, 3, 16, 0));
+        jPanel33.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        pHeader.setBackground(new java.awt.Color(255, 255, 255));
+
+        jPanel10.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel10.setPreferredSize(new java.awt.Dimension(1065, 65));
+        jPanel10.setLayout(new javax.swing.BoxLayout(jPanel10, javax.swing.BoxLayout.LINE_AXIS));
 
         pCari.setBackground(new java.awt.Color(255, 255, 255));
-        pCari.setMaximumSize(new java.awt.Dimension(353, 100));
-        pCari.setMinimumSize(new java.awt.Dimension(353, 100));
-        pCari.setPreferredSize(new java.awt.Dimension(144, 49));
-        pCari.setLayout(new java.awt.BorderLayout());
+        pCari.setPreferredSize(new java.awt.Dimension(356, 49));
 
         iconCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         iconCari.setMaximumSize(new java.awt.Dimension(44, 37));
         iconCari.setMinimumSize(new java.awt.Dimension(37, 37));
-        iconCari.setPreferredSize(new java.awt.Dimension(44, 43));
-        pCari.add(iconCari, java.awt.BorderLayout.LINE_START);
+        iconCari.setPreferredSize(new java.awt.Dimension(44, 49));
 
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tCari.setForeground(new java.awt.Color(141, 143, 155));
         tCari.setBorder(null);
-        tCari.setOpaque(true);
-        tCari.setPreferredSize(new java.awt.Dimension(100, 43));
-        pCari.add(tCari, java.awt.BorderLayout.CENTER);
+        tCari.setMaximumSize(new java.awt.Dimension(0, 0));
+        tCari.setMinimumSize(new java.awt.Dimension(0, 0));
+        tCari.setPreferredSize(new java.awt.Dimension(300, 49));
+        tCari.addActionListener(this::tCariActionPerformed);
 
-        jPanel33.add(pCari);
+        javax.swing.GroupLayout pCariLayout = new javax.swing.GroupLayout(pCari);
+        pCari.setLayout(pCariLayout);
+        pCariLayout.setHorizontalGroup(
+            pCariLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pCariLayout.createSequentialGroup()
+                .addComponent(iconCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(tCari, javax.swing.GroupLayout.DEFAULT_SIZE, 483, Short.MAX_VALUE)
+                .addGap(0, 0, 0))
+        );
+        pCariLayout.setVerticalGroup(
+            pCariLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(iconCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
 
-        jPanel34.setPreferredSize(new java.awt.Dimension(145, 49));
+        jPanel10.add(pCari);
+
+        jPanel11.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel11.setPreferredSize(new java.awt.Dimension(365, 49));
 
         tTanggal.setBackground(new java.awt.Color(255, 255, 255));
         tTanggal.setForeground(new java.awt.Color(141, 143, 155));
         tTanggal.setDateFormatString("dd/MM/yyyy");
         tTanggal.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         tTanggal.setOpaque(false);
-        tTanggal.setPreferredSize(new java.awt.Dimension(230, 49));
+        tTanggal.setPreferredSize(new java.awt.Dimension(160, 49));
 
-        javax.swing.GroupLayout jPanel34Layout = new javax.swing.GroupLayout(jPanel34);
-        jPanel34.setLayout(jPanel34Layout);
-        jPanel34Layout.setHorizontalGroup(
-            jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 342, Short.MAX_VALUE)
+        cStatus1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cStatus1.setForeground(new java.awt.Color(141, 143, 155));
+        cStatus1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua kelas" }));
+        cStatus1.setPreferredSize(new java.awt.Dimension(160, 49));
+
+        javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
+        jPanel11.setLayout(jPanel11Layout);
+        jPanel11Layout.setHorizontalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel11Layout.createSequentialGroup()
+                .addGap(10, 10, 10)
+                .addComponent(tTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(cStatus1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(197, Short.MAX_VALUE))
         );
-        jPanel34Layout.setVerticalGroup(
-            jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 55, Short.MAX_VALUE)
-        );
-
-        jPanel33.add(jPanel34);
-
-        jPanel35.setPreferredSize(new java.awt.Dimension(145, 49));
-
-        jComboBox2.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        jComboBox2.setForeground(new java.awt.Color(141, 143, 155));
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Kelas", " " }));
-        jComboBox2.setPreferredSize(new java.awt.Dimension(145, 49));
-        jComboBox2.addActionListener(this::jComboBox2ActionPerformed);
-
-        javax.swing.GroupLayout jPanel35Layout = new javax.swing.GroupLayout(jPanel35);
-        jPanel35.setLayout(jPanel35Layout);
-        jPanel35Layout.setHorizontalGroup(
-            jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jComboBox2, 0, 0, Short.MAX_VALUE)
-        );
-        jPanel35Layout.setVerticalGroup(
-            jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jComboBox2, javax.swing.GroupLayout.DEFAULT_SIZE, 55, Short.MAX_VALUE)
+        jPanel11Layout.setVerticalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(cStatus1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(tTanggal, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
-        jPanel33.add(jPanel35);
+        jPanel10.add(jPanel11);
 
-        panelKiri.add(jPanel33, java.awt.BorderLayout.NORTH);
+        javax.swing.GroupLayout pHeaderLayout = new javax.swing.GroupLayout(pHeader);
+        pHeader.setLayout(pHeaderLayout);
+        pHeaderLayout.setHorizontalGroup(
+            pHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pHeaderLayout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        pHeaderLayout.setVerticalGroup(
+            pHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pHeaderLayout.createSequentialGroup()
+                .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 12, Short.MAX_VALUE))
+        );
+
+        jPanel33.add(pHeader);
+
+        panel.add(jPanel33, java.awt.BorderLayout.NORTH);
 
         jScrollPane1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
         tQR.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 7, 1, 7));
         tQR.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID Absensi", "Tanggal", "Nama", "Kelas", "Jam Absen", "Aksi"
+                "No", "Tanggal", "Nama Siswa", "Kelas", "Jam Absen", "Status", "Aksi"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false, false, true
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -350,259 +488,52 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         tQR.setShowHorizontalLines(true);
         tQR.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(tQR);
-        tQR.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 
-        panelKiri.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        panel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
-        pContainer.add(panelKiri, java.awt.BorderLayout.CENTER);
+        panelUtama.add(panel, java.awt.BorderLayout.CENTER);
 
-        panelKanan.setBackground(new java.awt.Color(255, 255, 255));
-        panelKanan.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 10));
-        panelKanan.setOpaque(false);
-        panelKanan.setPreferredSize(new java.awt.Dimension(600, 653));
-        panelKanan.setLayout(new java.awt.BorderLayout());
+        jPanel3.add(panelUtama, java.awt.BorderLayout.CENTER);
 
-        jPanel10.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel10.setLayout(new java.awt.BorderLayout());
-
-        panelKamera.setBackground(new java.awt.Color(51, 51, 51));
-        panelKamera.setPreferredSize(new java.awt.Dimension(380, 160));
-
-        javax.swing.GroupLayout panelKameraLayout = new javax.swing.GroupLayout(panelKamera);
-        panelKamera.setLayout(panelKameraLayout);
-        panelKameraLayout.setHorizontalGroup(
-            panelKameraLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        panelKameraLayout.setVerticalGroup(
-            panelKameraLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-
-        jPanel10.add(panelKamera, java.awt.BorderLayout.CENTER);
-
-        panelKanan.add(jPanel10, java.awt.BorderLayout.CENTER);
-
-        panelPilihKamera.setBackground(new java.awt.Color(255, 255, 255));
-        panelPilihKamera.setPreferredSize(new java.awt.Dimension(380, 250));
-
-        panelNotif.setBackground(new java.awt.Color(255, 255, 255));
-        panelNotif.setPreferredSize(new java.awt.Dimension(380, 88));
-
-        jLabel1.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
-        jLabel1.setText("Berhasil dicatat");
-
-        jLabel5.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel5.setText("Jaya Ageng Sapuro / VII A / 07:00 / Hadir");
-
-        javax.swing.GroupLayout panelNotifLayout = new javax.swing.GroupLayout(panelNotif);
-        panelNotif.setLayout(panelNotifLayout);
-        panelNotifLayout.setHorizontalGroup(
-            panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelNotifLayout.createSequentialGroup()
-                .addGap(21, 21, 21)
-                .addGroup(panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1)
-                    .addComponent(jLabel5))
-                .addContainerGap(235, Short.MAX_VALUE))
-        );
-        panelNotifLayout.setVerticalGroup(
-            panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelNotifLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addGap(0, 0, 0)
-                .addComponent(jLabel5)
-                .addContainerGap(17, Short.MAX_VALUE))
-        );
-
-        jComboBox3.setFont(new java.awt.Font("Poppins SemiBold", 0, 14)); // NOI18N
-        jComboBox3.setForeground(new java.awt.Color(141, 143, 155));
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Kamera", " ", " " }));
-        jComboBox3.setPreferredSize(new java.awt.Dimension(380, 52));
-
-        jButton2.setBackground(new java.awt.Color(35, 127, 234));
-        jButton2.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Berhenti");
-        jButton2.setPreferredSize(new java.awt.Dimension(380, 52));
-        jButton2.addActionListener(this::jButton2ActionPerformed);
-
-        javax.swing.GroupLayout panelPilihKameraLayout = new javax.swing.GroupLayout(panelPilihKamera);
-        panelPilihKamera.setLayout(panelPilihKameraLayout);
-        panelPilihKameraLayout.setHorizontalGroup(
-            panelPilihKameraLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panelNotif, javax.swing.GroupLayout.DEFAULT_SIZE, 580, Short.MAX_VALUE)
-            .addComponent(jComboBox3, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jButton2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        panelPilihKameraLayout.setVerticalGroup(
-            panelPilihKameraLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelPilihKameraLayout.createSequentialGroup()
-                .addContainerGap(30, Short.MAX_VALUE)
-                .addComponent(panelNotif, javax.swing.GroupLayout.PREFERRED_SIZE, 76, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20)
-                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-        );
-
-        panelKanan.add(panelPilihKamera, java.awt.BorderLayout.SOUTH);
-
-        pContainer.add(panelKanan, java.awt.BorderLayout.LINE_END);
-
-        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 1, 20, 1));
-        jPanel5.setOpaque(false);
-        jPanel5.setPreferredSize(new java.awt.Dimension(1591, 90));
-        jPanel5.setLayout(new java.awt.BorderLayout());
-
-        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel6.setPreferredSize(new java.awt.Dimension(470, 42));
-        jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
-
-        jButton1.setForeground(new java.awt.Color(141, 143, 155));
-        jButton1.setText("Semua");
-        jButton1.setPreferredSize(new java.awt.Dimension(126, 36));
-        jButton1.setRequestFocusEnabled(false);
-        jPanel6.add(jButton1);
-
-        jButton3.setForeground(new java.awt.Color(141, 143, 155));
-        jButton3.setText("QR Code");
-        jButton3.setPreferredSize(new java.awt.Dimension(126, 36));
-        jPanel6.add(jButton3);
-
-        jButton4.setForeground(new java.awt.Color(141, 143, 155));
-        jButton4.setText("Manual");
-        jButton4.setPreferredSize(new java.awt.Dimension(126, 36));
-        jPanel6.add(jButton4);
-
-        jPanel5.add(jPanel6, java.awt.BorderLayout.CENTER);
-
-        jPanel8.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel8.setPreferredSize(new java.awt.Dimension(600, 42));
-
-        jPanel7.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel7.setPreferredSize(new java.awt.Dimension(220, 49));
-
-        lblstatusKamera.setFont(new java.awt.Font("Poppins SemiBold", 0, 14)); // NOI18N
-        lblstatusKamera.setText("Kamera Aktif");
-        lblstatusKamera.setPreferredSize(new java.awt.Dimension(171, 49));
-
-        lblIcon.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 5, 0, 0));
-        lblIcon.setPreferredSize(new java.awt.Dimension(30, 49));
-
-        javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
-        jPanel7.setLayout(jPanel7Layout);
-        jPanel7Layout.setHorizontalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
-                .addContainerGap(84, Short.MAX_VALUE)
-                .addComponent(lblstatusKamera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(51, 51, 51))
-            .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(jPanel7Layout.createSequentialGroup()
-                    .addGap(49, 49, 49)
-                    .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(227, Short.MAX_VALUE)))
-        );
-        jPanel7Layout.setVerticalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblstatusKamera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-            .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(jPanel7Layout.createSequentialGroup()
-                    .addContainerGap()
-                    .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-        );
-
-        btnTambah.setBackground(new java.awt.Color(35, 127, 234));
-        btnTambah.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
-        btnTambah.setForeground(new java.awt.Color(255, 255, 255));
-        btnTambah.setText("Input Manual");
-        btnTambah.setIconTextGap(16);
-        btnTambah.setPreferredSize(new java.awt.Dimension(70, 40));
-        btnTambah.addActionListener(this::btnTambahActionPerformed);
-
-        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
-        jPanel8.setLayout(jPanel8Layout);
-        jPanel8Layout.setHorizontalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel8Layout.createSequentialGroup()
-                .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 81, Short.MAX_VALUE)
-                .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14))
-        );
-        jPanel8Layout.setVerticalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel8Layout.createSequentialGroup()
-                .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        jPanel5.add(jPanel8, java.awt.BorderLayout.EAST);
-
-        pContainer.add(jPanel5, java.awt.BorderLayout.NORTH);
-
-        add(pContainer, java.awt.BorderLayout.CENTER);
+        add(jPanel3, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnTambahActionPerformed
-
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
-
-    private void jComboBox2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox2ActionPerformed
+    }//GEN-LAST:event_tCariActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnTambah;
+    private javax.swing.JComboBox<String> cStatus1;
     private javax.swing.JLabel iconCari;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
+    private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel33;
-    private javax.swing.JPanel jPanel34;
-    private javax.swing.JPanel jPanel35;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
-    private javax.swing.JPanel jPanel8;
+    private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lSelamatNama;
+    private javax.swing.JLabel lblCentang;
     private javax.swing.JLabel lblIcon;
-    private javax.swing.JLabel lblstatusKamera;
+    private javax.swing.JLabel lblIconKamera;
     private javax.swing.JPanel pCari;
-    private javax.swing.JPanel pContainer;
-    private javax.swing.JPanel panelKamera;
-    private javax.swing.JPanel panelKanan;
-    private javax.swing.JPanel panelKiri;
+    private javax.swing.JPanel pHeader;
+    private javax.swing.JPanel panel;
+    private javax.swing.JPanel panelHeader;
     private javax.swing.JPanel panelNotif;
-    private javax.swing.JPanel panelPilihKamera;
+    private javax.swing.JPanel panelUtama;
     private javax.swing.JTextField tCari;
     private javax.swing.JTable tQR;
     private com.toedter.calendar.JDateChooser tTanggal;
