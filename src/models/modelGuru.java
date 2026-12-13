@@ -440,4 +440,68 @@ public class modelGuru {
                 return "A";    // teks tak dikenal (mis. " ") = Aktif
         }
     }
+//
+//ALTER TABLE guru 
+//ADD FULLTEXT INDEX idx_ft_guru (nama_guru, nip_niy);
+    public List<modelGuru> tampilFilter(String kata, String status) {
+        List<modelGuru> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT g.*, p.email FROM guru g "
+                + "LEFT JOIN pengguna p ON g.id_pengguna = p.id_pengguna "
+                + "WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+            String keyword = kata.trim();
+            if (keyword.length() < 3) {
+                sql.append(" AND (g.nama_guru LIKE ? OR g.nip_niy LIKE ?)");
+                param.add(keyword + "%");
+                param.add(keyword + "%");
+            } else {
+                String clean = keyword.replaceAll("[+\\-><()~*\"@]+", " ").trim();
+                if (!clean.isEmpty()) {
+                    sql.append(" AND MATCH(g.nama_guru, g.nip_niy) AGAINST(? IN BOOLEAN MODE)");
+                    param.add(clean.replaceAll("\\s+", "* ") + "*");
+                }
+            }
+        }
+        if (status != null) {
+            sql.append(" AND g.status_guru = ?");
+            param.add(status);
+        }
+        sql.append(" ORDER BY g.nama_guru ASC");
+
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelGuru guru = new modelGuru(
+                            rs.getString("id_guru"),
+                            rs.getString("nip_niy"),
+                            rs.getString("nama_guru"),
+                            rs.getString("jenis_kelamin"),
+                            rs.getString("tmpt_lahir"),
+                            rs.getDate("tgl_lahir"),
+                            rs.getString("alamat"),
+                            rs.getString("no_telepon"),
+                            rs.getString("foto_guru"),
+                            rs.getString("ttd"),
+                            rs.getString("status_guru"),
+                            rs.getString("id_pengguna")
+                    );
+                    guru.setEmail(rs.getString("email"));
+                    daftar.add(guru);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data guru! " + e.getMessage());
+        }
+        return daftar;
+    }
 }

@@ -7,12 +7,18 @@ package popUp;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.FlowLayout;
 import java.awt.Font;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumnModel;
+import models.modelAbsGuru;
+import models.modelGuru;
 import renderer.*;
 
 /**
@@ -23,6 +29,10 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpAbsensiGuru.class.getName());
 
+    private final SimpleDateFormat fDb = new SimpleDateFormat("yyyy-MM-dd");
+    private boolean modeUbah = false;
+    private modelAbsGuru dataUbah;
+    private final List<String> idGuruBaris = new ArrayList<>();
     /**
      * Creates new form popUpAbsensiGuru
      */
@@ -31,7 +41,8 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         initComponents();
         iconPanel();
         aturTanggal();
-        loadTabel();
+        btnUbah.setVisible(false);
+        tTanggal.setDate(new Date());
     }
     
     public void iconPanel() {
@@ -54,7 +65,21 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
-                return c >= 1;
+                // yang bisa isi jam masuk dan jam pulang cuma yang statusnya hadir well
+                if (c == 2 || c == 3) {
+                    return labelStatus(getValueAt(r, 1)).equals("Hadir");
+                }
+                return c >= 1;   // status dan keterangan selalu di isi
+            }
+
+            @Override
+            public void setValueAt(Object nilai, int r, int c) {
+                super.setValueAt(nilai, r, c);
+                // ngatur agar saat statusnya bukan "Hadir" jam masuk dan jam pulang gk bisa diisi well
+                if (c == 1 && !labelStatus(nilai).equals("Hadir")) {
+                    super.setValueAt("", r, 2);
+                    super.setValueAt("", r, 3);
+                }
             }
         };
         tabel.addColumn("Nama Guru");
@@ -62,8 +87,28 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tabel.addColumn("Jam Masuk");
         tabel.addColumn("Jam Pulang");
         tabel.addColumn("Keterangan");
-        
-        tabel.addRow(new Object[]{"M. Abdul Rohman Hamid, S.Pd.", statusAbsensi.HADIR, "", ""});
+        idGuruBaris.clear();
+        if (modeUbah) {
+        // mode ubah: satu baris dari data yang dipilih di panel
+        tabel.addRow(new Object[]{
+            dataUbah.getNamaGuru(),
+            keStatus(modelAbsGuru.labelStatus(dataUbah.getStatus())),
+            tampilJam(dataUbah.getJamMasuk()),
+            tampilJam(dataUbah.getJamPulang()),
+            dataUbah.getKeterangan() == null ? "" : dataUbah.getKeterangan()
+        });
+    } else if (tTanggal.getDate() != null) {
+        // mode tambah: semua guru aktif yang belum diabsen pada tanggal itu
+        Set<String> sudah = new modelAbsGuru().idGuruSudahAbsen(fDb.format(tTanggal.getDate()));
+
+        for (modelGuru g : new modelGuru().tampil()) {
+            if (sudah.contains(g.getIdGuru())) {
+                continue;
+            }
+            idGuruBaris.add(g.getIdGuru());
+            tabel.addRow(new Object[]{g.getNamaGuru(), statusAbsensi.HADIR, "", "", ""});
+        }
+    }
 
         tGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -100,6 +145,100 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
+    }
+    
+    private void hentikanEdit() {
+        if (tGuru.isEditing()) {
+            tGuru.getCellEditor().stopCellEditing();
+        }
+    }
+    
+    // Membaca satu baris tabel menjadi objek modelAbsGuru; null jika data tidak valid
+    private modelAbsGuru bacaBaris(int baris, String idGuru, String idAbsensi, String tanggal) {
+        DefaultTableModel tabel = (DefaultTableModel) tGuru.getModel();
+        String nama = String.valueOf(tabel.getValueAt(baris, 0));
+        String status = labelStatus(tabel.getValueAt(baris, 1));
+        String ket = nilaiTeks(tabel.getValueAt(baris, 4));
+
+        String masuk = null, pulang = null;
+        if (status.equals("Hadir")) {   // izin, sakit, alpa: jam dikosongkan
+            try {
+                masuk = normalisasiJam(nilaiTeks(tabel.getValueAt(baris, 2)));
+                pulang = normalisasiJam(nilaiTeks(tabel.getValueAt(baris, 3)));
+            } catch (IllegalArgumentException e) {
+                JOptionPane.showMessageDialog(this,
+                        "Format jam untuk " + nama + " tidak valid. Gunakan format 07.30");
+                return null;
+            }
+            if (masuk != null && pulang != null && pulang.compareTo(masuk) < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Jam pulang " + nama + " lebih awal dari jam masuk.");
+                return null;
+            }
+        } 
+    
+    // id absensi baru dibuat oleh tambahBanyak(); untuk mode ubah id lama dipakai
+        return new modelAbsGuru(idAbsensi, idGuru, tanggal, masuk, pulang, modelAbsGuru.kodeStatus(status),
+                ket.isEmpty() ? null : ket);
+    }
+
+    private String nilaiTeks(Object o) {
+        return o == null ? "" : String.valueOf(o).trim();
+    }
+
+    // "7.30", "07:30", atau "07.30" menjadi "07:30:00"; kosong menjadi null
+    private String normalisasiJam(String s) {
+        if (s == null || s.trim().isEmpty()) {
+            return null;
+        }
+        String t = s.trim().replace('.', ':');
+        if (!t.matches("^([01]?\\d|2[0-3]):[0-5]\\d$")) {
+            throw new IllegalArgumentException("jam tidak valid");
+        }
+        String[] p = t.split(":");
+        return String.format("%02d:%02d:00", Integer.parseInt(p[0]), Integer.parseInt(p[1]));
+    }
+
+    // "07:02:00" menjadi "07.02"
+    private String tampilJam(String j) {
+        if (j == null || j.length() < 5) {
+            return "";
+        }
+        return j.substring(0, 5).replace(':', '.');
+    }
+    
+        // nilai di sel status (enum statusAbsensi atau teks) menjadi "Hadir", "Izin", "Sakit", "Alpa"
+    private String labelStatus(Object o) {
+        String n = (o instanceof statusAbsensi) ? ((statusAbsensi) o).name() : String.valueOf(o);
+        n = n.trim();
+        if (n.isEmpty() || n.equals("null")) {
+            return "Hadir";
+        }
+        return n.substring(0, 1).toUpperCase() + n.substring(1).toLowerCase();
+    }
+
+    private statusAbsensi keStatus(String label) {
+        try {
+            return statusAbsensi.valueOf(label.trim().toUpperCase());
+        } catch (Exception e) {
+            return statusAbsensi.HADIR;
+        }
+    }
+
+    public void siapkanUbah(modelAbsGuru data) {
+        modeUbah = true;
+        dataUbah = data;
+
+        jLabel1.setText("Ubah Absensi Guru");
+        btnSimpan.setVisible(false);
+        btnUbah.setVisible(true);
+
+        try {
+            tTanggal.setDate(fDb.parse(data.getTanggal()));
+        } catch (Exception e) {
+            tTanggal.setDate(null);
+        }
+        loadTabel();
     }
 
     /**
@@ -190,6 +329,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         btnBatal.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         panelBtn.add(btnBatal);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
@@ -199,6 +339,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -208,6 +349,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         jPanel2.add(panelBtn);
@@ -257,6 +399,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         tTanggal.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         tTanggal.setOpaque(false);
         tTanggal.setPreferredSize(new java.awt.Dimension(230, 49));
+        tTanggal.addPropertyChangeListener(this::tTanggalPropertyChange);
 
         jLabel3.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(112, 112, 112));
@@ -304,6 +447,82 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        hentikanEdit();
+        
+        if (tTanggal.getDate() == null) {
+            JOptionPane.showMessageDialog(this,"Tanggal wajib di isi.");
+            return;
+        }
+        
+        DefaultTableModel tabel = (DefaultTableModel) tGuru.getModel();
+        if (tabel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Tidak ada guru yang bisa diabsen pada tanggal ini.");
+            return;
+        }
+        
+        String tanggal = fDb.format(tTanggal.getDate());
+        List<modelAbsGuru> daftar = new ArrayList<>();
+        
+        for (int i = 0; i < tabel.getRowCount(); i++){
+        modelAbsGuru a = bacaBaris(i, idGuruBaris.get(i), null, tanggal);
+        if (a == null) {
+            return;    
+        }
+        daftar.add(a);
+        }
+        
+        if (modelAbsGuru.tambahBanyak(daftar)) {
+            JOptionPane.showMessageDialog(this, "Absensi guru berhasil disimpan.");
+            dispose();        
+        }else {
+            JOptionPane.showMessageDialog(this, "Absensi guru gagal disimpan.");
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        hentikanEdit();
+
+        if (tTanggal.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Tanggal wajib diisi.");
+            return;
+        }
+        String tanggal = fDb.format(tTanggal.getDate());
+
+        modelAbsGuru a = bacaBaris(0, dataUbah.getIdGuru(), dataUbah.getIdAbsensiGuru(), tanggal);
+        if (a == null) {
+            return;
+        }
+
+        if (a.absensiSudahAda()) {
+            JOptionPane.showMessageDialog(this,
+                    "Guru ini sudah punya absensi pada tanggal tersebut.");
+            return;
+        }
+
+        if (a.ubah()) {
+            JOptionPane.showMessageDialog(this, "Absensi guru berhasil diubah.");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Absensi guru gagal diubah.");
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
+        // TODO add your handling code here:
+        if (evt.getPropertyName().equals("date") && !modeUbah) {
+            loadTabel();
+        }
+    }//GEN-LAST:event_tTanggalPropertyChange
 
     /**
      * @param args the command line arguments

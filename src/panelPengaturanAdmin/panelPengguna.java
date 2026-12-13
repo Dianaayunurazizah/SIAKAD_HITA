@@ -66,7 +66,19 @@ private List<modelPengguna> daftarPengguna;
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        daftarPengguna = new modelPengguna().tampilSemua();
+        String kata = tCari.getText().trim();
+        String pilihRole = cRole.getSelectedItem() != null ? cRole.getSelectedItem().toString().trim() : "";
+        String roleFilter = null;
+        if ("Admin".equals(pilihRole)) roleFilter = "A";
+        else if ("Guru".equals(pilihRole)) roleFilter = "G";
+        else if ("Siswa".equals(pilihRole)) roleFilter = "S";
+
+        String pilihStatus = cStatus.getSelectedItem() != null ? cStatus.getSelectedItem().toString().trim() : "";
+        String statusFilter = null;
+        if ("Aktif".equals(pilihStatus)) statusFilter = "A";
+        else if ("Tidak Aktif".equals(pilihStatus)) statusFilter = "N";
+        
+        daftarPengguna = new modelPengguna().tampilFilter(kata, roleFilter, statusFilter);
 
             int no = 1;
             for (modelPengguna p : daftarPengguna) {
@@ -181,7 +193,7 @@ private List<modelPengguna> daftarPengguna;
         tCari = new javax.swing.JTextField();
         btnTambah = new javax.swing.JButton();
         jPanel10 = new javax.swing.JPanel();
-        cKelas = new javax.swing.JComboBox<>();
+        cRole = new javax.swing.JComboBox<>();
         cStatus = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tPengguna = new javax.swing.JTable();
@@ -237,6 +249,11 @@ private List<modelPengguna> daftarPengguna;
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -256,16 +273,18 @@ private List<modelPengguna> daftarPengguna;
         jPanel10.setPreferredSize(new java.awt.Dimension(370, 49));
         jPanel10.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 16, 0));
 
-        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setForeground(new java.awt.Color(141, 143, 155));
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua role", "Admin", "Guru", "Siswa", " " }));
-        cKelas.setPreferredSize(new java.awt.Dimension(180, 49));
-        jPanel10.add(cKelas);
+        cRole.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cRole.setForeground(new java.awt.Color(141, 143, 155));
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua role", "Admin", "Guru", "Siswa", " " }));
+        cRole.setPreferredSize(new java.awt.Dimension(180, 49));
+        cRole.addActionListener(this::cRoleActionPerformed);
+        jPanel10.add(cRole);
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif", " " }));
-        cStatus.setPreferredSize(new java.awt.Dimension(130, 49));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status", "Aktif", "Tidak Aktif", " " }));
+        cStatus.setPreferredSize(new java.awt.Dimension(150, 49));
+        cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel10.add(cStatus);
 
         pHeader.add(jPanel10, java.awt.BorderLayout.CENTER);
@@ -321,10 +340,25 @@ private List<modelPengguna> daftarPengguna;
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
+
+    private void cRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cRoleActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_cRoleActionPerformed
+
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_cStatusActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTambah;
-    private javax.swing.JComboBox<String> cKelas;
+    private javax.swing.JComboBox<String> cRole;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel iconCari;
     private javax.swing.JPanel jPanel1;

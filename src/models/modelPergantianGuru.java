@@ -245,4 +245,76 @@ public class modelPergantianGuru {
         }
         return daftar;
     }
+//index fulltext
+//ALTER TABLE pergantian_guru ADD INDEX idx_tanggal (tanggal);
+    public List<modelPergantianGuru> tampilFilter(String kata, String tanggal) {
+        List<modelPergantianGuru> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT pg.id_pergantian, pg.tanggal, pg.keterangan, pg.id_jadwal, "
+                + "j.hari, CONCAT(jm.jam_ke, ' - ', js.jam_ke) AS jam_ke, "
+                + "k.nama_kelas, m.nama_mapel, "
+                + "g_asli.nama_guru AS nama_guru_asli, "
+                + "pg.id_guru_pengganti, "
+                + "g_pengganti.nama_guru AS nama_guru_pengganti "
+                + "FROM pergantian_guru pg "
+                + "JOIN jadwal j ON pg.id_jadwal = j.id_jadwal "
+                + "JOIN jam_pelajaran jm ON j.id_jam_mulai = jm.id_jam "
+                + "JOIN jam_pelajaran js ON j.id_jam_selesai = js.id_jam "
+                + "JOIN penugasan_guru pen ON j.id_penugasan = pen.id_penugasan "
+                + "JOIN kelas k ON pen.id_kelas = k.id_kelas "
+                + "JOIN mapel m ON pen.id_mapel = m.id_mapel "
+                + "JOIN guru g_asli ON pen.id_guru = g_asli.id_guru "
+                + "JOIN guru g_pengganti ON pg.id_guru_pengganti = g_pengganti.id_guru "
+                + "WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+            String keyword = kata.trim();
+            if (keyword.length() < 3) {
+                sql.append(" AND (g_asli.nama_guru LIKE ? OR g_pengganti.nama_guru LIKE ?)");
+                param.add(keyword + "%");
+                param.add(keyword + "%");
+            } else {
+                sql.append(" AND (MATCH(g_asli.nama_guru) AGAINST(?) OR MATCH(g_pengganti.nama_guru) AGAINST(?))");
+                param.add(keyword);
+                param.add(keyword);
+            }
+        }
+        if (tanggal != null) {
+            sql.append(" AND pg.tanggal = ?");
+            param.add(tanggal);
+        }
+        sql.append(" ORDER BY pg.tanggal DESC");
+
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelPergantianGuru pg = new modelPergantianGuru(
+                            rs.getString("id_pergantian"),
+                            rs.getString("keterangan"),
+                            rs.getString("id_jadwal"),
+                            rs.getString("id_guru_pengganti"),
+                            rs.getString("hari"),
+                            rs.getString("jam_ke"),
+                            rs.getString("nama_kelas"),
+                            rs.getString("nama_mapel"),
+                            rs.getString("nama_guru_asli"),
+                            rs.getString("nama_guru_pengganti"),
+                            rs.getDate("tanggal")
+                    );
+                    daftar.add(pg);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan pergantian guru! " + e.getMessage());
+        }
+        return daftar;
+    }
 }
