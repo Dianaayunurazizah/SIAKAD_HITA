@@ -12,6 +12,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import javax.swing.JOptionPane;
 
 /**
@@ -21,7 +23,6 @@ import javax.swing.JOptionPane;
 public class modelAbsPagi {
 
     private String idAbsensiPagi, tanggal, jamAbsensi, status, metode, keterangan, idSiswa;
-
     private String namaSiswa, nisn, namaKelas;
 
     public modelAbsPagi() {
@@ -45,7 +46,7 @@ public class modelAbsPagi {
     }
 
     public void setIdAbsensiPagi() {
-        this.idAbsensiPagi = UUID.randomUUID().toString();
+        this.idAbsensiPagi = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
     public String getTanggal() {
@@ -119,9 +120,193 @@ public class modelAbsPagi {
     public void setNamaKelas(String namaKelas) {
         this.namaKelas = namaKelas;
     }
-    
-//    public boolean tambah() {
-//       String sql = "INSERT" 
-//    }
 
+    public boolean tambah() {
+        String sql = "INSERT INTO absensi_pagi (id_absensi_pagi, id_siswa, tanggal, jam_absensi, status, metode, keterangan) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idAbsensiPagi);
+            ps.setString(2, idSiswa);
+            ps.setString(3, tanggal);
+            ps.setString(4, jamAbsensi);
+            ps.setString(5, status);
+            ps.setString(6, metode);
+            ps.setString(7, keterangan);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            System.out.println("Gagal Menambahkan Data Absensi Pagi! " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean ubah() {
+        String sql = "UPDATE absensi_pagi SET id_siswa = ?, tanggal = ?, jam_absensi = ?, status = ?, metode = ?, keterangan = ? "
+                + "WHERE id_absensi_pagi = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idSiswa);
+            ps.setString(2, tanggal);
+            ps.setString(3, jamAbsensi);
+            ps.setString(4, status);
+            ps.setString(5, metode);
+            ps.setString(6, keterangan);
+            ps.setString(7, idAbsensiPagi);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal Mengubah Data Absensi Pagi! " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean hapus() {
+        String sql = "DELETE FROM absensi_pagi WHERE id_absensi_pagi = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idAbsensiPagi);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal Menghapus Data Absensi Pagi! " + e.getMessage());
+        }
+        return false;
+    }
+
+    public List<modelAbsPagi> tampilSemua() {
+        return tampilFilter("", null, "Semua kelas");
+    }
+
+    public boolean sudahAbsenHariIni() {
+        String sql = "SELECT COUNT(*) FROM absensi_pagi "
+                + "WHERE id_siswa = ? AND tanggal = ? AND id_absensi_pagi <> ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idSiswa);
+            ps.setString(2, tanggal);
+            ps.setString(3, idAbsensiPagi == null ? "" : idAbsensiPagi);
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal cek duplikat absensi pagi: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public List<modelAbsPagi> tampilFilter(String kata, Date tglFilter, String kelasFilter) {
+        List<modelAbsPagi> daftar = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT ap.id_absensi_pagi, "
+                + "DATE_FORMAT(ap.tanggal, '%d/%m/%Y') AS tgl_tampil, "
+                + "TIME_FORMAT(ap.jam_absensi, '%H.%i') AS jamAbsensi_tampil, "
+                + "ap.status, ap.metode, ap.keterangan, ap.id_siswa, "
+                + "s.nama_siswa, s.nisn, k.nama_kelas "
+                + "FROM absensi_pagi ap "
+                + "JOIN siswa s ON ap.id_siswa = s.id_siswa "
+                + "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE 1=1"
+        );
+        List<String> param = new ArrayList<>();
+
+        if (kata != null && !kata.trim().isEmpty()) {
+            sql.append(" AND (s.nama_siswa LIKE ? OR s.nisn LIKE ?)");
+            param.add(kata.trim() + "%");
+            param.add(kata.trim() + "%");
+        }
+        if (tglFilter != null) {
+            sql.append(" AND ap.tanggal = ?");
+            param.add(new SimpleDateFormat("yyyy-MM-dd").format(tglFilter));
+        }
+        if (kelasFilter != null && !kelasFilter.equalsIgnoreCase("Semua kelas")) {
+            sql.append(" AND k.nama_kelas = ?");
+            param.add(kelasFilter);
+        }
+
+        sql.append(" ORDER BY ap.tanggal DESC, ap.jam_absensi DESC");
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelAbsPagi abs = new modelAbsPagi(
+                            rs.getString("id_absensi_pagi"),
+                            rs.getString("tgl_tampil"),
+                            rs.getString("jamAbsensi_tampil"),
+                            rs.getString("status"),
+                            rs.getString("metode"),
+                            rs.getString("keterangan"),
+                            rs.getString("id_siswa"),
+                            rs.getString("nama_siswa"),
+                            rs.getString("nisn"),
+                            rs.getString("nama_kelas")
+                    );
+                    daftar.add(abs);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data absensi pagi! " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    public List<String> daftarNamaKelas() {
+        List<String> daftar = new ArrayList<>();
+        String sql = "SELECT nama_kelas FROM kelas ORDER BY nama_kelas ASC";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                daftar.add(rs.getString("nama_kelas"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal memuat daftar kelas! " + e.getMessage());
+        }
+        return daftar;
+    }
+    
+    
+    //tambahan code untuk proses AbsensiQR
+    public modelAbsPagi cariSiswaById(String idSiswaScan) {
+        String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, k.nama_kelas "
+                + "FROM siswa s LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE s.id_siswa = ? LIMIT 1";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idSiswaScan);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    modelAbsPagi m = new modelAbsPagi();
+                    m.setIdSiswa(rs.getString("id_siswa"));
+                    m.setNamaSiswa(rs.getString("nama_siswa"));
+                    m.setNisn(rs.getString("nisn"));
+                    m.setNamaKelas(rs.getString("nama_kelas"));
+                    return m;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mencari siswa hasil scan: " + e.getMessage());
+        }
+        return null;
+    }
 }

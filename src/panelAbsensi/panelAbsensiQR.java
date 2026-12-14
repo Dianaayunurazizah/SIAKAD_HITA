@@ -6,15 +6,28 @@ package panelAbsensi;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import custom.dialogGelap;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.awt.KeyEventDispatcher;
+import java.awt.KeyboardFocusManager;
+import java.awt.event.KeyEvent;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelAbsPagi;
+import popUp.popUpAbsensiManual;
 import renderer.aksiRenderer;
-import renderer.hadirRenderer;
 import renderer.headerRenderer;
+import renderer.statusAbsensiRenderer;
 import renderer.teksRenderer;
 
 /**
@@ -23,58 +36,196 @@ import renderer.teksRenderer;
  */
 public class panelAbsensiQR extends javax.swing.JPanel {
 
+    private List<modelAbsPagi> daftarAbsensi = new ArrayList<>();
+    private final StringBuilder bufferScan = new StringBuilder();
+    private long waktuKetikTerakhir = 0;
+    private Timer timerNotif;
     /**
      * Creates new form panelKenaikan
      */
     public panelAbsensiQR() {
         initComponents();
-//        panelNotif.setVisible(false);
-        
+        panelNotif.setVisible(false);
+
         iconPanel();
         radiusPanel();
-        loadTabel();
         aturTanggal();
-        
-        
+        loadKelas();
+        pasangListenerFilter();
+        loadTabel();
+        pasangKlikAksi();
+        pasangListenerScanner();
     }
-    
+
     public void iconPanel() {
         tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
         lblIconKamera.setIcon(new FlatSVGIcon("iconPanel/icon_bullet.svg", 20, 20));
         lblCentang.setIcon(new FlatSVGIcon("iconPanel/icon_centang.svg", 35, 35));
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
-        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_informasi.svg", 25, 25));
+        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_informasi.svg", 30, 30));
 
         tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari nama atau NISN");
 
         pCari.setBackground(Color.WHITE);
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
-
-
     }
-    public void radiusPanel(){
+
+    public void radiusPanel() {
         panelHeaderQR.putClientProperty("FlatLaf.style", "arc: 20");
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
         panelNotif.putClientProperty("FlatLaf.style", "arc: 20");
         panelSiap.putClientProperty("FlatLaf.style", "arc: 20");
     }
-         
-         private void aturTanggal() {
-         tTanggal.setBorder(new FlatLineBorder(
-                  new java.awt.Insets(0, 12, 0, 8),
-                  new java.awt.Color(0xA0A0A0), 1, 20));
-         javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
-         editor.setOpaque(false);
-         editor.setBorder(null);
-         tTanggal.getCalendarButton().setBorder(null);
-         tTanggal.getCalendarButton().setContentAreaFilled(false);
-         tTanggal.getCalendarButton().setOpaque(false);
-     }
+
+    private void aturTanggal() {
+        tTanggal.setBorder(new FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 8),
+                new java.awt.Color(0xA0A0A0), 1, 20));
+        javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+        editor.setOpaque(false);
+        editor.setBorder(null);
+        tTanggal.getCalendarButton().setBorder(null);
+        tTanggal.getCalendarButton().setContentAreaFilled(false);
+        tTanggal.getCalendarButton().setOpaque(false);
+    }
+
+    private void loadKelas() {
+        cStatus1.removeAllItems();
+        cStatus1.addItem("Semua kelas");
+        for (String namaKelas : new modelAbsPagi().daftarNamaKelas()) {
+            cStatus1.addItem(namaKelas);
+        }
+    }
+
+    private void pasangListenerFilter() {
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                loadTabel();
+            }
+        });
+
+        tTanggal.addPropertyChangeListener("date", evt -> loadTabel());
+        cStatus1.addActionListener(e -> loadTabel());
+    }
+
+    private void pasangListenerScanner() {
+        KeyEventDispatcher dispatcher = e -> {
+            // Hanya proses jika panelAbsensiQR sedang tampil dan tidak ada popup modal terbuka
+            if (!isShowing() || e.getID() != KeyEvent.KEY_TYPED) {
+                return false;
+            }
+            java.awt.Window activeWindow = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
+            if (activeWindow instanceof javax.swing.JDialog) {
+                return false;
+            }
+            // Abaikan jika user sedang mengetik di kotak pencarian
+            if (tCari.hasFocus()) {
+                return false;
+            }
+
+            char ch = e.getKeyChar();
+            long sekarang = System.currentTimeMillis();
+
+            // Jika jeda antar karakter > 150ms, reset buffer (menghindari ketikan keyboard acak)
+            if (sekarang - waktuKetikTerakhir > 150) {
+                bufferScan.setLength(0);
+            }
+            waktuKetikTerakhir = sekarang;
+
+            if (ch == '\n' || ch == '\r') {
+                String hasilScan = bufferScan.toString().trim();
+                bufferScan.setLength(0);
+                if (!hasilScan.isEmpty()) {
+                    prosesScanQR(hasilScan);
+                }
+                return true;
+            } else if (!Character.isISOControl(ch)) {
+                bufferScan.append(ch);
+            }
+            return false;
+        };
+
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(dispatcher);
+    }
     
-    public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
+    private void prosesScanQR(String idSiswaScan) {
+        modelAbsPagi dao = new modelAbsPagi();
+        modelAbsPagi siswa = dao.cariSiswaById(idSiswaScan);
+
+        if (siswa == null) {
+            tampilkanNotif(
+                    new Color(0xFEE2E2),
+                    new Color(0xDC2626),
+                    "QR tidak valid",
+                    "Data siswa dengan ID \"" + idSiswaScan + "\" tidak ditemukan"
+            );
+            return;
+        }
+
+        Date sekarang = new Date();
+        String tglSql = new SimpleDateFormat("yyyy-MM-dd").format(sekarang);
+        String jamSql = new SimpleDateFormat("HH:mm:ss").format(sekarang);
+        String jamTampil = new SimpleDateFormat("HH:mm").format(sekarang);
+        String kelasTampil = siswa.getNamaKelas() != null ? siswa.getNamaKelas() : "-";
+
+        modelAbsPagi abs = new modelAbsPagi();
+        abs.setIdAbsensiPagi();
+        abs.setIdSiswa(siswa.getIdSiswa());
+        abs.setTanggal(tglSql);
+        abs.setJamAbsensi(jamSql);
+        abs.setStatus("H");
+        abs.setMetode("QR");
+        abs.setKeterangan(null);
+
+        if (abs.sudahAbsenHariIni()) {
+            tampilkanNotif(
+                    new Color(0xFEF3C7),
+                    new Color(0xB45309),
+                    "Sudah absen",
+                    siswa.getNamaSiswa() + " / " + kelasTampil + " sudah melakukan absensi hari ini"
+            );
+            return;
+        }
+
+        if (abs.tambah()) {
+            tampilkanNotif(
+                    new Color(0xE9F7EF),
+                    new Color(0x247443),
+                    "Berhasil dicatat",
+                    siswa.getNamaSiswa() + " / " + kelasTampil + " / " + jamTampil + " / Hadir"
+            );
+            loadTabel();
+        } else {
+            tampilkanNotif(
+                    new Color(0xFEE2E2),
+                    new Color(0xDC2626),
+                    "Gagal mencatat",
+                    "Terjadi kesalahan saat menyimpan absensi " + siswa.getNamaSiswa()
+            );
+        }
+    }
+    
+    private void tampilkanNotif(Color latar, Color warnaTeks, String judul, String detail) {
+        panelNotif.setBackground(latar);
+        jLabel2.setForeground(warnaTeks);
+        jLabel3.setForeground(warnaTeks);
+        jLabel2.setText(judul);
+        jLabel3.setText(detail);
+        panelNotif.setVisible(true);
+
+        if (timerNotif != null && timerNotif.isRunning()) {
+            timerNotif.stop();
+        }
+        timerNotif = new Timer(4000, e -> panelNotif.setVisible(false));
+        timerNotif.setRepeats(false);
+        timerNotif.start();
+    }
+    
+    public void loadTabel() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -89,10 +240,47 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        tabel.addRow(new Object[]{1, "13/12/2026", "Jaya Ageng Sapuro", "VII A", "07.00", "Hadir", ""});
+        String kata = tCari.getText().trim();
+        Date tglFilter = tTanggal.getDate();
+        String kelasFilter = cStatus1.getSelectedItem() != null
+                ? cStatus1.getSelectedItem().toString().trim()
+                : "Semua kelas";
+
+        daftarAbsensi = new modelAbsPagi().tampilFilter(kata, tglFilter, kelasFilter);
+
+        int no = 1;
+        for (modelAbsPagi m : daftarAbsensi) {
+            tabel.addRow(new Object[]{
+                no++,
+                m.getTanggal(),
+                m.getNamaSiswa(),
+                m.getNamaKelas() != null ? m.getNamaKelas() : "-",
+                m.getJamAbsensi(),
+                konversiStatus(m.getStatus()),
+                ""
+            });
+        }
 
         tQR.setModel(tabel);
         setupTabel();
+    }
+
+    private String konversiStatus(String kode) {
+        if (kode == null) {
+            return "-";
+        }
+        switch (kode.toUpperCase()) {
+            case "H":
+                return "Hadir";
+            case "S":
+                return "Sakit";
+            case "I":
+                return "Izin";
+            case "A":
+                return "Alpa";
+            default:
+                return kode;
+        }
     }
 
     private void setupTabel() {
@@ -115,7 +303,7 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         for (int i : new int[]{0, 1, 2, 3, 4}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
-        kolom.getColumn(5).setCellRenderer(new hadirRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusAbsensiRenderer());
 
         aksiRenderer aksi = new aksiRenderer(
                 FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
@@ -124,8 +312,59 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         tQR.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tQR.getTableHeader().setReorderingAllowed(false);
         tQR.getTableHeader().setResizingAllowed(false);
-    }  
+    }
 
+    private void pasangKlikAksi() {
+        tQR.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tQR.rowAtPoint(e.getPoint());
+                int kolom = tQR.columnAtPoint(e.getPoint());
+                if (baris < 0 || baris >= daftarAbsensi.size() || kolom != 6) {
+                    return;
+                }
+
+                int x = e.getX() - tQR.getCellRect(baris, kolom, false).x;
+                String id = daftarAbsensi.get(baris).getIdAbsensiPagi();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+
+    private void hapusData(String id) {
+        int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda Yakin Ingin menghapus data ini?", "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (pilih == JOptionPane.YES_OPTION) {
+            modelAbsPagi m = new modelAbsPagi(id, null, null, null, null, null, null, null, null, null);
+            if (m.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            }
+        }
+    }
+
+    private void ubahData(String id) {
+        for (modelAbsPagi m : new modelAbsPagi().tampilSemua()) {
+            if (m.getIdAbsensiPagi().equals(id)) {
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                popUpAbsensiManual dialog = new popUpAbsensiManual(parent, true);
+                dialog.setMode(popUpAbsensiManual.Mode.UBAH);
+                dialog.setData(m);
+                dialogGelap.tampilkanDialog(this, dialog);
+                if (dialog.isBerhasil()) {
+                    loadTabel();
+                }
+                break;
+            }
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -168,7 +407,6 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         setLayout(new java.awt.BorderLayout());
 
         panelHeaderQR.setBackground(new java.awt.Color(255, 255, 255));
-        panelHeaderQR.setMaximumSize(new java.awt.Dimension(32767, 32767));
         panelHeaderQR.setPreferredSize(new java.awt.Dimension(1035, 180));
         panelHeaderQR.setLayout(new java.awt.BorderLayout());
 
@@ -284,7 +522,7 @@ public class panelAbsensiQR extends javax.swing.JPanel {
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setPreferredSize(new java.awt.Dimension(1089, 35));
 
-        lblIcon.setPreferredSize(new java.awt.Dimension(30, 30));
+        lblIcon.setPreferredSize(new java.awt.Dimension(35, 35));
 
         jLabel1.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         jLabel1.setText("Hasil Scan akan diproses otomatis");
@@ -297,13 +535,14 @@ public class panelAbsensiQR extends javax.swing.JPanel {
                 .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
                 .addComponent(jLabel1)
-                .addContainerGap(821, Short.MAX_VALUE))
+                .addContainerGap(816, Short.MAX_VALUE))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lblIcon, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel6Layout.createSequentialGroup()
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 

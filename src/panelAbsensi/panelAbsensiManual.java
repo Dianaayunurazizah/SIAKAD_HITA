@@ -10,12 +10,21 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import custom.dialogGelap;
+import javax.swing.SwingUtilities;
+import popUp.popUpAbsensiManual;
 import renderer.aksiRenderer;
 import renderer.hadirRenderer;
 import renderer.headerRenderer;
 import renderer.teksRenderer;
+import renderer.statusAbsensiRenderer;
+import models.modelAbsPagi;
 
 /**
  *
@@ -23,6 +32,7 @@ import renderer.teksRenderer;
  */
 public class panelAbsensiManual extends javax.swing.JPanel {
 
+    private List<modelAbsPagi> daftarAbsensi = new ArrayList<>();
     /**
      * Creates new form panelKenaikan
      */
@@ -30,45 +40,67 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         initComponents();
         iconPanel();
         radiusPanel();
-        loadTabel();
         aturTanggal();
+        loadKelas();
+        pasangListenerFilter();
+        loadTabel();
+        pasangKlikAksi();
     }
 
     public void iconPanel() {
         tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
-        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_informasi.svg", 25, 25));
+        lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_informasi.svg", 30, 30));
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
 
         tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari nama atau NISN");
 
         pCari.setBackground(Color.WHITE);
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
-
-
     }
-    public void radiusPanel(){
+
+    public void radiusPanel() {
         panelHeaderManual.putClientProperty("FlatLaf.style", "arc: 20");
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
-       
+        btnTambah.putClientProperty("FlatLaf.style", "arc: 15");
     }
-         
-         private void aturTanggal() {
-         tTanggal.setBorder(new FlatLineBorder(
-                  new java.awt.Insets(0, 12, 0, 8),
-                  new java.awt.Color(0xA0A0A0), 1, 20));
-         javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
-         editor.setOpaque(false);
-         editor.setBorder(null);
-         tTanggal.getCalendarButton().setBorder(null);
-         tTanggal.getCalendarButton().setContentAreaFilled(false);
-         tTanggal.getCalendarButton().setOpaque(false);
-     }
-    
-    public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
+
+    private void aturTanggal() {
+        tTanggal.setBorder(new FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 8),
+                new java.awt.Color(0xA0A0A0), 1, 20));
+        javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+        editor.setOpaque(false);
+        editor.setBorder(null);
+        tTanggal.getCalendarButton().setBorder(null);
+        tTanggal.getCalendarButton().setContentAreaFilled(false);
+        tTanggal.getCalendarButton().setOpaque(false);
+    }
+
+    private void loadKelas() {
+        cStatus1.removeAllItems();
+        cStatus1.addItem("Semua kelas");
+        for (String namaKelas : new modelAbsPagi().daftarNamaKelas()) {
+            cStatus1.addItem(namaKelas);
+        }
+    }
+
+    private void pasangListenerFilter() {
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                loadTabel();
+            }
+        });
+
+        tTanggal.addPropertyChangeListener("date", evt -> loadTabel());
+        cStatus1.addActionListener(e -> loadTabel());
+    }
+
+    public void loadTabel() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -83,10 +115,47 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        tabel.addRow(new Object[]{1, "13/12/2026", "Jaya Ageng Sapuro", "VII A", "07.00", "Hadir", ""});
+        String kata = tCari.getText().trim();
+        Date tglFilter = tTanggal.getDate();
+        String kelasFilter = cStatus1.getSelectedItem() != null
+                ? cStatus1.getSelectedItem().toString().trim()
+                : "Semua kelas";
+
+        daftarAbsensi = new modelAbsPagi().tampilFilter(kata, tglFilter, kelasFilter);
+
+        int no = 1;
+        for (modelAbsPagi m : daftarAbsensi) {
+            tabel.addRow(new Object[]{
+                no++,
+                m.getTanggal(),
+                m.getNamaSiswa(),
+                m.getNamaKelas() != null ? m.getNamaKelas() : "-",
+                m.getJamAbsensi(),
+                konversiStatus(m.getStatus()),
+                ""
+            });
+        }
 
         tQR.setModel(tabel);
         setupTabel();
+    }
+
+    private String konversiStatus(String kode) {
+        if (kode == null) {
+            return "-";
+        }
+        switch (kode.toUpperCase()) {
+            case "H":
+                return "Hadir";
+            case "S":
+                return "Sakit";
+            case "I":
+                return "Izin";
+            case "A":
+                return "Alpa";
+            default:
+                return kode;
+        }
     }
 
     private void setupTabel() {
@@ -109,7 +178,7 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         for (int i : new int[]{0, 1, 2, 3, 4}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
-        kolom.getColumn(5).setCellRenderer(new hadirRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusAbsensiRenderer());
 
         aksiRenderer aksi = new aksiRenderer(
                 FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
@@ -118,7 +187,59 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         tQR.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tQR.getTableHeader().setReorderingAllowed(false);
         tQR.getTableHeader().setResizingAllowed(false);
-    } 
+    }
+
+    private void pasangKlikAksi() {
+        tQR.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int baris = tQR.rowAtPoint(e.getPoint());
+                int kolom = tQR.columnAtPoint(e.getPoint());
+                if (baris < 0 || baris >= daftarAbsensi.size() || kolom != 6) {
+                    return;
+                }
+
+                int x = e.getX() - tQR.getCellRect(baris, kolom, false).x;
+                String id = daftarAbsensi.get(baris).getIdAbsensiPagi();
+
+                if (x < 40) {
+                    ubahData(id);
+                } else if (x < 80) {
+                    hapusData(id);
+                }
+            }
+        });
+    }
+
+    private void hapusData(String id) {
+        int pilih = JOptionPane.showConfirmDialog(this, "Apakah Anda Yakin Ingin menghapus data ini?", "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (pilih == JOptionPane.YES_OPTION) {
+            modelAbsPagi m = new modelAbsPagi(id, null, null, null, null, null, null, null, null, null);
+            if (m.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+                loadTabel();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            }
+        }
+    }
+
+   private void ubahData(String id) {
+        for (modelAbsPagi m : new modelAbsPagi().tampilSemua()) {
+            if (m.getIdAbsensiPagi().equals(id)) {
+                java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+                popUpAbsensiManual dialog = new popUpAbsensiManual(parent, true);
+                dialog.setMode(popUpAbsensiManual.Mode.UBAH);
+                dialog.setData(m);
+                dialogGelap.tampilkanDialog(this, dialog);
+                if (dialog.isBerhasil()) {
+                    loadTabel();
+                }
+                break;
+            }
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -177,10 +298,10 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setPreferredSize(new java.awt.Dimension(1089, 30));
 
-        lblIcon.setPreferredSize(new java.awt.Dimension(30, 30));
+        lblIcon.setPreferredSize(new java.awt.Dimension(35, 35));
 
         jLabel1.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        jLabel1.setText("Hasil Scan akan diproses otomatis");
+        jLabel1.setText("Pencatatan kehadiran siswa dilakukan secara manual");
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
@@ -189,13 +310,16 @@ public class panelAbsensiManual extends javax.swing.JPanel {
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 347, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(327, Short.MAX_VALUE))
+                .addComponent(jLabel1)
+                .addContainerGap(179, Short.MAX_VALUE))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(lblIcon, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 49, Short.MAX_VALUE)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblIcon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pHeader1.add(jPanel6, java.awt.BorderLayout.CENTER);
@@ -383,6 +507,13 @@ public class panelAbsensiManual extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        popUpAbsensiManual dialog = new popUpAbsensiManual(parent, true);
+        dialog.setMode(popUpAbsensiManual.Mode.TAMBAH);
+        dialogGelap.tampilkanDialog(this, dialog);
+        if (dialog.isBerhasil()) {
+            loadTabel();
+        }
     }//GEN-LAST:event_btnTambahActionPerformed
 
 
