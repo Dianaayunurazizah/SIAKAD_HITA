@@ -15,7 +15,9 @@ import javax.swing.SwingWorker;
 import models.modelKelas;
 import models.modelSekolah;
 import models.modelSiswa;
-import custom.GridResponsif;
+import custom.WrapLayout;
+import java.awt.FlowLayout;
+import javax.swing.JPanel;
 
 /**
  *
@@ -23,7 +25,7 @@ import custom.GridResponsif;
  */
 public class panelGenerate extends javax.swing.JPanel {
 
-    private GridResponsif grid; 
+    private JPanel grid;
     private modelSekolah sekolah;
     private SwingWorker<Void, cardQR> pemuat;
 
@@ -38,6 +40,9 @@ public class panelGenerate extends javax.swing.JPanel {
         siapkanGrid();
         isiComboKelas();
         muatData();
+        
+        // Mengatur kecepatan scroll pada panel.
+        jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
     }
 
     public void iconPanel() {
@@ -53,18 +58,7 @@ public class panelGenerate extends javax.swing.JPanel {
         panelUtama.putClientProperty("FlatLaf.style", "arc: 15");
         panelHeader.putClientProperty("FlatLaf.style", "arc: 15");
     }
-
-    private void siapkanGrid() {
-        grid = new GridResponsif(340, 24, true);   // lebar minimum card, jarak antar card, tinggi ikut lebar               // jarak horizontal dan vertikal antar card
-        grid.setBackground(Color.WHITE);
-        jScrollPane1.setViewportView(grid);
-        // Scrollbar vertikal selalu tampil supaya lebar viewport tetap dan kolom tidak "melompat"
-        jScrollPane1.setVerticalScrollBarPolicy(
-                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-
-        sekolah = modelSekolah.tampil();              // data sekolah diambil sekali saja
-    }
-
+    
     private void isiComboKelas() {
         cKelas.removeAllItems();
         cKelas.addItem("Semua Kelas");                // item pertama harus persis ini
@@ -72,6 +66,18 @@ public class panelGenerate extends javax.swing.JPanel {
             cKelas.addItem(k.getLabel());
         }
         cKelas.addActionListener(e -> muatData());    // dipasang setelah combobox terisi
+    }
+
+    private void siapkanGrid() {
+        grid = containerQR;                                         // panel dari desain, sudah berada di dalam scroll pane
+        grid.setLayout(new WrapLayout(FlowLayout.LEFT, 24, 24));    // jarak horizontal dan vertikal antar card
+        grid.setBackground(Color.WHITE);
+        jScrollPane1.setViewportView(grid);
+        // Scrollbar vertikal selalu tampil supaya lebar viewport tetap dan kolom tidak "melompat"
+        jScrollPane1.setVerticalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+
+        sekolah = modelSekolah.tampil();
     }
 
     // Ambil siswa aktif sesuai filter, buat semua card, lalu muat gambar bertahap
@@ -189,6 +195,11 @@ public class panelGenerate extends javax.swing.JPanel {
         tCari.setBorder(null);
         tCari.setOpaque(true);
         tCari.addActionListener(this::tCariActionPerformed);
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         panelHeader.add(pCari, java.awt.BorderLayout.LINE_START);
@@ -204,7 +215,6 @@ public class panelGenerate extends javax.swing.JPanel {
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
 
         cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelas.setPreferredSize(new java.awt.Dimension(93, 49));
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
@@ -248,7 +258,7 @@ public class panelGenerate extends javax.swing.JPanel {
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
-        muatData();
+
     }//GEN-LAST:event_tCariActionPerformed
 
     private void btnDownloadSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDownloadSemuaActionPerformed
@@ -259,6 +269,11 @@ public class panelGenerate extends javax.swing.JPanel {
                 semua ? "kartu_semua_kelas"
                         : "kartu_" + kelas.replaceAll("[\\\\/:*?\"<>|]", "-"));
     }//GEN-LAST:event_btnDownloadSemuaActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        muatData();
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

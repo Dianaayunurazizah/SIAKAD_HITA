@@ -43,7 +43,7 @@ public class panelPergantian extends javax.swing.JPanel {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Guru");
 
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
         tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
@@ -66,10 +66,15 @@ public class panelPergantian extends javax.swing.JPanel {
         tabel.addColumn("Jadwal");
         tabel.addColumn("Guru Asli");
         tabel.addColumn("Guru Pengganti");
-        tabel.addColumn("Status");
+        tabel.addColumn("Keterangan");
         tabel.addColumn("Aksi");
         
-        tampilSemua = new modelPergantianGuru().tampilSemua();
+        String kata = tCari.getText().trim();
+        String tglFilter = (tTanggal.getDate() != null)
+                ? new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate())
+                : null;
+        
+        tampilSemua = new modelPergantianGuru().tampilFilter(kata, tglFilter);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
             int no = 1;
@@ -115,15 +120,14 @@ public class panelPergantian extends javax.swing.JPanel {
         }
 
         // kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,3, 6}) {
+        for (int i : new int[]{0,1,3, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4})
+        for (int i : new int[]{0,1,2,3,4,5})
             kolom.getColumn(i).setCellRenderer(teks);
-        kolom.getColumn(5).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg" );
         kolom.getColumn(6).setCellRenderer(aksi);
         
@@ -252,6 +256,11 @@ public class panelPergantian extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -277,6 +286,7 @@ public class panelPergantian extends javax.swing.JPanel {
         tTanggal.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         tTanggal.setOpaque(false);
         tTanggal.setPreferredSize(new java.awt.Dimension(230, 49));
+        tTanggal.addPropertyChangeListener(this::tTanggalPropertyChange);
         jPanel10.add(tTanggal);
 
         pHeader.add(jPanel10, java.awt.BorderLayout.CENTER);
@@ -331,6 +341,18 @@ public class panelPergantian extends javax.swing.JPanel {
         dialog.setVisible(true);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
+
+    private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
+        // TODO add your handling code here:
+        if ("date".equals(evt.getPropertyName())) {
+        loadTabel();
+    }
+    }//GEN-LAST:event_tTanggalPropertyChange
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

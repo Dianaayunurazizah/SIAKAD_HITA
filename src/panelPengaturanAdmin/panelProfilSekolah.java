@@ -40,6 +40,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
     private void muatProfil() {
         modelSekolah sekolah = modelSekolah.tampil();
         if (sekolah == null) {
+            lFoto.setIcon(null);
             lNamaSekolahBesar.setText("Data sekolah belum diisi");
             btnUbah.setText("Isi data sekolah");
             lNpsnBesar.setText("-");
@@ -68,14 +69,14 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         }
         btnUbah.setText("Ubah Data");
 
-        foto.preview(lFoto, sekolah.getLogo());
+        foto.preview(lFoto, sekolah.getLogo(), 131, 131);
         lNamaSekolahBesar.setText(sekolah.getNamaSekolah());
         lNpsnBesar.setText(sekolah.getNpsn());
         lAkreditasiBesar.setText(sekolah.getAkreditasi());
         lJenjangBesar.setText(sekolah.getJenjang());
         lStatusBesar.setText(sekolah.getStatusSekolah());
         lTahunBesar.setText(sekolah.getTahunBerdiri());
-        lKepsekBesar.setText(sekolah.getIdGuru());
+        lKepsekBesar.setText(sekolah.getNamaKepsek());
         lNamaSekolah.setText(sekolah.getNamaSekolah());
         lNPSN.setText(sekolah.getNpsn());
         lJenjang.setText(sekolah.getJenjang());
@@ -91,7 +92,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         lNoTelepon.setText(sekolah.getNoTelepon());
         lEmail.setText(sekolah.getEmail());
         lWebsite.setText(sekolah.getWebsite());
-        lKepalaSekolah.setText(sekolah.getIdGuru());
+        lKepalaSekolah.setText(sekolah.getNamaKepsek());
     }
 
     /**

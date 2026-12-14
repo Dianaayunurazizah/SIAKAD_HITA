@@ -535,7 +535,7 @@ public class frameAdmin extends javax.swing.JFrame {
         panelContainer.add(new panelKalenderAkademik(), "kalender");
         panelContainer.add(new panelPengguna(), "pengguna");
         
-        panelContainer.add(new panelPengguna(), "log");
+        panelContainer.add(new panelLogAktivitas(), "log");
     }
 
     /**

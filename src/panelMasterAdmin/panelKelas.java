@@ -46,7 +46,7 @@ public class panelKelas extends javax.swing.JPanel {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Kelas");
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
     }
 
@@ -67,7 +67,9 @@ public class panelKelas extends javax.swing.JPanel {
         tabel.addColumn("Nama Kelas");
         tabel.addColumn("Aksi");
 
-        daftarKelas = new modelKelas().tampilSemua();
+        String kata = tCari.getText().trim();
+        
+        daftarKelas = new modelKelas().tampilFilter(kata);
 
         int no = 1;
 
@@ -254,6 +256,11 @@ public class panelKelas extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -365,6 +372,11 @@ public class panelKelas extends javax.swing.JPanel {
     private void tKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tKelasMouseClicked
         // TODO add your handling code here:
     }//GEN-LAST:event_tKelasMouseClicked
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

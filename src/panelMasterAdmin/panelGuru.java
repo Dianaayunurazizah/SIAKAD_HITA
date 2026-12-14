@@ -46,7 +46,7 @@ public class panelGuru extends javax.swing.JPanel {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Guru atau NIP");
 
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
 
@@ -73,7 +73,16 @@ public class panelGuru extends javax.swing.JPanel {
         tabel.addColumn("No Telepon");
         tabel.addColumn("Status");
 
-        daftarGuru = new modelGuru().tampil((String) cStatus.getSelectedItem());
+        String kata = tCari.getText().trim();
+
+        String pilihStatus = cStatus.getSelectedItem() != null ? cStatus.getSelectedItem().toString().trim() : "";
+        String statusFilter = null;
+        if ("Aktif".equals(pilihStatus)) statusFilter = "A";
+        else if ("Nonaktif".equals(pilihStatus)) statusFilter = "N";
+        else if ("Cuti".equals(pilihStatus)) statusFilter = "C";
+        else if ("Semua".equals(pilihStatus)) statusFilter = null;
+        
+        daftarGuru = new modelGuru().tampilFilter(kata, statusFilter);
 
         int no = 1;
         for (modelGuru g : daftarGuru) {
@@ -84,7 +93,7 @@ public class panelGuru extends javax.swing.JPanel {
                 g.getNamaGuru(),
                 "L".equals(g.getJenisKelamin()) ? "Laki - Laki" : "perempuan",
                 g.getNoTelepon(),
-                "A".equals(g.getStatus()) ? "Aktif" : "Nonaktif",
+                "A".equals(g.getStatus()) ? "Aktif" :"C".equals(g.getStatus()) ? "Cuti" : "Nonaktif",
             });
         }
 
@@ -339,6 +348,11 @@ public class panelGuru extends javax.swing.JPanel {
         tCari.setBorder(null);
         tCari.setOpaque(true);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -504,6 +518,12 @@ public class panelGuru extends javax.swing.JPanel {
         loadTabel();
         tutupDetail();
     }//GEN-LAST:event_cStatusActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+        tutupDetail();
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -7,7 +7,6 @@ package popUp;
 import helper.foto;
 import java.io.File;
 import java.util.List;
-import java.util.UUID;
 import javax.swing.Box;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
@@ -23,7 +22,7 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpProfilSekolah.class.getName());
 
     private String pathLogo = null;
-    private modelSekolah sekolah = new modelSekolah();
+    private modelSekolah sekolah;
     private List<modelGuru> daftarGuru;
 
     /**
@@ -34,6 +33,7 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         initComponents();
 
         isiComboGuru();
+        muatData();
 
         setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
 
@@ -96,7 +96,14 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         tTelepon.setText(data.getNoTelepon());
         tEmail.setText(data.getEmail());
         tWebsite.setText(data.getWebsite());
-        tKepalaSekolah.setSelectedItem(data.getIdGuru());
+        
+        for (int i = 0; i < daftarGuru.size(); i++) {
+            if (daftarGuru.get(i).getIdGuru().equals(data.getIdGuru())) {
+                tKepalaSekolah.setSelectedIndex(i);
+                break;
+            }
+        }
+        
         pathLogo = data.getLogo();
         foto.preview(lFoto, pathLogo);        // method preview logo milikmu
     }
@@ -443,6 +450,7 @@ public class popUpProfilSekolah extends javax.swing.JDialog {
         jScrollPane2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
 
         tAlamat.setColumns(20);
+        tAlamat.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tAlamat.setRows(5);
         jScrollPane2.setViewportView(tAlamat);
 

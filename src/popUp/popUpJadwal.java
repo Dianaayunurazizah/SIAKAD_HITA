@@ -6,6 +6,7 @@ package popUp;
 
 import java.util.List;
 import java.util.ArrayList;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelJadwal;
 
@@ -33,6 +34,8 @@ public class popUpJadwal extends javax.swing.JDialog {
 
         isiCombo();
         btnBatal.addActionListener(e -> dispose());
+        panelBtn.add(Box.createHorizontalStrut(12),1);
+        panelBtn.add(Box.createHorizontalStrut(12),3);
     }
 
     private void isiCombo() {

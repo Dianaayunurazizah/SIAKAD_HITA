@@ -10,8 +10,16 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
+import java.awt.Rectangle;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import models.modelAbsGuru;
+import popUp.popUpAbsensiGuru;
 import renderer.*;
 
 /**
@@ -20,6 +28,7 @@ import renderer.*;
  */
 public class panelAbsensiGuru extends javax.swing.JPanel {
 
+    private List<modelAbsGuru> dataAbsensi = new ArrayList<>();
     /**
      * Creates new form panelAbsensiGuru
      */
@@ -35,7 +44,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari Nama Guru");
 
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
         tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
@@ -47,6 +56,17 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
     }
 
     public void loadTabel() {
+        String kata = tCari.getText();
+        String tanggal = tTanggal.getDate() == null ? null
+                : new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        String status = String.valueOf(cStatus.getSelectedItem());
+        if (status.equals("Semua") || status.equals("null")) {
+            status = null;
+        }
+
+        dataAbsensi = new modelAbsGuru().tampilFilter(kata, tanggal, status);
+
+        
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -61,10 +81,19 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
         
-        tabel.addRow(new Object[]{1, "M. Abdul Rohman Hamid, S.Pd.",
-        "22/10/2026", "07.02", "14.18", "Aktif", ""});
-        tabel.addRow(new Object[]{2, "Diana Ayu Nur Azizah, S.Pd.",
-        "22/10/2026", "07.00", "14.30", "Aktif", ""});
+        int no = 1;
+        for (modelAbsGuru a : dataAbsensi) {
+            tabel.addRow(new Object[]{
+                no++,
+                a.getNamaGuru(),
+                tampilTanggal(a.getTanggal()),
+                tampilJam(a.getJamMasuk()),
+                tampilJam(a.getJamPulang()),
+                modelAbsGuru.labelStatus(a.getStatus()),
+                ""
+            });
+        }
+
         
         tAbsensiGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -95,7 +124,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         }
 
         // kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,4,5,6}) {
+        for (int i : new int[]{0,3,4,5,6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
@@ -106,14 +135,30 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         absensiGuruRenderer jam = new absensiGuruRenderer();
         kolom.getColumn(3).setCellRenderer(jam);
         kolom.getColumn(4).setCellRenderer(jam);
-        kolom.getColumn(5).setCellRenderer(new statusRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusAbsensiRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg" );
         kolom.getColumn(6).setCellRenderer(aksi);
         
         tAbsensiGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tAbsensiGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tAbsensiGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
-    }    
+    } 
+    
+    // "2026-10-22" menjadi "22/10/2026"
+    private String tampilTanggal(String t) {
+        if (t == null || t.length() < 10) {
+            return "";
+        }
+        return t.substring(8, 10) + "/" + t.substring(5, 7) + "/" + t.substring(0, 4);
+    }
+
+// "07:02:00" menjadi "07.02"
+    private String tampilJam(String j) {
+        if (j == null || j.length() < 5) {
+            return "";
+        }
+        return j.substring(0, 5).replace(':', '.');
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -135,7 +180,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         btnTambah = new javax.swing.JButton();
         jPanel10 = new javax.swing.JPanel();
         tTanggal = new com.toedter.calendar.JDateChooser();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cStatus = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tAbsensiGuru = new javax.swing.JTable();
 
@@ -190,6 +235,11 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -215,12 +265,13 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tTanggal.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         tTanggal.setOpaque(false);
         tTanggal.setPreferredSize(new java.awt.Dimension(160, 49));
+        tTanggal.addPropertyChangeListener(this::tTanggalPropertyChange);
         jPanel10.add(tTanggal);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(160, 49));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
-        jPanel10.add(jComboBox1);
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Hadir", "Izin", "Sakit", "Alpa" }));
+        cStatus.setPreferredSize(new java.awt.Dimension(160, 49));
+        cStatus.addActionListener(this::cStatusActionPerformed);
+        jPanel10.add(cStatus);
 
         pHeader.add(jPanel10, java.awt.BorderLayout.CENTER);
 
@@ -259,6 +310,11 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tAbsensiGuru.setRowHeight(52);
         tAbsensiGuru.setSelectionBackground(new java.awt.Color(234, 242, 254));
         tAbsensiGuru.setShowHorizontalLines(true);
+        tAbsensiGuru.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tAbsensiGuruMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tAbsensiGuru);
 
         panelUtama.add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -268,17 +324,67 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        popUpAbsensiGuru p = new popUpAbsensiGuru(
+        (java.awt.Frame)SwingUtilities.getWindowAncestor(this), true);
+        p.setVisible(true);
+        loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
+        loadTabel();
+    }//GEN-LAST:event_cStatusActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariKeyReleased
+
+    private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
+        // TODO add your handling code here:
+        if (evt.getPropertyName().equals("date")) {
+            loadTabel();
+        }
+    }//GEN-LAST:event_tTanggalPropertyChange
+
+    private void tAbsensiGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tAbsensiGuruMouseClicked
+        // TODO add your handling code here:
+        int baris = tAbsensiGuru.rowAtPoint(evt.getPoint());
+        int kolom = tAbsensiGuru.columnAtPoint(evt.getPoint());
+        if (baris < 0 || kolom != 6 || baris >= dataAbsensi.size()) {
+            return;
+        }
+        modelAbsGuru a = dataAbsensi.get(baris);
+
+        // posisi klik di dalam sel: ikon pensil di kiri, ikon hapus di kanannya
+        Rectangle sel = tAbsensiGuru.getCellRect(baris, kolom, false);
+        int x = evt.getX() - sel.x;
+
+        if (x < 35) {
+            popUpAbsensiGuru p = new popUpAbsensiGuru(
+                    (java.awt.Frame) SwingUtilities.getWindowAncestor(this), true);
+            p.siapkanUbah(a);
+            p.setVisible(true);
+            loadTabel();
+        } else {
+            int pilih = JOptionPane.showConfirmDialog(this,
+                    "Hapus absensi " + a.getNamaGuru() + " tanggal " + tampilTanggal(a.getTanggal()) + "?",
+                    "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (pilih == JOptionPane.YES_OPTION) {
+                if (a.hapus()) {
+                    loadTabel();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Absensi guru gagal dihapus.");
+                }
+        }
+    }
+    }//GEN-LAST:event_tAbsensiGuruMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTambah;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel iconCari;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;

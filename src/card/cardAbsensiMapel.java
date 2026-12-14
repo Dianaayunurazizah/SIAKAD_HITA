@@ -8,12 +8,12 @@ package card;
  *
  * @author ASUS
  */
-public class cardAbsensiManual extends javax.swing.JPanel {
+public class cardAbsensiMapel extends javax.swing.JPanel {
 
     /**
      * Creates new form cardAbsensiManual
      */
-    public cardAbsensiManual() {
+    public cardAbsensiMapel() {
         initComponents();
     }
 

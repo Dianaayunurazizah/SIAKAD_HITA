@@ -292,12 +292,11 @@ public class modelSekolah {
     // LEFT JOIN guru g ON g.id_guru = s.id_guru;
     // ambil data sekolah, null kalau belum ada
     public static modelSekolah tampil() {
-        String sql = "SELECT * FROM sekolah LIMIT 1";
+        String sql = "SELECT * FROM v_sekolah LIMIT 1";
         try {
             Connection conn = koneksi.getConnection();
             try (
-                    PreparedStatement ps = conn.prepareStatement(sql); 
-                    ResultSet rs = ps.executeQuery()) {
+                    PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     modelSekolah s = new modelSekolah();
                     s.setIdSekolah(rs.getString("id_sekolah"));
@@ -306,7 +305,10 @@ public class modelSekolah {
                     s.setJenjang(rs.getString("jenjang"));
                     s.setStatusSekolah(rs.getString("status_sekolah"));
                     s.setAkreditasi(rs.getString("akreditasi"));
-                    s.setTahunBerdiri(rs.getString("tahun_berdiri"));
+                    
+                    String tahun = rs.getString("tahun_berdiri");
+                    s.setTahunBerdiri(tahun == null ? null : tahun.substring(0, Math.min(4, tahun.length())));
+                    
                     s.setAlamat(rs.getString("alamat"));
                     s.setDesa(rs.getString("desa"));
                     s.setKecamatan(rs.getString("kecamatan"));
@@ -318,7 +320,8 @@ public class modelSekolah {
                     s.setWebsite(rs.getString("website"));
                     s.setLogo(rs.getString("logo"));
                     s.setIdGuru(rs.getString("id_guru"));
-   // null kalau belum dipilih
+                    s.setNamaKepsek(rs.getString("nama_kepsek"));
+                    // null kalau belum dipilih
                     return s;
                 }
             }
