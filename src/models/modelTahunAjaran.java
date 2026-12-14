@@ -63,59 +63,118 @@ public class modelTahunAjaran {
         return status;
     }
 
+    // helper: nonaktifkan semua selain id tertentu (id null = nonaktifkan semua)
+    private void nonaktifkanLain(Connection conn, String kecualiId) throws SQLException {
+        String sql = "UPDATE tahun_ajaran SET status = 'N' WHERE status = 'A' AND id_tahun <> ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, kecualiId == null ? "" : kecualiId);
+            ps.executeUpdate();
+        }
+    }
+
     public boolean tambah() {
-        String sql = "INSERT INTO tahun_ajaran "
-                + "(id_tahun, nama_tahun, semester, status) "
-                + "VALUES (?, ?, ?, ?)";
-
+        String sql = "INSERT INTO tahun_ajaran (id_tahun, nama_tahun, semester, status) VALUES (?, ?, ?, ?)";
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);
 
-            ps.setString(1, idTahun);
-            ps.setString(2, namaTahun);
-            ps.setString(3, semester);
-            ps.setString(4, status);
+            if ("A".equals(status)) {
+                nonaktifkanLain(conn, idTahun);
+            }
 
-            return ps.executeUpdate() > 0;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idTahun);
+                ps.setString(2, namaTahun);
+                ps.setString(3, semester);
+                ps.setString(4, status);
+                ps.executeUpdate();
+            }
+
+            conn.commit();
+            return true;
         } catch (Exception e) {
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ignored) {
+            }
             System.out.println("error " + e.getMessage());
             return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                }
+            } catch (SQLException ignored) {
+            }
         }
-
     }
 
     public boolean ubah() {
-        String sql = "UPDATE tahun_ajaran SET "
-                + "nama_tahun = ?, semester = ?, status = ? "
-                + "WHERE id_tahun = ?";
+        String sql = "UPDATE tahun_ajaran SET nama_tahun = ?, semester = ?, status = ? WHERE id_tahun = ?";
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);
 
-            ps.setString(1, namaTahun);
-            ps.setString(2, semester);
-            ps.setString(3, status);
-            ps.setString(4, idTahun);
+            if ("A".equals(status)) {
+                nonaktifkanLain(conn, idTahun);
+            }
 
-            return ps.executeUpdate() > 0;
+            boolean ok;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, namaTahun);
+                ps.setString(2, semester);
+                ps.setString(3, status);
+                ps.setString(4, idTahun);
+                ok = ps.executeUpdate() > 0;
+            }
+
+            if (ok) {
+                conn.commit();
+            } else {
+                conn.rollback();
+            }
+            return ok;
         } catch (Exception e) {
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ignored) {
+            }
             return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                }
+            } catch (SQLException ignored) {
+            }
         }
     }
 
     public boolean hapus() {
+        // tahun ajaran aktif tidak boleh dihapus
+        String cek = "SELECT status FROM tahun_ajaran WHERE id_tahun = ?";
         String sql = "DELETE FROM tahun_ajaran WHERE id_tahun = ?";
-
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            ps.setString(1, idTahun);
-
-            return ps.executeUpdate() > 0;
+            try (PreparedStatement ps = conn.prepareStatement(cek)) {
+                ps.setString(1, idTahun);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next() && "A".equals(rs.getString("status"))) {
+                        return false;
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idTahun);
+                return ps.executeUpdate() > 0;
+            }
         } catch (Exception e) {
-
             return false;
         }
     }

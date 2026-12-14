@@ -23,9 +23,23 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
     private String filterAktif = "BELUM";
     public panelAbsensiMapel() {
         initComponents();
-        containerMapel.setLayout(new GridLayout(0,3,20,20)); // //3 card perbaris
+        aturGrid();
         loadCard("BELUM");
     }
+    
+    private void aturGrid() {
+    containerMapel.setLayout(new GridLayout(0, 3, 20, 20)); // 3 kartu per baris
+    containerMapel.setBackground(Color.WHITE);
+
+    // dibungkus supaya kartu tidak meregang mengisi tinggi area scroll
+    javax.swing.JPanel pembungkus = new javax.swing.JPanel(new java.awt.BorderLayout());
+    pembungkus.setBackground(Color.WHITE);
+    pembungkus.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 24, 0));
+    pembungkus.add(containerMapel, java.awt.BorderLayout.NORTH);
+
+    jScrollPane2.setViewportView(pembungkus);
+    jScrollPane2.getVerticalScrollBar().setUnitIncrement(16);
+}
     
     private void loadCard(String mode) {
         this.filterAktif = mode;
