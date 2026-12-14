@@ -9,6 +9,7 @@ import java.awt.Color;
 import models.modelAbsJam;
 import popUp.popUpAbsensiMapel;
 import javax.swing.SwingUtilities;
+import renderer.statusCardAbsensi;
 
 /**
  *
@@ -16,6 +17,7 @@ import javax.swing.SwingUtilities;
  */
 public class cardMapel extends javax.swing.JPanel {
 
+    private final statusCardAbsensi badge = new statusCardAbsensi();
     /**
      * Creates new form cardMapel
      */
@@ -26,11 +28,35 @@ public class cardMapel extends javax.swing.JPanel {
     public cardMapel() {
         initComponents();
         iconPanel();
+        aturTampilan();
     }
     
+    private void aturTampilan() {
+    setBackground(Color.WHITE);
+    setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
+            new java.awt.Insets(1, 1, 1, 1), new Color(0xE5E7EB), 1, 20));
+
+    jPanel18.setOpaque(false);
+    jPanel18.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 24, 24));
+    btnDetail.putClientProperty("FlatLaf.style", "arc: 12; borderWidth: 0; focusWidth: 0");
+
+    // baris atas: badge status di kanan
+    javax.swing.JPanel atas = new javax.swing.JPanel(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+    atas.setOpaque(false);
+    atas.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 0, 24));
+    atas.add(badge);
+
+    removeAll();
+    setLayout(new java.awt.BorderLayout());
+    add(atas, java.awt.BorderLayout.NORTH);
+    add(jPanel18, java.awt.BorderLayout.CENTER);
+    setPreferredSize(null); // tinggi mengikuti isi
+}
+    
     public void iconPanel() {
-        lblSiswa.setIcon(new FlatSVGIcon("iconPanel/icon_TotalSiswa", 28,28));
-        lblTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20)); 
+        lblSiswa.setIcon(new FlatSVGIcon("iconPanel/icon_TotalSiswa.svg", 20, 20));
+        lblTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 20, 20));
     }
     
     public cardMapel(modelAbsJam data, boolean sudahDiabsen, Runnable onRefresh) {
@@ -53,13 +79,9 @@ public class cardMapel extends javax.swing.JPanel {
         totalSakit.setText(String.valueOf(data.getTotalSakit()));
         totalAlfa.setText(String.valueOf(data.getTotalAlpa()));
         
-        if(sudahDiabsen) {
-            btnDetail.setText("Lihat Detail");
-            btnDetail.setBackground(new Color(35,128,234));
-        } else {
-            btnDetail.setText("Input Absensi");
-            btnDetail.setBackground(new Color(16,185,129));
-        }
+        btnDetail.setBackground(new Color(35, 128, 234));
+        btnDetail.setText(sudahDiabsen ? "Lihat Detail" : "Isi Absensi");
+        badge.tampil(sudahDiabsen);
         
     }
     
@@ -74,7 +96,6 @@ public class cardMapel extends javax.swing.JPanel {
     private void initComponents() {
 
         jPanel18 = new javax.swing.JPanel();
-        jLabel10 = new javax.swing.JLabel();
         lblSiswa = new javax.swing.JLabel();
         btnDetail = new javax.swing.JButton();
         namaMapel = new javax.swing.JLabel();
@@ -101,10 +122,6 @@ public class cardMapel extends javax.swing.JPanel {
         jPanel18.setBackground(new java.awt.Color(255, 255, 255));
         jPanel18.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        jLabel10.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel10.setForeground(new java.awt.Color(107, 107, 107));
-        jLabel10.setPreferredSize(new java.awt.Dimension(40, 40));
-
         lblSiswa.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         lblSiswa.setForeground(new java.awt.Color(107, 107, 107));
         lblSiswa.setText("Total Siswa :");
@@ -115,11 +132,12 @@ public class cardMapel extends javax.swing.JPanel {
         btnDetail.setText("Lihat Detail");
         btnDetail.addActionListener(this::btnDetailActionPerformed);
 
-        namaMapel.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        namaMapel.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
         namaMapel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         namaMapel.setText("Matematika");
 
-        namaKelas.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        namaKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        namaKelas.setForeground(new java.awt.Color(107, 107, 107));
         namaKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         namaKelas.setText("VII A");
 
@@ -215,43 +233,36 @@ public class cardMapel extends javax.swing.JPanel {
         jPanel18Layout.setHorizontalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(btnDetail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel18Layout.createSequentialGroup()
-                        .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, 0)
-                        .addComponent(namaMapel, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel18Layout.createSequentialGroup()
-                        .addGap(40, 40, 40)
-                        .addComponent(namaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(lblTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(lblSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 119, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel18Layout.createSequentialGroup()
-                        .addComponent(totaLSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap())
-                    .addComponent(tanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(lblTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(lblSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 119, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel18Layout.createSequentialGroup()
+                                .addComponent(totaLSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addContainerGap())
+                            .addComponent(tanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addGroup(jPanel18Layout.createSequentialGroup()
+                        .addComponent(namaKelas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(namaMapel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
         );
         jPanel18Layout.setVerticalGroup(
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel18Layout.createSequentialGroup()
-                        .addComponent(namaMapel, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, 0)
-                        .addComponent(namaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addComponent(namaMapel, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(namaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
                 .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblSiswa)
                     .addComponent(totaLSiswa))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(0, 0, 0)
                 .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblTanggal)
                     .addComponent(tanggal))
@@ -272,7 +283,7 @@ public class cardMapel extends javax.swing.JPanel {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 340, Short.MAX_VALUE)
+            .addGap(0, 315, Short.MAX_VALUE)
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -298,7 +309,6 @@ public class cardMapel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDetail;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel8;
