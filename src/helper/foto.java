@@ -11,6 +11,9 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 /**
  *
@@ -45,17 +48,41 @@ public class foto {
         }
     }
 
-    // Tampilkan gambar ke JLabel sebagai preview
-    public static void preview(JLabel label, String path) {
-        if (path == null || path.isEmpty() || !new File(path).exists()) {
-            label.setIcon(null);   // tidak ada foto atau file tidak ditemukan
-            return;
+    // Muat gambar dan kecilkan proporsional agar muat di kotak w x h.
+    // Aman dipanggil di thread latar belakang.
+    public static ImageIcon muat(String path, int w, int h) {
+        if (path == null || path.trim().isEmpty() || w <= 0 || h <= 0) {
+            return null;
         }
-        
-        ImageIcon icon = new ImageIcon(path);
-        Image img = icon.getImage().getScaledInstance(
-                label.getWidth(), label.getHeight(), Image.SCALE_SMOOTH);
-        label.setIcon(new ImageIcon(img));
-        label.setText("");
+        File f = new File(path);
+        if (!f.exists()) {
+            return null;
+        }
+        try {
+            BufferedImage img = ImageIO.read(f);            // tanpa cache, selalu file terbaru
+            if (img == null) {
+                return null;
+            }
+            double skala = Math.min((double) w / img.getWidth(), (double) h / img.getHeight());
+            int lebar = Math.max(1, (int) (img.getWidth() * skala));
+            int tinggi = Math.max(1, (int) (img.getHeight() * skala));
+            return new ImageIcon(img.getScaledInstance(lebar, tinggi, Image.SCALE_SMOOTH));
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    // Tampilkan ke label dengan ukuran tertentu
+    public static void preview(JLabel label, String path, int w, int h) {
+        ImageIcon icon = muat(path, w, h);
+        label.setIcon(icon);
+        if (icon != null) {
+            label.setText("");
+        }
+    }
+
+    // Tampilkan ke label sesuai ukuran label saat ini (dipakai popUpGuru dan popUpSiswa)
+    public static void preview(JLabel label, String path) {
+        preview(label, path, label.getWidth(), label.getHeight());
     }
 }

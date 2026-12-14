@@ -232,6 +232,7 @@ public class popUpSiswa extends javax.swing.JDialog {
     private void initComponents() {
 
         tID = new javax.swing.JLabel();
+        jenisKelamin = new javax.swing.ButtonGroup();
         jPanel1 = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
@@ -474,6 +475,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         pLK.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 8, 1, 1));
         pLK.setLayout(new java.awt.BorderLayout());
 
+        jenisKelamin.add(rbLaki);
         rbLaki.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rbLaki.setText("Laki - Laki");
         rbLaki.setIconTextGap(8);
@@ -485,6 +487,7 @@ public class popUpSiswa extends javax.swing.JDialog {
         pPerempuan.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 8, 1, 1));
         pPerempuan.setLayout(new java.awt.BorderLayout());
 
+        jenisKelamin.add(rbPerempuan);
         rbPerempuan.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rbPerempuan.setText("Perempuan");
         rbPerempuan.setIconTextGap(8);
@@ -901,6 +904,7 @@ public class popUpSiswa extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.ButtonGroup jenisKelamin;
     private javax.swing.JLabel lFoto;
     private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel pLK;

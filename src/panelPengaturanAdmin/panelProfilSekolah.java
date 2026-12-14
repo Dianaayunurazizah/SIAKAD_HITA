@@ -4,8 +4,10 @@
  */
 package panelPengaturanAdmin;
 
+import custom.dialogGelap;
+import helper.foto;
 import javax.swing.SwingUtilities;
-import popUp.popUpPengguna;
+import models.modelSekolah;
 import popUp.popUpProfilSekolah;
 
 /**
@@ -14,11 +16,83 @@ import popUp.popUpProfilSekolah;
  */
 public class panelProfilSekolah extends javax.swing.JPanel {
 
+    private String pathLogo = null;
+    
     /**
      * Creates new form panelProfilSekolah
      */
     public panelProfilSekolah() {
         initComponents();
+
+        radiusPanel();
+        muatProfil();
+    }
+
+    public void radiusPanel() {
+        pProfilSekolah.putClientProperty("FlatLaf.style", "arc: 20");
+        pIdentitas.putClientProperty("FlatLaf.style", "arc: 20");
+        pAlamat.putClientProperty("FlatLaf.style", "arc: 20");
+        pKontak.putClientProperty("FlatLaf.style", "arc: 20");
+        pPimpinan.putClientProperty("FlatLaf.style", "arc: 20");
+        pAkreditasi.putClientProperty("FlatLaf.style", "arc: 10");
+    }
+
+    private void muatProfil() {
+        modelSekolah sekolah = modelSekolah.tampil();
+        if (sekolah == null) {
+            lFoto.setIcon(null);
+            lNamaSekolahBesar.setText("Data sekolah belum diisi");
+            btnUbah.setText("Isi data sekolah");
+            lNpsnBesar.setText("-");
+            lAkreditasiBesar.setText("-");
+            lJenjangBesar.setText("-");
+            lStatusBesar.setText("-");
+            lTahunBesar.setText("-");
+            lKepsekBesar.setText("-");
+            lNamaSekolah.setText("-");
+            lNPSN.setText("-");
+            lJenjang.setText("-");
+            lTahunBerdiri.setText("-");
+            lStatusSekolah.setText("-");
+            lAkreditasi.setText("-");
+            lAlamatLengkap.setText("-");
+            lDesa.setText("-");
+            lKecamatan.setText("-");
+            lKabupaten.setText("-");
+            lProvinsi.setText("-");
+            lKodePos.setText("-");
+            lNoTelepon.setText("-");
+            lEmail.setText("-");
+            lWebsite.setText("-");
+            lKepalaSekolah.setText("-");
+            return;
+        }
+        btnUbah.setText("Ubah Data");
+
+        foto.preview(lFoto, sekolah.getLogo(), 131, 131);
+        lNamaSekolahBesar.setText(sekolah.getNamaSekolah());
+        lNpsnBesar.setText(sekolah.getNpsn());
+        lAkreditasiBesar.setText(sekolah.getAkreditasi());
+        lJenjangBesar.setText(sekolah.getJenjang());
+        lStatusBesar.setText(sekolah.getStatusSekolah());
+        lTahunBesar.setText(sekolah.getTahunBerdiri());
+        lKepsekBesar.setText(sekolah.getNamaKepsek());
+        lNamaSekolah.setText(sekolah.getNamaSekolah());
+        lNPSN.setText(sekolah.getNpsn());
+        lJenjang.setText(sekolah.getJenjang());
+        lTahunBerdiri.setText(sekolah.getTahunBerdiri());
+        lStatusSekolah.setText(sekolah.getStatusSekolah());
+        lAkreditasi.setText(sekolah.getAkreditasi());
+        lAlamatLengkap.setText(sekolah.getAlamat());
+        lDesa.setText(sekolah.getDesa());
+        lKecamatan.setText(sekolah.getKecamatan());
+        lKabupaten.setText(sekolah.getKabupaten());
+        lProvinsi.setText(sekolah.getProvinsi());
+        lKodePos.setText(sekolah.getKodePos());
+        lNoTelepon.setText(sekolah.getNoTelepon());
+        lEmail.setText(sekolah.getEmail());
+        lWebsite.setText(sekolah.getWebsite());
+        lKepalaSekolah.setText(sekolah.getNamaKepsek());
     }
 
     /**
@@ -38,19 +112,20 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel3 = new javax.swing.JPanel();
         pProfilSekolah = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
+        lFoto = new javax.swing.JLabel();
+        lNamaSekolahBesar = new javax.swing.JLabel();
+        lNpsnBesar = new javax.swing.JLabel();
         pAkreditasi = new javax.swing.JPanel();
-        jLabel4 = new javax.swing.JLabel();
+        lAkreditasiBesar = new javax.swing.JLabel();
         jSeparator1 = new javax.swing.JSeparator();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        lJenjangBesar = new javax.swing.JLabel();
+        lStatusBesar = new javax.swing.JLabel();
+        lTahunBesar = new javax.swing.JLabel();
+        lKepsekBesar = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jPanel5 = new javax.swing.JPanel();
         pIdentitas = new javax.swing.JPanel();
@@ -64,62 +139,60 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel15 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
-        lNamaSekolah1 = new javax.swing.JLabel();
-        lNamaSekolah2 = new javax.swing.JLabel();
+        lNPSN = new javax.swing.JLabel();
+        lStatusSekolah = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jLabel18 = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
-        lNamaSekolah3 = new javax.swing.JLabel();
-        lNamaSekolah4 = new javax.swing.JLabel();
+        lJenjang = new javax.swing.JLabel();
+        lAkreditasi = new javax.swing.JLabel();
         jPanel14 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
-        lNamaSekolah5 = new javax.swing.JLabel();
+        lTahunBerdiri = new javax.swing.JLabel();
         pAlamat = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
         jLabel21 = new javax.swing.JLabel();
-        lNamaSekolah6 = new javax.swing.JLabel();
+        lAlamatLengkap = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
         jLabel22 = new javax.swing.JLabel();
         jLabel23 = new javax.swing.JLabel();
         jPanel19 = new javax.swing.JPanel();
-        lNamaSekolah7 = new javax.swing.JLabel();
-        lNamaSekolah8 = new javax.swing.JLabel();
+        lDesa = new javax.swing.JLabel();
+        lKecamatan = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
         jPanel21 = new javax.swing.JPanel();
         jLabel24 = new javax.swing.JLabel();
         jLabel25 = new javax.swing.JLabel();
         jPanel22 = new javax.swing.JPanel();
-        lNamaSekolah9 = new javax.swing.JLabel();
-        lNamaSekolah10 = new javax.swing.JLabel();
+        lKabupaten = new javax.swing.JLabel();
+        lProvinsi = new javax.swing.JLabel();
         jPanel23 = new javax.swing.JPanel();
         jLabel26 = new javax.swing.JLabel();
-        lNamaSekolah11 = new javax.swing.JLabel();
+        lKodePos = new javax.swing.JLabel();
         pKontak = new javax.swing.JPanel();
         jLabel27 = new javax.swing.JLabel();
         jPanel24 = new javax.swing.JPanel();
         jPanel25 = new javax.swing.JPanel();
         jLabel28 = new javax.swing.JLabel();
-        lNamaSekolah12 = new javax.swing.JLabel();
+        lNoTelepon = new javax.swing.JLabel();
         jPanel27 = new javax.swing.JPanel();
         jLabel30 = new javax.swing.JLabel();
-        lNamaSekolah14 = new javax.swing.JLabel();
+        lEmail = new javax.swing.JLabel();
         jPanel28 = new javax.swing.JPanel();
         jLabel31 = new javax.swing.JLabel();
-        lNamaSekolah15 = new javax.swing.JLabel();
+        lWebsite = new javax.swing.JLabel();
         pPimpinan = new javax.swing.JPanel();
         jLabel32 = new javax.swing.JLabel();
         jPanel29 = new javax.swing.JPanel();
         jPanel30 = new javax.swing.JPanel();
         jLabel33 = new javax.swing.JLabel();
-        jLabel34 = new javax.swing.JLabel();
         jPanel31 = new javax.swing.JPanel();
-        lNamaSekolah16 = new javax.swing.JLabel();
-        lNamaSekolah17 = new javax.swing.JLabel();
+        lKepalaSekolah = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setLayout(new java.awt.BorderLayout());
@@ -151,8 +224,8 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lSelamatNama, javax.swing.GroupLayout.PREFERRED_SIZE, 517, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 316, Short.MAX_VALUE)
-                .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 285, Short.MAX_VALUE)
+                .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 247, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -178,37 +251,31 @@ public class panelProfilSekolah extends javax.swing.JPanel {
 
         pProfilSekolah.setBackground(new java.awt.Color(255, 255, 255));
         pProfilSekolah.setBorder(javax.swing.BorderFactory.createEmptyBorder(32, 24, 32, 24));
-        pProfilSekolah.setPreferredSize(new java.awt.Dimension(354, 474));
+        pProfilSekolah.setMaximumSize(new java.awt.Dimension(370, 490));
+        pProfilSekolah.setMinimumSize(new java.awt.Dimension(370, 490));
+        pProfilSekolah.setPreferredSize(new java.awt.Dimension(370, 490));
 
-        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
-        jPanel6.setLayout(jPanel6Layout);
-        jPanel6Layout.setHorizontalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 131, Short.MAX_VALUE)
-        );
-        jPanel6Layout.setVerticalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 131, Short.MAX_VALUE)
-        );
+        jPanel6.setLayout(new java.awt.BorderLayout());
+        jPanel6.add(lFoto, java.awt.BorderLayout.CENTER);
 
-        jLabel1.setFont(new java.awt.Font("Poppins Medium", 0, 20)); // NOI18N
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("NAMA SEKOLAH");
+        lNamaSekolahBesar.setFont(new java.awt.Font("Poppins Medium", 0, 20)); // NOI18N
+        lNamaSekolahBesar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lNamaSekolahBesar.setText("NAMA SEKOLAH");
 
-        jLabel2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(96, 96, 96));
-        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel2.setText("NPSN Sekolah");
+        lNpsnBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lNpsnBesar.setForeground(new java.awt.Color(96, 96, 96));
+        lNpsnBesar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lNpsnBesar.setText("NPSN Sekolah");
 
         pAkreditasi.setBackground(new java.awt.Color(211, 247, 233));
         pAkreditasi.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         pAkreditasi.setLayout(new java.awt.BorderLayout());
 
-        jLabel4.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(54, 133, 127));
-        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setText("Akreditasi Sekolah");
-        pAkreditasi.add(jLabel4, java.awt.BorderLayout.CENTER);
+        lAkreditasiBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lAkreditasiBesar.setForeground(new java.awt.Color(54, 133, 127));
+        lAkreditasiBesar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lAkreditasiBesar.setText("Akreditasi Sekolah");
+        pAkreditasi.add(lAkreditasiBesar, java.awt.BorderLayout.CENTER);
 
         jLabel5.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(96, 96, 96));
@@ -226,21 +293,21 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel8.setForeground(new java.awt.Color(96, 96, 96));
         jLabel8.setText("Status");
 
-        jLabel9.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel9.setText("SMP / MTs");
+        lJenjangBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lJenjangBesar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lJenjangBesar.setText("SMP / MTs");
 
-        jLabel10.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel10.setText("Swasta");
+        lStatusBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lStatusBesar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lStatusBesar.setText("Swasta");
 
-        jLabel11.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel11.setText("2024");
+        lTahunBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lTahunBesar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lTahunBesar.setText("2024");
 
-        jLabel12.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel12.setText("Durrotun Nafisah,S.Pd");
+        lKepsekBesar.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lKepsekBesar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lKepsekBesar.setText("Durrotun Nafisah,S.Pd");
 
         javax.swing.GroupLayout pProfilSekolahLayout = new javax.swing.GroupLayout(pProfilSekolah);
         pProfilSekolah.setLayout(pProfilSekolahLayout);
@@ -252,54 +319,52 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                     .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(pProfilSekolahLayout.createSequentialGroup()
                         .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pProfilSekolahLayout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(jLabel11))
                             .addGroup(pProfilSekolahLayout.createSequentialGroup()
                                 .addGap(6, 6, 6)
-                                .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(pProfilSekolahLayout.createSequentialGroup()
-                                        .addGap(0, 246, Short.MAX_VALUE)
-                                        .addComponent(jLabel10))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pProfilSekolahLayout.createSequentialGroup()
-                                        .addComponent(jLabel5)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jLabel9))))
+                                .addComponent(jLabel5)
+                                .addGap(18, 18, 18)
+                                .addComponent(lJenjangBesar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGroup(pProfilSekolahLayout.createSequentialGroup()
                                 .addGap(9, 9, 9)
                                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(pProfilSekolahLayout.createSequentialGroup()
                                         .addComponent(jLabel6)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                        .addComponent(lKepsekBesar, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE))
                                     .addGroup(pProfilSekolahLayout.createSequentialGroup()
                                         .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                             .addComponent(jLabel8)
                                             .addComponent(jLabel7))
-                                        .addGap(0, 0, Short.MAX_VALUE)))))
+                                        .addGap(0, 0, Short.MAX_VALUE))))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pProfilSekolahLayout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lStatusBesar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(lTahunBesar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addContainerGap())))
             .addGroup(pProfilSekolahLayout.createSequentialGroup()
                 .addGap(94, 94, 94)
-                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(pProfilSekolahLayout.createSequentialGroup()
+                .addGap(6, 6, 6)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(lNamaSekolahBesar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lNpsnBesar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pProfilSekolahLayout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(53, 53, 53))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(78, 78, 78))
         );
         pProfilSekolahLayout.setVerticalGroup(
             pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pProfilSekolahLayout.createSequentialGroup()
-                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jLabel1)
+                .addComponent(lNamaSekolahBesar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel2)
+                .addComponent(lNpsnBesar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -307,32 +372,32 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
-                    .addComponent(jLabel9))
+                    .addComponent(lJenjangBesar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lStatusBesar, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel8))
                 .addGap(18, 18, 18)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
-                    .addComponent(jLabel11))
+                    .addComponent(lTahunBesar))
                 .addGap(18, 18, 18)
                 .addGroup(pProfilSekolahLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(lKepsekBesar, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pProfilSekolah, javax.swing.GroupLayout.DEFAULT_SIZE, 370, Short.MAX_VALUE)
+            .addComponent(pProfilSekolah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addComponent(pProfilSekolah, javax.swing.GroupLayout.PREFERRED_SIZE, 492, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addComponent(pProfilSekolah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 64, Short.MAX_VALUE))
         );
 
         jPanel1.add(jPanel3, java.awt.BorderLayout.LINE_START);
@@ -390,13 +455,13 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel10.setBackground(new java.awt.Color(255, 255, 255));
         jPanel10.setLayout(new java.awt.GridLayout(1, 2, 18, 0));
 
-        lNamaSekolah1.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah1.setText("70049395");
-        jPanel10.add(lNamaSekolah1);
+        lNPSN.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lNPSN.setText("70049395");
+        jPanel10.add(lNPSN);
 
-        lNamaSekolah2.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah2.setText("Swasta");
-        jPanel10.add(lNamaSekolah2);
+        lStatusSekolah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lStatusSekolah.setText("Swasta");
+        jPanel10.add(lStatusSekolah);
 
         jPanel8.add(jPanel10, java.awt.BorderLayout.CENTER);
 
@@ -424,13 +489,13 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel13.setBackground(new java.awt.Color(255, 255, 255));
         jPanel13.setLayout(new java.awt.GridLayout(1, 2, 18, 0));
 
-        lNamaSekolah3.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah3.setText("SMP / MTs");
-        jPanel13.add(lNamaSekolah3);
+        lJenjang.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lJenjang.setText("SMP / MTs");
+        jPanel13.add(lJenjang);
 
-        lNamaSekolah4.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah4.setText("B");
-        jPanel13.add(lNamaSekolah4);
+        lAkreditasi.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lAkreditasi.setText("B");
+        jPanel13.add(lAkreditasi);
 
         jPanel11.add(jPanel13, java.awt.BorderLayout.CENTER);
 
@@ -444,9 +509,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel19.setText("Tahun Berdiri");
         jPanel14.add(jLabel19, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah5.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah5.setText("2024");
-        jPanel14.add(lNamaSekolah5, java.awt.BorderLayout.CENTER);
+        lTahunBerdiri.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lTahunBerdiri.setText("2024");
+        jPanel14.add(lTahunBerdiri, java.awt.BorderLayout.CENTER);
 
         jPanel4.add(jPanel14);
 
@@ -485,9 +550,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel21.setText("Alamat Lengkap");
         jPanel16.add(jLabel21, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah6.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah6.setText("Jalan Mawar III Rt.001/RW.002 Desa Gejagan");
-        jPanel16.add(lNamaSekolah6, java.awt.BorderLayout.CENTER);
+        lAlamatLengkap.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lAlamatLengkap.setText("Jalan Mawar III Rt.001/RW.002 Desa Gejagan");
+        jPanel16.add(lAlamatLengkap, java.awt.BorderLayout.CENTER);
 
         jPanel15.add(jPanel16);
 
@@ -513,13 +578,13 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel19.setBackground(new java.awt.Color(255, 255, 255));
         jPanel19.setLayout(new java.awt.GridLayout(1, 2, 18, 0));
 
-        lNamaSekolah7.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah7.setText("Gejagan");
-        jPanel19.add(lNamaSekolah7);
+        lDesa.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lDesa.setText("Gejagan");
+        jPanel19.add(lDesa);
 
-        lNamaSekolah8.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah8.setText("Loceret");
-        jPanel19.add(lNamaSekolah8);
+        lKecamatan.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lKecamatan.setText("Loceret");
+        jPanel19.add(lKecamatan);
 
         jPanel17.add(jPanel19, java.awt.BorderLayout.CENTER);
 
@@ -547,13 +612,13 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jPanel22.setBackground(new java.awt.Color(255, 255, 255));
         jPanel22.setLayout(new java.awt.GridLayout(1, 2, 18, 0));
 
-        lNamaSekolah9.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah9.setText("Nganjuk");
-        jPanel22.add(lNamaSekolah9);
+        lKabupaten.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lKabupaten.setText("Nganjuk");
+        jPanel22.add(lKabupaten);
 
-        lNamaSekolah10.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah10.setText("Jawa Timur");
-        jPanel22.add(lNamaSekolah10);
+        lProvinsi.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lProvinsi.setText("Jawa Timur");
+        jPanel22.add(lProvinsi);
 
         jPanel20.add(jPanel22, java.awt.BorderLayout.CENTER);
 
@@ -567,9 +632,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel26.setText("Kode Pos");
         jPanel23.add(jLabel26, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah11.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah11.setText("64471");
-        jPanel23.add(lNamaSekolah11, java.awt.BorderLayout.CENTER);
+        lKodePos.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lKodePos.setText("64471");
+        jPanel23.add(lKodePos, java.awt.BorderLayout.CENTER);
 
         jPanel15.add(jPanel23);
 
@@ -608,9 +673,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel28.setText("No. Telepon");
         jPanel25.add(jLabel28, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah12.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah12.setText("085941870508");
-        jPanel25.add(lNamaSekolah12, java.awt.BorderLayout.CENTER);
+        lNoTelepon.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lNoTelepon.setText("085941870508");
+        jPanel25.add(lNoTelepon, java.awt.BorderLayout.CENTER);
 
         jPanel24.add(jPanel25);
 
@@ -622,9 +687,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel30.setText("Email");
         jPanel27.add(jLabel30, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah14.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah14.setText("smpihidayatuttholibin23@gmail.com");
-        jPanel27.add(lNamaSekolah14, java.awt.BorderLayout.CENTER);
+        lEmail.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lEmail.setText("smpihidayatuttholibin23@gmail.com");
+        jPanel27.add(lEmail, java.awt.BorderLayout.CENTER);
 
         jPanel24.add(jPanel27);
 
@@ -636,9 +701,9 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel31.setText("Website");
         jPanel28.add(jLabel31, java.awt.BorderLayout.PAGE_START);
 
-        lNamaSekolah15.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah15.setText("---------");
-        jPanel28.add(lNamaSekolah15, java.awt.BorderLayout.CENTER);
+        lWebsite.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lWebsite.setText("---------");
+        jPanel28.add(lWebsite, java.awt.BorderLayout.CENTER);
 
         jPanel24.add(jPanel28);
 
@@ -667,7 +732,6 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel32.setText("Pimpinan Sekolah");
 
         jPanel29.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel29.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 20, 1, 1));
         jPanel29.setLayout(new java.awt.BorderLayout());
 
         jPanel30.setBackground(new java.awt.Color(255, 255, 255));
@@ -679,23 +743,14 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         jLabel33.setText("Nama Kepala Sekolah");
         jPanel30.add(jLabel33);
 
-        jLabel34.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
-        jLabel34.setForeground(new java.awt.Color(96, 96, 96));
-        jLabel34.setText("Email");
-        jPanel30.add(jLabel34);
-
         jPanel29.add(jPanel30, java.awt.BorderLayout.NORTH);
 
         jPanel31.setBackground(new java.awt.Color(255, 255, 255));
         jPanel31.setLayout(new java.awt.GridLayout(1, 2, 18, 0));
 
-        lNamaSekolah16.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah16.setText("Durrotun Nafisah,S.Pd");
-        jPanel31.add(lNamaSekolah16);
-
-        lNamaSekolah17.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lNamaSekolah17.setText("email123@gmail.com");
-        jPanel31.add(lNamaSekolah17);
+        lKepalaSekolah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lKepalaSekolah.setText("Durrotun Nafisah,S.Pd");
+        jPanel31.add(lKepalaSekolah);
 
         jPanel29.add(jPanel31, java.awt.BorderLayout.CENTER);
 
@@ -736,7 +791,7 @@ public class panelProfilSekolah extends javax.swing.JPanel {
                 .addComponent(pKontak, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(28, 28, 28)
                 .addComponent(pPimpinan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 8, Short.MAX_VALUE))
         );
 
         jScrollPane1.setViewportView(jPanel5);
@@ -750,17 +805,13 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         // TODO add your handling code here:
         java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
         popUpProfilSekolah dialog = new popUpProfilSekolah(parent, true);
-        dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
+        dialogGelap.tampilkanDialog(this, dialog);
+        muatProfil();
     }//GEN-LAST:event_btnUbahActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnUbah;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
@@ -768,7 +819,6 @@ public class panelProfilSekolah extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
@@ -783,13 +833,10 @@ public class panelProfilSekolah extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel31;
     private javax.swing.JLabel jLabel32;
     private javax.swing.JLabel jLabel33;
-    private javax.swing.JLabel jLabel34;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -822,24 +869,31 @@ public class panelProfilSekolah extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lAkreditasi;
+    private javax.swing.JLabel lAkreditasiBesar;
+    private javax.swing.JLabel lAlamatLengkap;
+    private javax.swing.JLabel lDesa;
+    private javax.swing.JLabel lEmail;
+    private javax.swing.JLabel lFoto;
+    private javax.swing.JLabel lJenjang;
+    private javax.swing.JLabel lJenjangBesar;
+    private javax.swing.JLabel lKabupaten;
+    private javax.swing.JLabel lKecamatan;
+    private javax.swing.JLabel lKepalaSekolah;
+    private javax.swing.JLabel lKepsekBesar;
+    private javax.swing.JLabel lKodePos;
+    private javax.swing.JLabel lNPSN;
     private javax.swing.JLabel lNamaSekolah;
-    private javax.swing.JLabel lNamaSekolah1;
-    private javax.swing.JLabel lNamaSekolah10;
-    private javax.swing.JLabel lNamaSekolah11;
-    private javax.swing.JLabel lNamaSekolah12;
-    private javax.swing.JLabel lNamaSekolah14;
-    private javax.swing.JLabel lNamaSekolah15;
-    private javax.swing.JLabel lNamaSekolah16;
-    private javax.swing.JLabel lNamaSekolah17;
-    private javax.swing.JLabel lNamaSekolah2;
-    private javax.swing.JLabel lNamaSekolah3;
-    private javax.swing.JLabel lNamaSekolah4;
-    private javax.swing.JLabel lNamaSekolah5;
-    private javax.swing.JLabel lNamaSekolah6;
-    private javax.swing.JLabel lNamaSekolah7;
-    private javax.swing.JLabel lNamaSekolah8;
-    private javax.swing.JLabel lNamaSekolah9;
+    private javax.swing.JLabel lNamaSekolahBesar;
+    private javax.swing.JLabel lNoTelepon;
+    private javax.swing.JLabel lNpsnBesar;
+    private javax.swing.JLabel lProvinsi;
     private javax.swing.JLabel lSelamatNama;
+    private javax.swing.JLabel lStatusBesar;
+    private javax.swing.JLabel lStatusSekolah;
+    private javax.swing.JLabel lTahunBerdiri;
+    private javax.swing.JLabel lTahunBesar;
+    private javax.swing.JLabel lWebsite;
     private javax.swing.JPanel pAkreditasi;
     private javax.swing.JPanel pAlamat;
     private javax.swing.JPanel pIdentitas;

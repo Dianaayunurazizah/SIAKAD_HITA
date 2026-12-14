@@ -4,10 +4,20 @@
  */
 package panelMasterAdmin;
 
+import card.cardQR;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.SwingWorker;
+import models.modelKelas;
+import models.modelSekolah;
+import models.modelSiswa;
+import custom.WrapLayout;
+import java.awt.FlowLayout;
+import javax.swing.JPanel;
 
 /**
  *
@@ -15,29 +25,109 @@ import java.awt.Insets;
  */
 public class panelGenerate extends javax.swing.JPanel {
 
+    private JPanel grid;
+    private modelSekolah sekolah;
+    private SwingWorker<Void, cardQR> pemuat;
+
     /**
      * Creates new form panelGenerate
      */
     public panelGenerate() {
         initComponents();
-        
+
         iconPanel();
         radiusPanel();
+        siapkanGrid();
+        isiComboKelas();
+        muatData();
+        
+        // Mengatur kecepatan scroll pada panel.
+        jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
     }
 
     public void iconPanel() {
         tCari.setOpaque(false);
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
         tCari.putClientProperty("JTextField.placeholderText", "Cari");
-        btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
+        btnDownloadSemua.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
     }
-    
+
     public void radiusPanel() {
         pCari.putClientProperty("FlatLaf.style", "arc: 10");
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         panelUtama.putClientProperty("FlatLaf.style", "arc: 15");
         panelHeader.putClientProperty("FlatLaf.style", "arc: 15");
     }
+    
+    private void isiComboKelas() {
+        cKelas.removeAllItems();
+        cKelas.addItem("Semua Kelas");                // item pertama harus persis ini
+        for (modelKelas k : new modelKelas().getDaftarKelasLengkap()) {
+            cKelas.addItem(k.getLabel());
+        }
+        cKelas.addActionListener(e -> muatData());    // dipasang setelah combobox terisi
+    }
+
+    private void siapkanGrid() {
+        grid = containerQR;                                         // panel dari desain, sudah berada di dalam scroll pane
+        grid.setLayout(new WrapLayout(FlowLayout.LEFT, 24, 24));    // jarak horizontal dan vertikal antar card
+        grid.setBackground(Color.WHITE);
+        jScrollPane1.setViewportView(grid);
+        // Scrollbar vertikal selalu tampil supaya lebar viewport tetap dan kolom tidak "melompat"
+        jScrollPane1.setVerticalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+
+        sekolah = modelSekolah.tampil();
+    }
+
+    // Ambil siswa aktif sesuai filter, buat semua card, lalu muat gambar bertahap
+    void muatData() {
+        String kelas = String.valueOf(cKelas.getSelectedItem());
+        String kunci = tCari.getText().trim().toLowerCase();
+
+        if (pemuat != null) {
+            pemuat.cancel(true);                      // hentikan pemuatan gambar sebelumnya
+        }
+
+        grid.removeAll();
+        final List<cardQR> daftarCard = new ArrayList<>();
+        for (modelSiswa s : new modelSiswa().tampil(kelas, "Aktif")) {
+            if (kunci.isEmpty()
+                    || s.getNamaSiswa().toLowerCase().contains(kunci)
+                    || s.getNisn().contains(kunci)) {
+                cardQR card = new cardQR();
+                card.setData(s, sekolah);
+                grid.add(card);
+                daftarCard.add(card);
+            }
+        }
+        grid.revalidate();
+        grid.repaint();
+        jScrollPane1.getVerticalScrollBar().setValue(0);
+
+        pemuat = new SwingWorker<Void, cardQR>() {
+            @Override
+            protected Void doInBackground() {
+                for (cardQR c : daftarCard) {
+                    if (isCancelled()) {
+                        break;
+                    }
+                    c.siapkanGambar();                // baca dan kecilkan gambar di latar belakang
+                    publish(c);
+                }
+                return null;
+            }
+
+            @Override
+            protected void process(List<cardQR> chunks) {
+                for (cardQR c : chunks) {
+                    c.tampilkanGambar();              // pasang di layar
+                }
+            }
+        };
+        pemuat.execute();
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -54,9 +144,9 @@ public class panelGenerate extends javax.swing.JPanel {
         pCari = new javax.swing.JPanel();
         iconCari = new javax.swing.JLabel();
         tCari = new javax.swing.JTextField();
-        btnTambah = new javax.swing.JButton();
+        btnDownloadSemua = new javax.swing.JButton();
         jPanel7 = new javax.swing.JPanel();
-        cFilter = new javax.swing.JComboBox<>();
+        cKelas = new javax.swing.JComboBox<>();
         jPanel1 = new javax.swing.JPanel();
         panelUtama = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -105,35 +195,39 @@ public class panelGenerate extends javax.swing.JPanel {
         tCari.setBorder(null);
         tCari.setOpaque(true);
         tCari.addActionListener(this::tCariActionPerformed);
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         panelHeader.add(pCari, java.awt.BorderLayout.LINE_START);
 
-        btnTambah.setBackground(new java.awt.Color(35, 127, 234));
-        btnTambah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        btnTambah.setForeground(new java.awt.Color(255, 255, 255));
-        btnTambah.setText("Download Semua");
-        btnTambah.setPreferredSize(new java.awt.Dimension(216, 49));
-        btnTambah.addActionListener(this::btnTambahActionPerformed);
-        panelHeader.add(btnTambah, java.awt.BorderLayout.LINE_END);
+        btnDownloadSemua.setBackground(new java.awt.Color(35, 127, 234));
+        btnDownloadSemua.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        btnDownloadSemua.setForeground(new java.awt.Color(255, 255, 255));
+        btnDownloadSemua.setText("Download Semua");
+        btnDownloadSemua.setPreferredSize(new java.awt.Dimension(216, 49));
+        btnDownloadSemua.addActionListener(this::btnDownloadSemuaActionPerformed);
+        panelHeader.add(btnDownloadSemua, java.awt.BorderLayout.LINE_END);
 
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
 
-        cFilter.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        cFilter.setPreferredSize(new java.awt.Dimension(93, 49));
+        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cKelas.setPreferredSize(new java.awt.Dimension(93, 49));
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
-                .addComponent(cFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(cKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 252, Short.MAX_VALUE))
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(cFilter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(cKelas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         panelHeader.add(jPanel7, java.awt.BorderLayout.CENTER);
@@ -151,18 +245,6 @@ public class panelGenerate extends javax.swing.JPanel {
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         containerQR.setBackground(new java.awt.Color(255, 255, 255));
-
-        javax.swing.GroupLayout containerQRLayout = new javax.swing.GroupLayout(containerQR);
-        containerQR.setLayout(containerQRLayout);
-        containerQRLayout.setHorizontalGroup(
-            containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1033, Short.MAX_VALUE)
-        );
-        containerQRLayout.setVerticalGroup(
-            containerQRLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 422, Short.MAX_VALUE)
-        );
-
         jScrollPane1.setViewportView(containerQR);
 
         panelUtama.add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -176,16 +258,27 @@ public class panelGenerate extends javax.swing.JPanel {
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
+
     }//GEN-LAST:event_tCariActionPerformed
 
-    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+    private void btnDownloadSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDownloadSemuaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnTambahActionPerformed
+        boolean semua = cKelas.getSelectedIndex() <= 0;
+        String kelas = String.valueOf(cKelas.getSelectedItem());
+        helper.ExportLaporan.exportKartuPng(this, semua ? null : kelas, null,
+                semua ? "kartu_semua_kelas"
+                        : "kartu_" + kelas.replaceAll("[\\\\/:*?\"<>|]", "-"));
+    }//GEN-LAST:event_btnDownloadSemuaActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        muatData();
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnTambah;
-    private javax.swing.JComboBox<String> cFilter;
+    private javax.swing.JButton btnDownloadSemua;
+    private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JPanel containerQR;
     private javax.swing.JLabel iconCari;
     private javax.swing.JPanel jPanel1;
