@@ -5,7 +5,14 @@
 package panelMasterAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
+import config.koneksi;
 import javax.swing.Box;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import java.sql.CallableStatement;
+
 
 /**
  *
@@ -27,6 +34,8 @@ public class dashboard extends javax.swing.JPanel {
         iconDashboard();
         
         setupPanelKanan();
+        
+        muatRingkasan();
         
         panelInfo.add(Box.createVerticalStrut(16), 1);
     }
@@ -83,6 +92,33 @@ public class dashboard extends javax.swing.JPanel {
         }
     }
 
+    
+    private void muatRingkasan(){
+        
+        try {
+            //membuka koneksi ke database MySQL
+            Connection conn = koneksi.getConnection();
+            //Menyiapkan pemanggilan stored procedure sp_dashboard_ringkasan
+            CallableStatement cs = conn.prepareCall("{CALL sp_dashboard_ringkasan()}");
+            //Menjalankan procedure dan menyimpan hasilnya(1 baris, 4 kolom) ke ResultSet
+            ResultSet rs = cs.executeQuery();
+            //pindah ke baris hasil pertama, true jika ada datanya
+            if (rs.next()) {
+            //ambil nilai kolom total_siswa(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalSiswa
+                    lblTotalSiswa.setText(String.valueOf(rs.getInt("total_siswa")));
+            //ambil nilai kolom total_guru(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalGuru
+                    lblTotalGuru.setText(String.valueOf(rs.getInt("total_guru")));
+             //ambil nilai kolom total_kelas(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalKelas
+                    lblTotalKelas.setText(String.valueOf(rs.getInt("total_kelas")));
+             //ambil nilai kolom total_mapel(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalMapel
+                    lblTotalMapel.setText(String.valueOf(rs.getInt("total_mapel")));
+    }
+    
+        } catch (SQLException sQLException) {
+        }
+    }
+   
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -101,25 +137,25 @@ public class dashboard extends javax.swing.JPanel {
         iconSiswa = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lblTotalSiswa = new javax.swing.JLabel();
         btnArrow = new javax.swing.JButton();
         pTotalGuru = new javax.swing.JPanel();
         iconGuru = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        lblTotalGuru = new javax.swing.JLabel();
         btnArrow1 = new javax.swing.JButton();
         pTotalKelas = new javax.swing.JPanel();
         iconKelas = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        lblTotalKelas = new javax.swing.JLabel();
         btnArrow2 = new javax.swing.JButton();
         pTotalMapel = new javax.swing.JPanel();
         iconMapel = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        lblTotalMapel = new javax.swing.JLabel();
         btnArrow3 = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         panelKanan = new javax.swing.JPanel();
@@ -214,9 +250,9 @@ public class dashboard extends javax.swing.JPanel {
         jLabel4.setText("Total Siswa");
         jPanel5.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jLabel5.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
-        jLabel5.setText("1000");
-        jPanel5.add(jLabel5, java.awt.BorderLayout.CENTER);
+        lblTotalSiswa.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        lblTotalSiswa.setText("1000");
+        jPanel5.add(lblTotalSiswa, java.awt.BorderLayout.CENTER);
 
         pTotalSiswa.add(jPanel5, java.awt.BorderLayout.CENTER);
 
@@ -248,9 +284,9 @@ public class dashboard extends javax.swing.JPanel {
         jLabel8.setText("Total Guru");
         jPanel7.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
-        jLabel9.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
-        jLabel9.setText("1000");
-        jPanel7.add(jLabel9, java.awt.BorderLayout.CENTER);
+        lblTotalGuru.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        lblTotalGuru.setText("1000");
+        jPanel7.add(lblTotalGuru, java.awt.BorderLayout.CENTER);
 
         pTotalGuru.add(jPanel7, java.awt.BorderLayout.CENTER);
 
@@ -281,9 +317,9 @@ public class dashboard extends javax.swing.JPanel {
         jLabel11.setText("Total Kelas");
         jPanel11.add(jLabel11, java.awt.BorderLayout.PAGE_START);
 
-        jLabel12.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
-        jLabel12.setText("1000");
-        jPanel11.add(jLabel12, java.awt.BorderLayout.CENTER);
+        lblTotalKelas.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        lblTotalKelas.setText("1000");
+        jPanel11.add(lblTotalKelas, java.awt.BorderLayout.CENTER);
 
         pTotalKelas.add(jPanel11, java.awt.BorderLayout.CENTER);
 
@@ -314,9 +350,9 @@ public class dashboard extends javax.swing.JPanel {
         jLabel14.setText("Mata Pelajaran");
         jPanel12.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
-        jLabel15.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
-        jLabel15.setText("1000");
-        jPanel12.add(jLabel15, java.awt.BorderLayout.CENTER);
+        lblTotalMapel.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        lblTotalMapel.setText("1000");
+        jPanel12.add(lblTotalMapel, java.awt.BorderLayout.CENTER);
 
         pTotalMapel.add(jPanel12, java.awt.BorderLayout.CENTER);
 
@@ -607,14 +643,10 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JLabel iconTahunAjaran;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -646,6 +678,10 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JLabel lSelamatNama;
     private javax.swing.JLabel lSemester;
     private javax.swing.JLabel lTahun;
+    private javax.swing.JLabel lblTotalGuru;
+    private javax.swing.JLabel lblTotalKelas;
+    private javax.swing.JLabel lblTotalMapel;
+    private javax.swing.JLabel lblTotalSiswa;
     private javax.swing.JPanel pAktivitas;
     private javax.swing.JPanel pGrafik;
     private javax.swing.JPanel pProfilSekolah;
