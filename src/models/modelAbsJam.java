@@ -241,7 +241,8 @@ public class modelAbsJam {
 //Ambil daftar siswa di kelas sesuai jadwal (untuk popUp mode Tambah)
     public List<modelAbsJam> tampilSiswaByJadwal(String idJadwal) {
         List<modelAbsJam> daftar = new ArrayList<>();
-        String sql = "SELECT s.id_siswa, s.nisn, s.nama_siswa, k.id_kelas, k.nama_kelas "
+        String sql = "SELECT s.id_siswa, s.nisn, s.nama_siswa, k.id_kelas, "
+                   + "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas "
                    + "FROM jadwal j "
                    + "JOIN penugasan_guru pen ON j.id_penugasan = pen.id_penugasan "
                    + "JOIN kelas k ON pen.id_kelas = k.id_kelas "
@@ -270,8 +271,28 @@ public class modelAbsJam {
         }
         return daftar;
     }
-    
-//Ambil detail absensi yang sudah tersimpan (untuk popUp mode Lihat Detail / Ubah)
+//CREATE OR REPLACE VIEW view_absensi_jam AS
+//SELECT 
+//    aj.id_absensi_jam,
+//    aj.tanggal,
+//    aj.status,
+//    aj.keterangan,
+//    aj.id_siswa,
+//    aj.id_jadwal,
+//    s.nisn,
+//    s.nama_siswa,
+//    k.id_kelas,
+//    CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas,
+//    m.nama_mapel,
+//    g.nama_guru
+//FROM absensi_jam aj
+//JOIN siswa s ON aj.id_siswa = s.id_siswa
+//JOIN jadwal j ON aj.id_jadwal = j.id_jadwal
+//JOIN penugasan_guru pen ON j.id_penugasan = pen.id_penugasan
+//JOIN kelas k ON pen.id_kelas = k.id_kelas
+//JOIN mapel m ON pen.id_mapel = m.id_mapel
+//JOIN guru g ON pen.id_guru = g.id_guru;   
+////Ambil detail absensi yang sudah tersimpan (untuk popUp mode Lihat Detail / Ubah)
     public List<modelAbsJam> tampilDetailSesi(String idJadwal, String tanggal) {
         List<modelAbsJam> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_absensi_jam WHERE id_jadwal = ? AND tanggal = ? ORDER BY nama_siswa ASC";
@@ -302,7 +323,36 @@ public class modelAbsJam {
         }
         return daftar;
     }
-    
+
+//CREATE OR REPLACE VIEW view_rekap_absensi_mapel AS
+//SELECT 
+//    aj.id_jadwal,
+//    aj.tanggal,
+//    j.hari,
+//    k.id_kelas,
+//    CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas,
+//    m.nama_mapel,
+//    g.nama_guru,
+//    COUNT(aj.id_absensi_jam) AS total_siswa,
+//    SUM(CASE WHEN aj.status IN ('H', 'Hadir') THEN 1 ELSE 0 END) AS total_hadir,
+//    SUM(CASE WHEN aj.status IN ('I', 'Izin') THEN 1 ELSE 0 END) AS total_izin,
+//    SUM(CASE WHEN aj.status IN ('S', 'Sakit') THEN 1 ELSE 0 END) AS total_sakit,
+//    SUM(CASE WHEN aj.status IN ('A', 'Alpa') THEN 1 ELSE 0 END) AS total_alpa
+//FROM absensi_jam aj
+//JOIN jadwal j ON aj.id_jadwal = j.id_jadwal
+//JOIN penugasan_guru pen ON j.id_penugasan = pen.id_penugasan
+//JOIN kelas k ON pen.id_kelas = k.id_kelas
+//JOIN mapel m ON pen.id_mapel = m.id_mapel
+//JOIN guru g ON pen.id_guru = g.id_guru
+//GROUP BY 
+//    aj.id_jadwal, 
+//    aj.tanggal, 
+//    j.hari, 
+//    k.id_kelas, 
+//    k.tingkat, 
+//    k.nama_kelas, 
+//    m.nama_mapel, 
+//    g.nama_guru;    
     //  Data untuk cardMapel: filter "Hari ini" (true) atau "Semua" (false)
     public List<modelAbsJam> tampilRekapCard(boolean hanyaHariIni) {
         List<modelAbsJam> daftar = new ArrayList<>();
@@ -338,7 +388,8 @@ public class modelAbsJam {
     //Data untuk cardMapel: filter "Belum Diabsen" hari ini
     public List<modelAbsJam> tampilJadwalBelumDiabsenHariIni() {
         List<modelAbsJam> daftar = new ArrayList<>();
-        String sql = "SELECT j.id_jadwal, CURDATE() AS tanggal, j.hari, k.id_kelas, k.nama_kelas, "
+        String sql = "SELECT j.id_jadwal, CURDATE() AS tanggal, j.hari, k.id_kelas, "
+                   + "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas, "
                    + "m.nama_mapel, g.nama_guru, COUNT(s.id_siswa) AS total_siswa "
                    + "FROM jadwal j "
                    + "JOIN penugasan_guru pen ON j.id_penugasan = pen.id_penugasan "
@@ -348,8 +399,8 @@ public class modelAbsJam {
                    + "LEFT JOIN siswa s ON s.id_kelas = k.id_kelas AND s.status_siswa = 'A' "
                    + "WHERE j.hari = ELT(DAYOFWEEK(CURDATE()), 'Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu') "
                    + "AND j.id_jadwal NOT IN (SELECT id_jadwal FROM absensi_jam WHERE tanggal = CURDATE()) "
-                   + "GROUP BY j.id_jadwal, j.hari, k.id_kelas, k.nama_kelas, m.nama_mapel, g.nama_guru "
-                   + "ORDER BY k.nama_kelas ASC";
+                   + "GROUP BY j.id_jadwal, j.hari, k.id_kelas, k.tingkat, k.nama_kelas, m.nama_mapel, g.nama_guru "
+                   + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
 
         try (Connection conn = koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);

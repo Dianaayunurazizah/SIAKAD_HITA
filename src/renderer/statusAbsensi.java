@@ -12,7 +12,7 @@ import java.awt.Color;
 public enum statusAbsensi {
     HADIR("Hadir", new Color(0xDCFCE7), new Color(0x16A34A)),
     IZIN("Izin", new Color(0xFEF3C7), new Color(0xB45309)),
-    SAKIT("Sakit", new Color(0xFEF3C7), new Color(0xB45309)),
+    SAKIT("Sakit", new Color(0xEDE9FE), new Color(0x6D28D9)),
     ALPA("Alpa", new Color(0xFEE2E2), new Color(0xDC2626));
     
     public final String label;
