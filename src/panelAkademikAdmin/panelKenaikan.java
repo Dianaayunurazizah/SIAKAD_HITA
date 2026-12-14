@@ -16,6 +16,14 @@ import renderer.KeputusanCell;
 import renderer.headerRenderer;
 import renderer.rekomendasiRenderer;
 import renderer.backgroudPink;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.WindowConstants;
+import javax.swing.table.DefaultTableModel;
+import models.modelKenaikanKelas;
+import models.modelKenaikanKelas.DataSiswa;
+import models.modelKenaikanKelas.Pilihan;
 
 /**
  *
@@ -23,6 +31,9 @@ import renderer.backgroudPink;
  */
 public class panelKenaikan extends javax.swing.JPanel {
 
+    private final modelKenaikanKelas model = new modelKenaikanKelas();
+    private String idTahunTujuanTerpilih = null;
+    private final List<String> listIdSiswaTabel = new ArrayList<>(); // Menyimpan id_siswa tiap baris
     /**
      * Creates new form panelKenaikan
      */
@@ -31,6 +42,8 @@ public class panelKenaikan extends javax.swing.JPanel {
         iconPanel();
         radiusPanel();
         loadTabel();
+        initDataKenaikan();
+
     }
     
     public void iconPanel() {
@@ -65,9 +78,6 @@ public class panelKenaikan extends javax.swing.JPanel {
         tabel.addColumn("Kehadiran");
         tabel.addColumn("Rekomendasi");
         tabel.addColumn("Keputusan");
-
-        tabel.addRow(new Object[]{1, "7346593634", "Yunior Nadinda", "98%", "Memenuhi syarat", "Naik"});
-        tabel.addRow(new Object[]{2, "7346593785", "Abdul Wahid", "50%", "Perlu Ditinjau", "Tinggal"});
         
         tKenaikan.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
@@ -101,7 +111,47 @@ public class panelKenaikan extends javax.swing.JPanel {
         kolom.getColumn(5).setCellEditor(keputusan);
         
         tKenaikan.getTableHeader().setDefaultRenderer(new headerRenderer(6));
-    }    
+    }  
+    
+    private void initDataKenaikan() {
+        cTahunAsal.removeAllItems();
+        cTahunTujuan.removeAllItems();
+        cKelasAsal.removeAllItems();
+        cKelasTujuan.removeAllItems();
+        idTahunTujuanTerpilih = null;
+
+        // Isi Combo Tahun Asal (Genap)
+        for (Pilihan p : model.getTahunAsal()) {
+            cTahunAsal.addItem(p); // Jika merah karena tipe JComboBox<String>, beri tahu aku
+        }
+    }
+
+    private void muatSiswaKeTabel() {
+        DefaultTableModel tm = (DefaultTableModel) tKenaikan.getModel();
+        tm.setRowCount(0);
+        listIdSiswaTabel.clear();
+
+        Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
+        if (kelasAsal == null || idTahunTujuanTerpilih == null) {
+            return;
+        }
+
+        List<DataSiswa> daftarSiswa = model.getSiswaByKelas(kelasAsal.getId(), idTahunTujuanTerpilih);
+        int no = 1;
+        for (DataSiswa s : daftarSiswa) {
+            listIdSiswaTabel.add(s.getIdSiswa());
+            // Sesuaikan urutan kolom dengan tabelmu: No, NISN, Nama, Kehadiran, Rekomendasi, Keputusan
+            tm.addRow(new Object[]{
+                no++,
+                s.getNisn(),
+                s.getNamaSiswa(),
+                "-",
+                "Memenuhi syarat",
+                "Naik"
+            });
+        }
+        setupTabel(); // Pasang ulang renderer milikmu
+    }
 
 
     /**
@@ -121,10 +171,10 @@ public class panelKenaikan extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jComboBox2 = new javax.swing.JComboBox<>();
-        jComboBox3 = new javax.swing.JComboBox<>();
-        jComboBox4 = new javax.swing.JComboBox<>();
+        cTahunAsal = new javax.swing.JComboBox<>();
+        cTahunTujuan = new javax.swing.JComboBox<>();
+        cKelasAsal = new javax.swing.JComboBox<>();
+        cKelasTujuan = new javax.swing.JComboBox<>();
         panah1 = new javax.swing.JLabel();
         panah2 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -192,30 +242,30 @@ public class panelKenaikan extends javax.swing.JPanel {
         jPanel6.setPreferredSize(new java.awt.Dimension(1272, 100));
         jPanel6.setLayout(new java.awt.GridBagLayout());
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(230, 50));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
+        cTahunAsal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cTahunAsal.setPreferredSize(new java.awt.Dimension(230, 50));
+        cTahunAsal.addActionListener(this::cTahunAsalActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipady = 25;
         gridBagConstraints.weightx = 1.0;
-        jPanel6.add(jComboBox1, gridBagConstraints);
+        jPanel6.add(cTahunAsal, gridBagConstraints);
 
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox2.setPreferredSize(new java.awt.Dimension(230, 50));
+        cTahunTujuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cTahunTujuan.setPreferredSize(new java.awt.Dimension(230, 50));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipady = 25;
         gridBagConstraints.weightx = 1.0;
-        jPanel6.add(jComboBox2, gridBagConstraints);
+        jPanel6.add(cTahunTujuan, gridBagConstraints);
 
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox3.setPreferredSize(new java.awt.Dimension(230, 50));
-        jComboBox3.addActionListener(this::jComboBox3ActionPerformed);
+        cKelasAsal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelasAsal.setPreferredSize(new java.awt.Dimension(230, 50));
+        cKelasAsal.addActionListener(this::cKelasAsalActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 1;
@@ -223,17 +273,17 @@ public class panelKenaikan extends javax.swing.JPanel {
         gridBagConstraints.ipady = 25;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 20, 0, 0);
-        jPanel6.add(jComboBox3, gridBagConstraints);
+        jPanel6.add(cKelasAsal, gridBagConstraints);
 
-        jComboBox4.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox4.setPreferredSize(new java.awt.Dimension(230, 50));
+        cKelasTujuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelasTujuan.setPreferredSize(new java.awt.Dimension(230, 50));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 6;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipady = 25;
         gridBagConstraints.weightx = 1.0;
-        jPanel6.add(jComboBox4, gridBagConstraints);
+        jPanel6.add(cKelasTujuan, gridBagConstraints);
 
         panah1.setPreferredSize(new java.awt.Dimension(37, 50));
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -471,31 +521,125 @@ public class panelKenaikan extends javax.swing.JPanel {
         add(jPanel3, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jComboBox3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox3ActionPerformed
+    private void cKelasAsalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasAsalActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox3ActionPerformed
+        Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
+        cKelasTujuan.removeAllItems();
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+        if (kelasAsal != null) {
+            for (Pilihan kt : model.getKelasTujuan(kelasAsal.getTingkat())) {
+                cKelasTujuan.addItem(kt);
+            }
+            muatSiswaKeTabel();
+        }
+    }//GEN-LAST:event_cKelasAsalActionPerformed
+
+    private void cTahunAsalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunAsalActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
+        Pilihan tahunAsal = (Pilihan) cTahunAsal.getSelectedItem();
+        cTahunTujuan.removeAllItems();
+        cKelasAsal.removeAllItems();
+        cKelasTujuan.removeAllItems();
+        idTahunTujuanTerpilih = null;
+
+        if (tahunAsal != null) {
+            Pilihan tahunTujuan = model.getTahunTujuan(tahunAsal.getTeks());
+            if (tahunTujuan != null) {
+                cTahunTujuan.addItem(tahunTujuan);
+                idTahunTujuanTerpilih = tahunTujuan.getId();
+                for (Pilihan k : model.getKelasAsal()) {
+                    cKelasAsal.addItem(k);
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Tahun ajaran Ganjil berikutnya belum dibuat di database!");
+            }
+        }
+    }//GEN-LAST:event_cTahunAsalActionPerformed
 
     private void btnProsesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProsesActionPerformed
         // TODO add your handling code here:
+        if (tKenaikan.isEditing()) {
+        tKenaikan.getCellEditor().stopCellEditing();
+    }
+
+    Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
+    Pilihan kelasTujuan = (Pilihan) cKelasTujuan.getSelectedItem();
+
+    if (kelasAsal == null || kelasTujuan == null || idTahunTujuanTerpilih == null) {
+        JOptionPane.showMessageDialog(this, "Pilih Tahun Ajaran dan Kelas dengan lengkap!");
+        return;
+    }
+    if (listIdSiswaTabel.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Tidak ada siswa yang bisa diproses.");
+        return;
+    }
+
+    List<String> siswaNaik = new ArrayList<>();
+    List<String> siswaTinggal = new ArrayList<>();
+
+    for (int i = 0; i < tKenaikan.getRowCount(); i++) {
+        String idSiswa = listIdSiswaTabel.get(i);
+        String keputusan = String.valueOf(tKenaikan.getValueAt(i, 5));
+
+        if ("Naik".equalsIgnoreCase(keputusan)) {
+            siswaNaik.add(idSiswa);
+        } else {
+            siswaTinggal.add(idSiswa);
+        }
+    }
+
+    int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Apakah anda yakin ingin memproses data kenaikan?\n"
+            + "Total siswa: " + listIdSiswaTabel.size()
+            + " (Naik/Lulus: " + siswaNaik.size() + " | Tinggal: " + siswaTinggal.size() + ")",
+            "Konfirmasi Proses Kenaikan",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (konfirmasi == JOptionPane.YES_OPTION) {
+        boolean sukses = model.prosesKenaikanMassal(
+                kelasAsal.getId(),
+                kelasTujuan.getId(),
+                idTahunTujuanTerpilih,
+                siswaNaik,
+                siswaTinggal
+        );
+
+        if (sukses) {
+            JOptionPane.showMessageDialog(this, "Data kenaikan kelas berhasil diproses!");
+            muatSiswaKeTabel();
+        }
+    }
     }//GEN-LAST:event_btnProsesActionPerformed
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
         // TODO add your handling code here:
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Apakah anda ingin membatalkan data kenaikan?",
+            "Konfirmasi Batal",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (konfirmasi == JOptionPane.YES_OPTION) {
+        initDataKenaikan();
+        DefaultTableModel tm = (DefaultTableModel) tKenaikan.getModel();
+        tm.setRowCount(0);
+        listIdSiswaTabel.clear();
+        tCari.setText("");
+    }
     }//GEN-LAST:event_btnBatalActionPerformed
 
-
+ 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnProses;
+    private javax.swing.JComboBox<Object> cKelasAsal;
+    private javax.swing.JComboBox<Object> cKelasTujuan;
+    private javax.swing.JComboBox<Object> cTahunAsal;
+    private javax.swing.JComboBox<Object> cTahunTujuan;
     private javax.swing.JLabel iconCari;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
-    private javax.swing.JComboBox<String> jComboBox4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel5;
@@ -523,4 +667,5 @@ public class panelKenaikan extends javax.swing.JPanel {
     private javax.swing.JTextField tCari;
     private javax.swing.JTable tKenaikan;
     // End of variables declaration//GEN-END:variables
+
 }
