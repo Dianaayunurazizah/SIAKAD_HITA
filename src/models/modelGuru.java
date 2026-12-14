@@ -51,6 +51,10 @@ public class modelGuru {
         this.idGuru = UUID.randomUUID().toString();
     }
 
+    public void setIdGuru(String idGuru) {
+        this.idGuru = idGuru;
+    }
+
     public void setNipNiy(String nipNiy) {
         this.nipNiy = nipNiy;
     }
@@ -390,7 +394,8 @@ public class modelGuru {
                 + " ORDER BY nama_guru ASC";
 
         try (
-                Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+                Connection conn = koneksi.getConnection(); 
+                PreparedStatement ps = conn.prepareStatement(sql)) {
 
             if (kode != null) {
                 ps.setString(1, kode);
@@ -439,5 +444,22 @@ public class modelGuru {
             default:
                 return "A";    // teks tak dikenal (mis. " ") = Aktif
         }
+    }
+    
+    public List<modelGuru> getDaftarGuru() {
+        List<modelGuru> daftar = new ArrayList<>();
+        String sql = "SELECT id_guru, nama_guru "
+                + "FROM guru ORDER BY nama_guru ASC";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                modelGuru g = new modelGuru();
+                g.setIdGuru(rs.getString("id_guru"));
+                g.setNamaGuru(rs.getString("nama_guru"));
+                daftar.add(g);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return daftar;
     }
 }

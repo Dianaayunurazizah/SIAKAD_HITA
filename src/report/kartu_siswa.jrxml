@@ -41,7 +41,7 @@
 		<band height="30" splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="154" splitType="Stretch">
+		<band height="153" splitType="Stretch">
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<image scaleImage="FillFrame">
 				<reportElement x="253" y="0" width="243" height="153" uuid="a7af7e93-06f9-4489-b712-dbf380b697d3">
@@ -170,7 +170,7 @@
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[Kartu ini wajib dibawa setiap hari ke sekolah]]></text>
 			</staticText>
@@ -179,7 +179,7 @@
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[Kartu tidak boleh dipinjamkan kepada orang lain]]></text>
 			</staticText>
@@ -188,7 +188,7 @@
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[Kehilangan kartu harap segera dilaporkan ke admin sekolah]]></text>
 			</staticText>
@@ -198,7 +198,7 @@
 					<property name="com.jaspersoft.studio.unit.y" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[Kartu berlaku selama menjadi siswa/siswa SMPI Hidayatut Tholibin]]></text>
 			</staticText>
@@ -208,7 +208,7 @@
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[1. ]]></text>
 			</staticText>
@@ -218,7 +218,7 @@
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[2. ]]></text>
 			</staticText>
@@ -228,7 +228,7 @@
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[3. ]]></text>
 			</staticText>
@@ -238,7 +238,7 @@
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font fontName="Times New Roman" size="6"/>
 				</textElement>
 				<text><![CDATA[4. ]]></text>
 			</staticText>
