@@ -48,32 +48,6 @@ public class foto {
         }
     }
 
-//    // Tampilkan gambar ke JLabel sebagai preview
-//    public static void preview(JLabel label, String path) {
-//        if (path == null || path.isEmpty() || !new File(path).exists()) {
-//            label.setIcon(null);   // tidak ada foto atau file tidak ditemukan
-//            return;
-//        }
-//
-//        // Ukuran label bisa masih 0 kalau belum tampil, jadi pakai preferred size sebagai cadangan
-//        int w = label.getWidth() > 0 ? label.getWidth() : label.getPreferredSize().width;
-//        int h = label.getHeight() > 0 ? label.getHeight() : label.getPreferredSize().height;
-//
-//        try {
-//            BufferedImage img = ImageIO.read(new File(path));    // tanpa cache
-//            if (img == null) {
-//                label.setIcon(null);
-//                return;
-//            }
-//            double skala = Math.min((double) w / img.getWidth(), (double) h / img.getHeight());
-//            int lebar = Math.max(1, (int) (img.getWidth() * skala));
-//            int tinggi = Math.max(1, (int) (img.getHeight() * skala));
-//            label.setIcon(new ImageIcon(img.getScaledInstance(lebar, tinggi, Image.SCALE_SMOOTH)));
-//            label.setText("");
-//        } catch (IOException e) {
-//            label.setIcon(null);
-//        }
-//    }
     // Muat gambar dan kecilkan proporsional agar muat di kotak w x h.
     // Aman dipanggil di thread latar belakang.
     public static ImageIcon muat(String path, int w, int h) {

@@ -28,7 +28,34 @@ public class WrapLayout extends FlowLayout {
         super(align, hgap, vgap);
     }
 
-    // Susun komponen per baris, lalu lebarkan komponen supaya satu baris terisi penuh
+    // Jumlah kolom yang muat di lebar tersedia, berdasarkan lebar card (bukan jumlah card)
+    private int jumlahKolom(int lebarTersedia, int lebarCard) {
+        return Math.max(1, (lebarTersedia + getHgap()) / (Math.max(1, lebarCard) + getHgap()));
+    }
+
+    // Lebar terbesar di antara komponen yang terlihat (card dianggap berukuran sama)
+    private int lebarTerbesar(Container target, boolean preferred) {
+        int lebar = 0;
+        for (Component c : target.getComponents()) {
+            if (c.isVisible()) {
+                Dimension d = preferred ? c.getPreferredSize() : c.getMinimumSize();
+                lebar = Math.max(lebar, d.width);
+            }
+        }
+        return lebar;
+    }
+
+    private List<Component> komponenTerlihat(Container target) {
+        List<Component> daftar = new ArrayList<>();
+        for (Component c : target.getComponents()) {
+            if (c.isVisible()) {
+                daftar.add(c);
+            }
+        }
+        return daftar;
+    }
+
+    // Susun card per baris, lalu lebarkan card agar satu baris penuh terisi
     @Override
     public void layoutContainer(Container target) {
         synchronized (target.getTreeLock()) {
@@ -38,54 +65,30 @@ public class WrapLayout extends FlowLayout {
             int lebarTersedia = Math.max(1,
                     target.getWidth() - insets.left - insets.right - (hgap * 2));
 
-            // 1. Kelompokkan komponen ke baris berdasarkan preferred width
-            List<List<Component>> baris = new ArrayList<>();
-            List<Component> barisIni = new ArrayList<>();
-            int lebarBaris = 0;
-            for (Component c : target.getComponents()) {
-                if (!c.isVisible()) {
-                    continue;
-                }
-                int lebarC = c.getPreferredSize().width;
-                int tambah = lebarC + (barisIni.isEmpty() ? 0 : hgap);
-                if (!barisIni.isEmpty() && lebarBaris + tambah > lebarTersedia) {
-                    baris.add(barisIni);
-                    barisIni = new ArrayList<>();
-                    lebarBaris = 0;
-                    tambah = lebarC;
-                }
-                barisIni.add(c);
-                lebarBaris += tambah;
-            }
-            if (!barisIni.isEmpty()) {
-                baris.add(barisIni);
-            }
-
-            // 2. Jumlah kolom = baris terpanjang, supaya baris terakhir yang tidak penuh
-            //    tetap selebar baris lainnya (card tidak melar sendirian)
-            int kolom = 0;
-            for (List<Component> b : baris) {
-                kolom = Math.max(kolom, b.size());
-            }
-            if (kolom == 0) {
+            List<Component> daftar = komponenTerlihat(target);
+            if (daftar.isEmpty()) {
                 return;
             }
 
+            // Kolom ditentukan lebar jendela, bukan jumlah card
+            int kolom = jumlahKolom(lebarTersedia, lebarTerbesar(target, true));
             int totalLebar = Math.max(kolom, lebarTersedia - hgap * (kolom - 1));
             int lebarDasar = totalLebar / kolom;
             int sisa = totalLebar % kolom;
 
-            // 3. Tempatkan: lebar dibagi rata, tinggi = preferred height tertinggi di baris itu
             int y = insets.top + vgap;
-            for (List<Component> b : baris) {
+            for (int awal = 0; awal < daftar.size(); awal += kolom) {
+                int akhir = Math.min(awal + kolom, daftar.size());
+
                 int tinggiBaris = 0;
-                for (Component c : b) {
-                    tinggiBaris = Math.max(tinggiBaris, c.getPreferredSize().height);
+                for (int i = awal; i < akhir; i++) {
+                    tinggiBaris = Math.max(tinggiBaris, daftar.get(i).getPreferredSize().height);
                 }
+
                 int x = insets.left + hgap;
-                for (int i = 0; i < b.size(); i++) {
-                    int lebar = lebarDasar + (i < sisa ? 1 : 0);
-                    b.get(i).setBounds(x, y, lebar, tinggiBaris);
+                for (int i = awal; i < akhir; i++) {
+                    int lebar = lebarDasar + ((i - awal) < sisa ? 1 : 0);
+                    daftar.get(i).setBounds(x, y, lebar, tinggiBaris);
                     x += lebar + hgap;
                 }
                 y += tinggiBaris + vgap;
@@ -121,30 +124,30 @@ public class WrapLayout extends FlowLayout {
             int vgap = getVgap();
             Insets insets = target.getInsets();
             int insetDanGap = insets.left + insets.right + (hgap * 2);
-            int maxWidth = targetWidth - insetDanGap;
+            int lebarTersedia = Math.max(1, targetWidth - insetDanGap);
 
             Dimension dim = new Dimension(0, 0);
-            int rowWidth = 0;
-            int rowHeight = 0;
+            List<Component> daftar = komponenTerlihat(target);
 
-            for (Component m : target.getComponents()) {
-                if (!m.isVisible()) {
-                    continue;
-                }
-                Dimension d = preferred ? m.getPreferredSize() : m.getMinimumSize();
+            if (!daftar.isEmpty()) {
+                int lebarCard = lebarTerbesar(target, preferred);
+                int kolom = jumlahKolom(lebarTersedia, lebarCard);
+                int kolomTerpakai = Math.min(kolom, daftar.size());
+                dim.width = kolomTerpakai * lebarCard + (kolomTerpakai - 1) * hgap;
 
-                // Sama persis dengan aturan di layoutContainer: gap ikut dihitung
-                int tambah = d.width + (rowWidth == 0 ? 0 : hgap);
-                if (rowWidth != 0 && rowWidth + tambah > maxWidth) {
-                    addRow(dim, rowWidth, rowHeight);
-                    rowWidth = 0;
-                    rowHeight = 0;
-                    tambah = d.width;
+                int baris = 0;
+                for (int awal = 0; awal < daftar.size(); awal += kolom) {
+                    int akhir = Math.min(awal + kolom, daftar.size());
+                    int tinggiBaris = 0;
+                    for (int i = awal; i < akhir; i++) {
+                        Dimension d = preferred ? daftar.get(i).getPreferredSize()
+                                : daftar.get(i).getMinimumSize();
+                        tinggiBaris = Math.max(tinggiBaris, d.height);
+                    }
+                    dim.height += tinggiBaris + (baris > 0 ? vgap : 0);
+                    baris++;
                 }
-                rowWidth += tambah;
-                rowHeight = Math.max(rowHeight, d.height);
             }
-            addRow(dim, rowWidth, rowHeight);
 
             dim.width += insetDanGap;
             dim.height += insets.top + insets.bottom + vgap * 2;
@@ -156,13 +159,5 @@ public class WrapLayout extends FlowLayout {
             }
             return dim;
         }
-    }
-
-    private void addRow(Dimension dim, int rowWidth, int rowHeight) {
-        dim.width = Math.max(dim.width, rowWidth);
-        if (dim.height > 0) {
-            dim.height += getVgap();
-        }
-        dim.height += rowHeight;
     }
 }
