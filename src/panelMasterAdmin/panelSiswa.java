@@ -100,6 +100,7 @@ public class panelSiswa extends javax.swing.JPanel {
                 g.getNamaSiswa(),
                 "L".equals(g.getJenisKelamin()) ? "Laki - Laki" : "perempuan",
                 g.getNoTelepon(),
+                g.getKelas(),
                 teksStatus(g.getStatusSiswa()),});
         }
         tSiswa.setModel(tabel);
@@ -144,11 +145,11 @@ public class panelSiswa extends javax.swing.JPanel {
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0, 2, 3, 4, 5}) {
+        for (int i : new int[]{0, 2, 3, 4, 5, 6}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
         kolom.getColumn(1).setCellRenderer(new fotoRenderer());
-        kolom.getColumn(6).setCellRenderer(new statusRenderer());
+        kolom.getColumn(7).setCellRenderer(new statusRenderer());
 
         tSiswa.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tSiswa.getTableHeader().setReorderingAllowed(false); //ngunci kolom
