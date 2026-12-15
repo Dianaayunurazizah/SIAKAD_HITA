@@ -66,7 +66,7 @@ public class panelAbsensiQR extends javax.swing.JPanel {
 
         tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
         tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari nama atau NISN");
+        tCari.putClientProperty("JTextField.placeholderText", "Cari nama");
 
         pCari.setBackground(Color.WHITE);
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));

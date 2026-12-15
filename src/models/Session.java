@@ -10,6 +10,7 @@ package models;
  */
 public class Session {
     public static String idPengguna, username, namaPengguna, password, role, email, statusAktif;
+    public static String fotoProfil;
     
     public static boolean isLogin(){
         return idPengguna != null;

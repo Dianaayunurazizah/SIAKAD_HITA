@@ -228,9 +228,18 @@ public class modelAbsPagi {
         List<String> param = new ArrayList<>();
 
         if (kata != null && !kata.trim().isEmpty()) {
-            sql.append(" AND (s.nama_siswa LIKE ? OR s.nisn LIKE ?)");
-            param.add(kata.trim() + "%");
-            param.add(kata.trim() + "%");
+            String[] tokens = kata.trim().split("\\s+");
+            StringBuilder queryBoolean = new StringBuilder();
+            for (String t : tokens) {
+                String bersih = t.replaceAll("[+\\-><()~*\"@]", "");
+                if (!bersih.isEmpty()) {
+                    queryBoolean.append("+").append(bersih).append("* ");
+                }
+            }
+            if (queryBoolean.length() > 0) {
+                sql.append(" AND MATCH(s.nama_siswa) AGAINST(? IN BOOLEAN MODE)");
+                param.add(queryBoolean.toString().trim());
+            }
         }
         if (tglFilter != null) {
             sql.append(" AND ap.tanggal = ?");
@@ -285,8 +294,7 @@ public class modelAbsPagi {
         }
         return daftar;
     }
-    
-    
+
     //tambahan code untuk proses AbsensiQR
     public modelAbsPagi cariSiswaById(String idSiswaScan) {
         String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, k.nama_kelas "
@@ -309,4 +317,6 @@ public class modelAbsPagi {
         }
         return null;
     }
+
+//    ALTER TABLE siswa ADD FULLTEXT INDEX ft_siswa_nama (nama_siswa);
 }

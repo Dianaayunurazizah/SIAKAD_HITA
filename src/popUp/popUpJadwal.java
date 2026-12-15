@@ -300,6 +300,7 @@ public class popUpJadwal extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -374,6 +375,10 @@ public class popUpJadwal extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Disimpan");
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     public popUpJadwal(java.awt.Frame parent, boolean modal, modelJadwal j) {
         this(parent, modal);

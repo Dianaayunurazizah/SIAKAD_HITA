@@ -13,7 +13,6 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import java.sql.CallableStatement;
 
-
 /**
  *
  * @author ASUS
@@ -22,30 +21,33 @@ public class dashboard extends javax.swing.JPanel {
 
     private static final int min_kalender = 300;
     private int tinggiInfo;
-    
+
     /**
      * Creates new form dashboard
      */
     public dashboard() {
         initComponents();
-        
+        if (models.Session.namaPengguna != null) {
+            lblSapaan.setText("Selamat Pagi, " + models.Session.namaPengguna); // sesuaikan nama JLabel sapaan di dashboard.java
+        }
+
         radiusPanel();
-        
+
         iconDashboard();
-        
+
         setupPanelKanan();
-        
+
         muatRingkasan();
-        
+
         panelInfo.add(Box.createVerticalStrut(16), 1);
     }
-    
-    private void iconDashboard(){
+
+    private void iconDashboard() {
         iconGuru.setIcon(new FlatSVGIcon("iconPanel/iconDashboardGuru.svg", 52, 52));
         iconKelas.setIcon(new FlatSVGIcon("iconPanel/iconDashboardKelas.svg", 52, 52));
         iconSiswa.setIcon(new FlatSVGIcon("iconPanel/iconDashboardSiswa.svg", 52, 52));
         iconMapel.setIcon(new FlatSVGIcon("iconPanel/iconDashboardMapel.svg", 52, 52));
-        
+
         btnArrow.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
         btnArrow1.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
         btnArrow2.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
@@ -53,12 +55,12 @@ public class dashboard extends javax.swing.JPanel {
         btnArrow4.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
         btnArrow5.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
         btnArrow6.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        
+
         iconAktivitas.setIcon(new FlatSVGIcon("iconPanel/iconAktivitas.svg", 32, 32));
         iconProfilSekolah.setIcon(new FlatSVGIcon("iconPanel/dashboardInfoSekolah.svg", 32, 32));
         iconTahunAjaran.setIcon(new FlatSVGIcon("iconPanel/tahunAjaran.svg", 32, 32));
     }
-    
+
     private void radiusPanel() {
         pTotalSiswa.putClientProperty("FlatLaf.style", "arc: 15");
         pTotalGuru.putClientProperty("FlatLaf.style", "arc: 15");
@@ -69,32 +71,31 @@ public class dashboard extends javax.swing.JPanel {
         pSekolah.putClientProperty("FlatLaf.style", "arc: 15");
         pSemester.putClientProperty("FlatLaf.style", "arc: 15");
     }
-    
-    private void setupPanelKanan(){
+
+    private void setupPanelKanan() {
         tinggiInfo = panelInfo.getPreferredSize().height + 16;
-        
-        panelKanan.addComponentListener(new java.awt.event.ComponentAdapter(){
+
+        panelKanan.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
-            public void componentResized(java.awt.event.ComponentEvent e){
+            public void componentResized(java.awt.event.ComponentEvent e) {
                 aturInfo();
             }
         });
         aturInfo();
     }
-    
-    private void aturInfo(){
+
+    private void aturInfo() {
         boolean cukup = panelKanan.getHeight() >= min_kalender + tinggiInfo;
-        
-        if (panelInfo.isVisible() != cukup){
+
+        if (panelInfo.isVisible() != cukup) {
             panelInfo.setVisible(cukup);
             panelKanan.revalidate();
             panelKanan.repaint();
         }
     }
 
-    
-    private void muatRingkasan(){
-        
+    private void muatRingkasan() {
+
         try {
             //membuka koneksi ke database MySQL
             Connection conn = koneksi.getConnection();
@@ -104,20 +105,19 @@ public class dashboard extends javax.swing.JPanel {
             ResultSet rs = cs.executeQuery();
             //pindah ke baris hasil pertama, true jika ada datanya
             if (rs.next()) {
-            //ambil nilai kolom total_siswa(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalSiswa
-                    lblTotalSiswa.setText(String.valueOf(rs.getInt("total_siswa")));
-            //ambil nilai kolom total_guru(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalGuru
-                    lblTotalGuru.setText(String.valueOf(rs.getInt("total_guru")));
-             //ambil nilai kolom total_kelas(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalKelas
-                    lblTotalKelas.setText(String.valueOf(rs.getInt("total_kelas")));
-             //ambil nilai kolom total_mapel(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalMapel
-                    lblTotalMapel.setText(String.valueOf(rs.getInt("total_mapel")));
-    }
-    
+                //ambil nilai kolom total_siswa(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalSiswa
+                lblTotalSiswa.setText(String.valueOf(rs.getInt("total_siswa")));
+                //ambil nilai kolom total_guru(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalGuru
+                lblTotalGuru.setText(String.valueOf(rs.getInt("total_guru")));
+                //ambil nilai kolom total_kelas(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalKelas
+                lblTotalKelas.setText(String.valueOf(rs.getInt("total_kelas")));
+                //ambil nilai kolom total_mapel(angka) lalu diubah ke teks, kemudian ditampilkan di label lblTotalMapel
+                lblTotalMapel.setText(String.valueOf(rs.getInt("total_mapel")));
+            }
+
         } catch (SQLException sQLException) {
         }
     }
-   
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -129,7 +129,7 @@ public class dashboard extends javax.swing.JPanel {
     private void initComponents() {
 
         jPanel2 = new javax.swing.JPanel();
-        lSelamatNama = new javax.swing.JLabel();
+        lblSapaan = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
@@ -200,8 +200,8 @@ public class dashboard extends javax.swing.JPanel {
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
 
-        lSelamatNama.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        lSelamatNama.setText("Selamat Pagi, nama yang login");
+        lblSapaan.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblSapaan.setText("Selamat Pagi, nama yang login");
 
         jLabel3.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(106, 109, 127));
@@ -214,13 +214,13 @@ public class dashboard extends javax.swing.JPanel {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lSelamatNama, javax.swing.GroupLayout.PREFERRED_SIZE, 517, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblSapaan, javax.swing.GroupLayout.PREFERRED_SIZE, 517, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(706, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addComponent(lSelamatNama, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblSapaan, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel3)
                 .addGap(18, 18, 18))
@@ -675,9 +675,9 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JLabel lEmailSekolah;
     private javax.swing.JLabel lLogoSekolah;
     private javax.swing.JLabel lNamaSekolah;
-    private javax.swing.JLabel lSelamatNama;
     private javax.swing.JLabel lSemester;
     private javax.swing.JLabel lTahun;
+    private javax.swing.JLabel lblSapaan;
     private javax.swing.JLabel lblTotalGuru;
     private javax.swing.JLabel lblTotalKelas;
     private javax.swing.JLabel lblTotalMapel;
