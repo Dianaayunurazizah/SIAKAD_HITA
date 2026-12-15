@@ -555,6 +555,46 @@ public class frameAdmin extends javax.swing.JFrame {
 
         panelContainer.add(new panelLogAktivitas(), "log");
     }
+    
+    
+    public void bukaPanel(String namaPanel) {
+        switch (namaPanel) {
+            case "siswa":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("siswa");
+                break;
+            case "guru":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("guru");
+                break;
+            case "kelas":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("kelas");
+                break;
+            case "mata pelajaran":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("mapel");
+                break;
+            case "profil sekolah":
+                pPengaturan.setVisible(true);
+                aktifkanMenu(pengaturan);
+                aktifkanSubMenu("profil sekolah");
+                break;
+            case "tahun ajaran":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("tahun");
+                break;
+            case "log":
+                aktifkanMenu(log);
+                break;
+        }
+        cardLayout.show(panelContainer, namaPanel);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
