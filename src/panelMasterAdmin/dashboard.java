@@ -95,6 +95,20 @@ public class dashboard extends javax.swing.JPanel {
     
     private void muatRingkasan(){
         
+       //Query untuk membuat STORED PROCEDURE sp_dashboard_ringkasan()
+       //  USE siakadhitakelompok2;
+       //  DELIMITER //
+       // CREATE PROCEDURE sp_dashboard_ringkasan()
+       // BEGIN
+       // SELECT
+       // (SELECT COUNT(*) FROM siswa WHERE status_siswa = 'A') AS total_siswa,
+       // (SELECT COUNT(*) FROM guru  WHERE status_guru  = 'A') AS total_guru,
+       // (SELECT COUNT(*) FROM kelas)
+       // (SELECT COUNT(*) FROM mapel WHERE status_mapel = 'A') AS total_mapel;
+       // END //
+       // DELIMITER ;
+       // CALL sp_dashboard_ringkasan();
+       
         try {
             //membuka koneksi ke database MySQL
             Connection conn = koneksi.getConnection();
