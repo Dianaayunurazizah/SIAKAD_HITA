@@ -35,7 +35,7 @@
               <Group type="102" attributes="0">
                   <Component id="panelHeaderManual" min="-2" pref="150" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
-                  <Component id="panelUtama" min="-2" max="-2" attributes="0"/>
+                  <Component id="panelUtama" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
