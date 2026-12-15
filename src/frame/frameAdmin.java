@@ -87,6 +87,7 @@ public class frameAdmin extends javax.swing.JFrame {
         setupGarisSidebar();
         radiusPanel();
         setupMenuUser();
+        tampilProfil();
 
         panelUser.add(Box.createHorizontalStrut(12), 1);
         panelUser.add(Box.createHorizontalStrut(8), 3);
@@ -506,6 +507,23 @@ public class frameAdmin extends javax.swing.JFrame {
         panelHeader.revalidate();
         panelHeader.repaint();
     }
+    
+    private void tampilProfil() {
+    if (models.Session.namaPengguna == null) return;
+
+    lUsername.setText(models.Session.namaPengguna);
+
+    String foto = models.Session.fotoProfil;
+    java.io.File file = new java.io.File(foto != null ? foto : "");
+
+    if (file.exists() && !"default.jpg".equalsIgnoreCase(foto)) {
+        javax.swing.ImageIcon icon = new javax.swing.ImageIcon(file.getAbsolutePath());
+        java.awt.Image img = icon.getImage().getScaledInstance(56, 56, java.awt.Image.SCALE_SMOOTH);
+        lFotoProfil.setIcon(new javax.swing.ImageIcon(img));
+    } else {
+        lFotoProfil.setIcon(null); // kosongkan jika belum ada foto
+    }
+}
 
     void inisiasiPanel() {
         cardLayout = (CardLayout) panelContainer.getLayout();
@@ -520,11 +538,11 @@ public class frameAdmin extends javax.swing.JFrame {
         
         panelContainer.add(new panelWaliKelas(), "wali kelas");
         panelContainer.add(new panelPenugasan(), "penugasan guru");
-        panelContainer.add(new panelJadwal(), "jadwal");
+        panelContainer.add(new panelJadwalJamPelajaran(), "jadwal");//tambahan
         panelContainer.add(new panelKenaikan(), "kenaikan kelas");
         
         panelContainer.add(new panelAbsensiGuru(), "absensi guru");
-        panelContainer.add(new panelAbsensiQR(), "absensi qr");
+        panelContainer.add(new panelAbsensiPagi(), "absensi qr");//tambahan
         panelContainer.add(new panelAbsensiMapel(), "absensi mapel");
         panelContainer.add(new panelPergantian(), "pergantian guru");
         
@@ -553,6 +571,7 @@ public class frameAdmin extends javax.swing.JFrame {
         iconGaris = new javax.swing.JLabel();
         panelUser = new javax.swing.JPanel();
         pFotoProfil = new javax.swing.JPanel();
+        lFotoProfil = new javax.swing.JLabel();
         lUsername = new javax.swing.JLabel();
         btnArrowProfil = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
@@ -694,6 +713,12 @@ public class frameAdmin extends javax.swing.JFrame {
         pFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
         pFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
         pFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.add(lFotoProfil);
+
         panelUser.add(pFotoProfil);
 
         lUsername.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
@@ -1870,6 +1895,7 @@ public class frameAdmin extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lFotoProfil;
     private javax.swing.JLabel lUsername;
     private javax.swing.JPanel pAbsensi;
     private javax.swing.JPanel pAkademik;
