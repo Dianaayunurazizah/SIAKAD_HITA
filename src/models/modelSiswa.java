@@ -464,27 +464,48 @@ public class modelSiswa {
 
     // Tanpa parameter: semua kelas, hanya siswa Aktif
     public List<modelSiswa> tampil() {
-        return tampil("Semua Kelas", "Aktif");
+        return tampil("Semua Kelas", "Aktif", "");
     }
 
-    // kelas : "Semua Kelas" atau label kelas, misalnya "7A"
-    // status: "Aktif", "Lulus", "Pindah", "Keluar", atau "Semua"
     public List<modelSiswa> tampil(String kelas, String status) {
+        return tampil(kelas, status, "");
+    }
+
+// kelas : "Semua Kelas" atau label kelas, misalnya "7A"
+// status: "Aktif", "Lulus", "Pindah", "Keluar", atau "Semua"
+// cari  : keyword nama siswa / NISN
+    public List<modelSiswa> tampil(String kelas, String status, String cari) {
         List<modelSiswa> daftar = new ArrayList<>();
 
-        String kode = kodeStatus(status);   // null berarti Semua status
+        String kode = kodeStatus(status);
         boolean semuaKelas = (kelas == null
                 || kelas.trim().isEmpty()
                 || kelas.equalsIgnoreCase("Semua Kelas"));
+        boolean adaCari = cari != null && !cari.trim().isEmpty();
 
-        StringBuilder sql = new StringBuilder("SELECT * FROM v_siswa WHERE 1=1");
+        // pakai tabel dasar (bukan v_siswa) supaya MATCH(nama_siswa) bisa pakai index fulltext
+        StringBuilder sql = new StringBuilder(
+                "SELECT s.id_siswa, s.nisn, s.nama_siswa, s.jenis_kelamin, s.tempat_lahir, s.tgl_lahir, "
+                + "s.alamat, s.no_telepon, s.foto_siswa, s.qr, s.status_siswa, s.id_kelas, "
+                + "k.tingkat, k.nama_kelas, CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
+                + "s.id_pengguna, p.username, p.email "
+                + "FROM siswa s "
+                + "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "LEFT JOIN pengguna p ON s.id_pengguna = p.id_pengguna "
+                + "WHERE 1=1");
+
         if (kode != null) {
-            sql.append(" AND status_siswa = ?");
+            sql.append(" AND s.status_siswa = ?");
         }
         if (!semuaKelas) {
-            sql.append(" AND kelas = ?");
+            sql.append(" AND CONCAT(k.tingkat, k.nama_kelas) = ?");
         }
-        sql.append(" ORDER BY tingkat ASC, nama_kelas ASC, nama_siswa ASC");
+        if (adaCari) {
+            // MATCH untuk fulltext nama, LIKE fallback untuk potongan nama & NISN
+            sql.append(" AND (MATCH(s.nama_siswa) AGAINST (? IN BOOLEAN MODE) "
+                    + "OR s.nama_siswa LIKE ? OR s.nisn LIKE ?)");
+        }
+        sql.append(" ORDER BY k.tingkat ASC, k.nama_kelas ASC, s.nama_siswa ASC");
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
@@ -494,6 +515,20 @@ public class modelSiswa {
             }
             if (!semuaKelas) {
                 ps.setString(i++, kelas.trim());
+            }
+            if (adaCari) {
+                String keyword = cari.trim();
+                // sanitasi karakter operator boolean mode, lalu tambah * tiap kata biar prefix match
+                String bersih = keyword.replaceAll("[^a-zA-Z0-9\\s]", " ").trim();
+                StringBuilder matchParam = new StringBuilder();
+                for (String token : bersih.split("\\s+")) {
+                    if (!token.isEmpty()) {
+                        matchParam.append(token).append("* ");
+                    }
+                }
+                ps.setString(i++, matchParam.toString().trim());
+                ps.setString(i++, "%" + keyword + "%");
+                ps.setString(i++, "%" + keyword + "%");
             }
 
             try (ResultSet rs = ps.executeQuery()) {

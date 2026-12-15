@@ -12,35 +12,58 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+
 /**
  *
  * @author Admin
  */
 public class modelKenaikanKelas {
-    // Sesuaikan tingkat akhir (9 untuk SMP, 12 untuk SMA)
+
     private static final int TINGKAT_AKHIR = 9;
+    private static final int BATAS_KEHADIRAN = 75;
 
-    // Query Database (Sesuaikan nama kolom jika di databasemu berbeda)
-    private static final String SQL_TAHUN_ASAL = 
-        "SELECT id_tahun, nama_tahun FROM tahun_ajaran WHERE semester = 'Genap' ORDER BY nama_tahun DESC";
-    
-    private static final String SQL_TAHUN_TUJUAN = 
-        "SELECT id_tahun, nama_tahun FROM tahun_ajaran WHERE semester = 'Ganjil' AND nama_tahun LIKE ?";
-    
-    private static final String SQL_SEMUA_KELAS = 
-        "SELECT id_kelas, CONCAT(tingkat, nama_kelas), tingkat FROM kelas ORDER BY tingkat, nama_kelas";
-    
-    private static final String SQL_KELAS_TUJUAN = 
-        "SELECT id_kelas, CONCAT(tingkat, nama_kelas), tingkat FROM kelas WHERE tingkat = ? ORDER BY nama_kelas";
+    private static final String SQL_TAHUN_ASAL
+            = "SELECT id_tahun, nama_tahun FROM tahun_ajaran "
+            + "WHERE semester = 'Ge' ORDER BY nama_tahun DESC";
 
-    private static final String SQL_SISWA_KELAS = 
-        "SELECT s.id_siswa, s.nisn, s.nama_siswa FROM siswa s " +
-        "WHERE s.id_kelas = ? AND s.status_siswa = 'A' " +
-        "AND NOT EXISTS (SELECT 1 FROM riwayat_kelas r WHERE r.id_siswa = s.id_siswa AND r.id_tahun = ?) " +
-        "ORDER BY s.nama_siswa";
+    private static final String SQL_TAHUN_TUJUAN
+            = "SELECT id_tahun, nama_tahun FROM tahun_ajaran "
+            + "WHERE semester = 'Ga' AND nama_tahun = ?";
 
-    // --- CLASS BANTU UNTUK DATA COMBOBOX & TABEL ---
+    private static final String SQL_SEMUA_KELAS
+            = "SELECT id_kelas, "
+            + "CONCAT(COALESCE(ELT(tingkat - 6, 'VII','VIII','IX'), tingkat), ' ', nama_kelas) AS nama, "
+            + "tingkat "
+            + "FROM kelas ORDER BY tingkat, nama_kelas";
+
+    private static final String SQL_KELAS_TUJUAN
+            = "SELECT id_kelas, "
+            + "CONCAT(COALESCE(ELT(tingkat - 6, 'VII','VIII','IX'), tingkat), ' ', nama_kelas) AS nama, "
+            + "tingkat "
+            + "FROM kelas WHERE tingkat = ? ORDER BY nama_kelas";
+
+    // join ke absensi_jam lewat jadwal -> penugasan_guru sesuai tahun ajaran asal
+    private static final String SQL_SISWA_KELAS
+            = "SELECT s.id_siswa, s.nisn, s.nama_siswa, "
+            + "COALESCE(a.total_absen, 0) AS total_absen, "
+            + "COALESCE(a.total_hadir, 0) AS total_hadir "
+            + "FROM siswa s "
+            + "LEFT JOIN ( "
+            + "    SELECT aj.id_siswa, COUNT(*) AS total_absen, "
+            + "           SUM(CASE WHEN aj.status = 'H' THEN 1 ELSE 0 END) AS total_hadir "
+            + "    FROM absensi_jam aj "
+            + "    JOIN jadwal j ON aj.id_jadwal = j.id_jadwal "
+            + "    JOIN penugasan_guru pg ON j.id_penugasan = pg.id_penugasan "
+            + "    WHERE pg.id_tahun = ? "
+            + "    GROUP BY aj.id_siswa "
+            + ") a ON a.id_siswa = s.id_siswa "
+            + "WHERE s.id_kelas = ? AND s.status_siswa = 'A' "
+            + "AND NOT EXISTS (SELECT 1 FROM riwayat_kelas r "
+            + "WHERE r.id_siswa = s.id_siswa AND r.id_tahun = ?) "
+            + "ORDER BY s.nama_siswa";
+
     public static class Pilihan {
+
         private final String id, teks;
         private final int tingkat;
 
@@ -49,40 +72,70 @@ public class modelKenaikanKelas {
             this.teks = teks;
             this.tingkat = tingkat;
         }
-        public String getId() { return id; }
-        public String getTeks() { return teks; }
-        public int getTingkat() { return tingkat; }
-        
+
+        public String getId() {
+            return id;
+        }
+
+        public String getTeks() {
+            return teks;
+        }
+
+        public int getTingkat() {
+            return tingkat;
+        }
+
         @Override
-        public String toString() { return teks; } // Agar langsung tampil teksnya di JComboBox
+        public String toString() {
+            return teks;
+        }
     }
 
     public static class DataSiswa {
-        private final String idSiswa, nisn, namaSiswa;
 
-        public DataSiswa(String idSiswa, String nisn, String namaSiswa) {
+        private final String idSiswa, nisn, namaSiswa, kehadiran, rekomendasi;
+
+        public DataSiswa(String idSiswa, String nisn, String namaSiswa,
+                String kehadiran, String rekomendasi) {
             this.idSiswa = idSiswa;
             this.nisn = nisn;
             this.namaSiswa = namaSiswa;
+            this.kehadiran = kehadiran;
+            this.rekomendasi = rekomendasi;
         }
-        public String getIdSiswa() { return idSiswa; }
-        public String getNisn() { return nisn; }
-        public String getNamaSiswa() { return namaSiswa; }
+
+        public String getIdSiswa() {
+            return idSiswa;
+        }
+
+        public String getNisn() {
+            return nisn;
+        }
+
+        public String getNamaSiswa() {
+            return namaSiswa;
+        }
+
+        public String getKehadiran() {
+            return kehadiran;
+        }
+
+        public String getRekomendasi() {
+            return rekomendasi;
+        }
     }
 
-    // --- METHOD MENGAMBIL DATA (SELECT) ---
     public List<Pilihan> getTahunAsal() {
         return ambilPilihan(SQL_TAHUN_ASAL);
     }
 
     public Pilihan getTahunTujuan(String namaTahunAsal) {
-        // Mengubah "2025/2026" menjadi "2026/2027"
         try {
             String[] bagian = namaTahunAsal.split("/");
             int tahun1 = Integer.parseInt(bagian[0].trim()) + 1;
             int tahun2 = Integer.parseInt(bagian[1].trim()) + 1;
-            String target = tahun1 + "/" + tahun2 + "%";
-            
+            String target = tahun1 + "/" + tahun2;
+
             List<Pilihan> list = ambilPilihan(SQL_TAHUN_TUJUAN, target);
             return list.isEmpty() ? null : list.get(0);
         } catch (Exception e) {
@@ -97,7 +150,6 @@ public class modelKenaikanKelas {
     public List<Pilihan> getKelasTujuan(int tingkatAsal) {
         List<Pilihan> list = new ArrayList<>();
         if (tingkatAsal >= TINGKAT_AKHIR) {
-            // Jika tingkat akhir (misal kelas 9), pilihannya langsung "LULUS"
             list.add(new Pilihan("LULUS", "Lulus", tingkatAsal + 1));
         } else {
             list = ambilPilihan(SQL_KELAS_TUJUAN, String.valueOf(tingkatAsal + 1));
@@ -105,20 +157,37 @@ public class modelKenaikanKelas {
         return list;
     }
 
-    public List<DataSiswa> getSiswaByKelas(String idKelasAsal, String idTahunTujuan) {
+    // sekarang butuh idTahunAsal juga buat ngitung absensi di tahun genap
+    public List<DataSiswa> getSiswaByKelas(String idKelasAsal, String idTahunAsal, String idTahunTujuan) {
         List<DataSiswa> hasil = new ArrayList<>();
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_SISWA_KELAS)) {
-            
-            ps.setString(1, idKelasAsal);
-            ps.setString(2, idTahunTujuan);
-            
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_SISWA_KELAS)) {
+
+            ps.setString(1, idTahunAsal);
+            ps.setString(2, idKelasAsal);
+            ps.setString(3, idTahunTujuan);
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    int total = rs.getInt("total_absen");
+                    int hadir = rs.getInt("total_hadir");
+
+                    String teksKehadiran;
+                    String rekomendasi;
+                    if (total == 0) {
+                        teksKehadiran = "-";
+                        rekomendasi = "Perlu Ditinjau";
+                    } else {
+                        int persen = (hadir * 100) / total;
+                        teksKehadiran = persen + "% (" + hadir + "/" + total + ")";
+                        rekomendasi = (persen >= BATAS_KEHADIRAN) ? "Memenuhi syarat" : "Perlu Ditinjau";
+                    }
+
                     hasil.add(new DataSiswa(
-                        rs.getString("id_siswa"),
-                        rs.getString("nisn"),
-                        rs.getString("nama_siswa")
+                            rs.getString("id_siswa"),
+                            rs.getString("nisn"),
+                            rs.getString("nama_siswa"),
+                            teksKehadiran,
+                            rekomendasi
                     ));
                 }
             }
@@ -128,47 +197,51 @@ public class modelKenaikanKelas {
         return hasil;
     }
 
-    // --- METHOD PROSES MASSAL (TRANSAKSI UPDATE SISWA + INSERT RIWAYAT) ---
-    public boolean prosesKenaikanMassal(String idKelasAsal, String idKelasTujuan, String idTahunTujuan, 
-                                        List<String> idSiswaNaik, List<String> idSiswaTinggal) {
+    public boolean prosesKenaikanMassal(String idKelasAsal, String idKelasTujuan,
+            String idTahunTujuan,
+            List<String> idSiswaNaik,
+            List<String> idSiswaTinggal) {
         Connection conn = null;
         try {
             conn = koneksi.getConnection();
-            conn.setAutoCommit(false); // Mulai transaksi (kalau gagal satu, batal semua)
+            conn.setAutoCommit(false);
 
-            try (PreparedStatement psUpdateKelas = conn.prepareStatement("UPDATE siswa SET id_kelas = ? WHERE id_siswa = ?");
-                 PreparedStatement psUpdateLulus = conn.prepareStatement("UPDATE siswa SET status_siswa = 'L' WHERE id_siswa = ?")) {
+            try (PreparedStatement psUpdateKelas
+                    = conn.prepareStatement("UPDATE siswa SET id_kelas = ? WHERE id_siswa = ?"); PreparedStatement psUpdateLulus
+                    = conn.prepareStatement("UPDATE siswa SET status_siswa = 'L' WHERE id_siswa = ?")) {
 
-                // 1. Proses siswa yang NAIK atau LULUS
                 for (String idSiswa : idSiswaNaik) {
                     if ("LULUS".equals(idKelasTujuan)) {
                         psUpdateLulus.setString(1, idSiswa);
                         psUpdateLulus.executeUpdate();
+                        simpanKeRiwayat(conn, idSiswa, idKelasAsal, idTahunTujuan);
                     } else {
                         psUpdateKelas.setString(1, idKelasTujuan);
                         psUpdateKelas.setString(2, idSiswa);
                         psUpdateKelas.executeUpdate();
-                        
                         simpanKeRiwayat(conn, idSiswa, idKelasTujuan, idTahunTujuan);
                     }
                 }
 
-                // 2. Proses siswa yang TINGGAL KELAS (id_kelas tetap di tabel siswa, tapi dicatat di riwayat tahun baru)
                 for (String idSiswa : idSiswaTinggal) {
                     simpanKeRiwayat(conn, idSiswa, idKelasAsal, idTahunTujuan);
                 }
             }
 
-            conn.commit(); // Simpan permanen semua perubahan
+            conn.commit();
             return true;
 
         } catch (SQLException e) {
             try {
-                if (conn != null) conn.rollback(); // Batalkan semua jika terjadi error
+                if (conn != null) {
+                    conn.rollback();
+                }
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }
-            JOptionPane.showMessageDialog(null, "Proses kenaikan gagal, data dibatalkan:\n" + e.getMessage());
+
+            JOptionPane.showMessageDialog(null,
+                    "Proses kenaikan gagal, data dibatalkan:\n" + e.getMessage());
             return false;
         } finally {
             try {
@@ -182,21 +255,24 @@ public class modelKenaikanKelas {
         }
     }
 
-    // --- FUNGSI BANTU INTERNAL ---
-    private void simpanKeRiwayat(Connection conn, String idSiswa, String idKelas, String idTahun) throws SQLException {
+    private void simpanKeRiwayat(Connection conn, String idSiswa,
+            String idKelas, String idTahun) throws SQLException {
         modelRiwayatKelas riwayat = new modelRiwayatKelas();
         riwayat.setIdRiwayat();
         riwayat.setIdSiswa(idSiswa);
         riwayat.setIdKelas(idKelas);
         riwayat.setIdTahun(idTahun);
-        riwayat.tambah(conn); // Memakai method tambah(conn) dari modelRiwayatKelas milikmu
+
+        boolean berhasil = riwayat.tambah(conn);
+        if (!berhasil) {
+            throw new SQLException("Gagal menyimpan riwayat kelas untuk siswa: " + idSiswa);
+        }
     }
 
     private List<Pilihan> ambilPilihan(String sql, String... param) {
         List<Pilihan> hasil = new ArrayList<>();
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
             for (int i = 0; i < param.length; i++) {
                 ps.setString(i + 1, param[i]);
             }
@@ -212,6 +288,5 @@ public class modelKenaikanKelas {
         }
         return hasil;
     }
-
 
 }

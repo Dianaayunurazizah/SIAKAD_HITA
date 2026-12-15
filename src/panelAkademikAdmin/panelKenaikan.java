@@ -7,11 +7,14 @@ package panelAkademikAdmin;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Insets;
+import java.awt.Font;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import javax.swing.RowFilter;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.TableRowSorter;
 import renderer.KeputusanCell;
 import renderer.headerRenderer;
 import renderer.rekomendasiRenderer;
@@ -19,8 +22,6 @@ import renderer.backgroudPink;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
-import javax.swing.WindowConstants;
-import javax.swing.table.DefaultTableModel;
 import models.modelKenaikanKelas;
 import models.modelKenaikanKelas.DataSiswa;
 import models.modelKenaikanKelas.Pilihan;
@@ -33,7 +34,9 @@ public class panelKenaikan extends javax.swing.JPanel {
 
     private final modelKenaikanKelas model = new modelKenaikanKelas();
     private String idTahunTujuanTerpilih = null;
-    private final List<String> listIdSiswaTabel = new ArrayList<>(); // Menyimpan id_siswa tiap baris
+    private final List<String> listIdSiswaTabel = new ArrayList<>();
+    private TableRowSorter<DefaultTableModel> sorter;
+
     /**
      * Creates new form panelKenaikan
      */
@@ -44,11 +47,38 @@ public class panelKenaikan extends javax.swing.JPanel {
         loadTabel();
         initDataKenaikan();
 
+        // sorter buat fitur cari
+        sorter = new TableRowSorter<>((DefaultTableModel) tKenaikan.getModel());
+        tKenaikan.setRowSorter(sorter);
+
+        // listener search
+        tCari.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                filterTabel();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                filterTabel();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                filterTabel();
+            }
+        });
     }
-    
+
+    private void filterTabel() {
+        String keyword = tCari.getText().trim();
+        if (keyword.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(keyword), 1, 2));
+        }
+    }
+
     public void iconPanel() {
-        panah1.setIcon(new FlatSVGIcon("iconPanel/iconPanahKecil.svg", 25,25));
-        panah2.setIcon(new FlatSVGIcon("iconPanel/iconPanahKecil.svg", 25,25));
+        panah1.setIcon(new FlatSVGIcon("iconPanel/iconPanahKecil.svg", 25, 25));
+        panah2.setIcon(new FlatSVGIcon("iconPanel/iconPanahKecil.svg", 25, 25));
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
         tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
@@ -58,13 +88,13 @@ public class panelKenaikan extends javax.swing.JPanel {
         pCari.setBackground(Color.WHITE);
         pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
 
-
     }
+
     public void radiusPanel() {
         panelHeader.putClientProperty("FlatLaf.style", "arc: 20");
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
     }
-    
+
     public void loadTabel() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
@@ -78,51 +108,50 @@ public class panelKenaikan extends javax.swing.JPanel {
         tabel.addColumn("Kehadiran");
         tabel.addColumn("Rekomendasi");
         tabel.addColumn("Keputusan");
-        
+
         tKenaikan.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
     }
-    
-    private void setupTabel(){
+
+    private void setupTabel() {
         TableColumnModel kolom = tKenaikan.getColumnModel();
-        
-        // font isi baris disamakan dengan header
+
         tKenaikan.setFont(new Font("Poppins", Font.PLAIN, 16));
 
-        // lebar kolom
-        int[] lebar = {50, 150, 260, 100, 200, 200};
+        // kolom ke-3 (Kehadiran) dilebarin dikit dari 100 -> 130
+        int[] lebar = {50, 150, 260, 130, 200, 200};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
-        // kolom kecil dikunci supaya tidak ikut melebar
         for (int i : new int[]{0, 1}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
-        
+
         backgroudPink teks = new backgroudPink();
-        for (int i : new int[]{0,1,2,3})
+        for (int i : new int[]{0, 1, 2, 3}) {
             kolom.getColumn(i).setCellRenderer(teks);
+        }
         kolom.getColumn(4).setCellRenderer(new rekomendasiRenderer());
         KeputusanCell keputusan = new KeputusanCell();
         kolom.getColumn(5).setCellRenderer(keputusan);
         kolom.getColumn(5).setCellEditor(keputusan);
-        
+
         tKenaikan.getTableHeader().setDefaultRenderer(new headerRenderer(6));
-    }  
-    
+    }
+
     private void initDataKenaikan() {
-        cTahunAsal.removeAllItems();
-        cTahunTujuan.removeAllItems();
-        cKelasAsal.removeAllItems();
-        cKelasTujuan.removeAllItems();
+        // reset model combo biar item "Item 1..4" dari generated code ilang
+        cTahunAsal.setModel(new javax.swing.DefaultComboBoxModel<>());
+        cTahunTujuan.setModel(new javax.swing.DefaultComboBoxModel<>());
+        cKelasAsal.setModel(new javax.swing.DefaultComboBoxModel<>());
+        cKelasTujuan.setModel(new javax.swing.DefaultComboBoxModel<>());
         idTahunTujuanTerpilih = null;
 
-        // Isi Combo Tahun Asal (Genap)
         for (Pilihan p : model.getTahunAsal()) {
-            cTahunAsal.addItem(p); // Jika merah karena tipe JComboBox<String>, beri tahu aku
+            cTahunAsal.addItem(p);
         }
     }
 
@@ -131,28 +160,38 @@ public class panelKenaikan extends javax.swing.JPanel {
         tm.setRowCount(0);
         listIdSiswaTabel.clear();
 
+        Pilihan tahunAsal = (Pilihan) cTahunAsal.getSelectedItem();
         Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
-        if (kelasAsal == null || idTahunTujuanTerpilih == null) {
+        if (tahunAsal == null || kelasAsal == null || idTahunTujuanTerpilih == null) {
             return;
         }
 
-        List<DataSiswa> daftarSiswa = model.getSiswaByKelas(kelasAsal.getId(), idTahunTujuanTerpilih);
+        List<DataSiswa> daftarSiswa = model.getSiswaByKelas(
+                kelasAsal.getId(), tahunAsal.getId(), idTahunTujuanTerpilih);
+
         int no = 1;
         for (DataSiswa s : daftarSiswa) {
             listIdSiswaTabel.add(s.getIdSiswa());
-            // Sesuaikan urutan kolom dengan tabelmu: No, NISN, Nama, Kehadiran, Rekomendasi, Keputusan
             tm.addRow(new Object[]{
                 no++,
                 s.getNisn(),
                 s.getNamaSiswa(),
-                "-",
-                "Memenuhi syarat",
+                s.getKehadiran(),
+                s.getRekomendasi(),
                 "Naik"
             });
         }
-        setupTabel(); // Pasang ulang renderer milikmu
+        setupTabel();
     }
-
+    
+    private String nextTahun(String t) {
+        try {
+            String[] b = t.split("/");
+            return (Integer.parseInt(b[0].trim()) + 1) + "/" + (Integer.parseInt(b[1].trim()) + 1);
+        } catch (Exception e) {
+            return "?";
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -542,6 +581,11 @@ public class panelKenaikan extends javax.swing.JPanel {
         cKelasTujuan.removeAllItems();
         idTahunTujuanTerpilih = null;
 
+        // bersihin tabel waktu ganti tahun
+        DefaultTableModel tm = (DefaultTableModel) tKenaikan.getModel();
+        tm.setRowCount(0);
+        listIdSiswaTabel.clear();
+
         if (tahunAsal != null) {
             Pilihan tahunTujuan = model.getTahunTujuan(tahunAsal.getTeks());
             if (tahunTujuan != null) {
@@ -551,7 +595,9 @@ public class panelKenaikan extends javax.swing.JPanel {
                     cKelasAsal.addItem(k);
                 }
             } else {
-                JOptionPane.showMessageDialog(this, "Tahun ajaran Ganjil berikutnya belum dibuat di database!");
+                JOptionPane.showMessageDialog(this,
+                    "Tahun ajaran Ganjil berikutnya (" + nextTahun(tahunAsal.getTeks()) +
+                    ") belum dibuat di database!");
             }
         }
     }//GEN-LAST:event_cTahunAsalActionPerformed
@@ -559,58 +605,60 @@ public class panelKenaikan extends javax.swing.JPanel {
     private void btnProsesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProsesActionPerformed
         // TODO add your handling code here:
         if (tKenaikan.isEditing()) {
-        tKenaikan.getCellEditor().stopCellEditing();
-    }
-
-    Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
-    Pilihan kelasTujuan = (Pilihan) cKelasTujuan.getSelectedItem();
-
-    if (kelasAsal == null || kelasTujuan == null || idTahunTujuanTerpilih == null) {
-        JOptionPane.showMessageDialog(this, "Pilih Tahun Ajaran dan Kelas dengan lengkap!");
-        return;
-    }
-    if (listIdSiswaTabel.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Tidak ada siswa yang bisa diproses.");
-        return;
-    }
-
-    List<String> siswaNaik = new ArrayList<>();
-    List<String> siswaTinggal = new ArrayList<>();
-
-    for (int i = 0; i < tKenaikan.getRowCount(); i++) {
-        String idSiswa = listIdSiswaTabel.get(i);
-        String keputusan = String.valueOf(tKenaikan.getValueAt(i, 5));
-
-        if ("Naik".equalsIgnoreCase(keputusan)) {
-            siswaNaik.add(idSiswa);
-        } else {
-            siswaTinggal.add(idSiswa);
+            tKenaikan.getCellEditor().stopCellEditing();
         }
-    }
 
-    int konfirmasi = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah anda yakin ingin memproses data kenaikan?\n"
-            + "Total siswa: " + listIdSiswaTabel.size()
-            + " (Naik/Lulus: " + siswaNaik.size() + " | Tinggal: " + siswaTinggal.size() + ")",
-            "Konfirmasi Proses Kenaikan",
-            JOptionPane.YES_NO_OPTION
-    );
+        Pilihan kelasAsal = (Pilihan) cKelasAsal.getSelectedItem();
+        Pilihan kelasTujuan = (Pilihan) cKelasTujuan.getSelectedItem();
 
-    if (konfirmasi == JOptionPane.YES_OPTION) {
-        boolean sukses = model.prosesKenaikanMassal(
-                kelasAsal.getId(),
-                kelasTujuan.getId(),
-                idTahunTujuanTerpilih,
-                siswaNaik,
-                siswaTinggal
+        if (kelasAsal == null || kelasTujuan == null || idTahunTujuanTerpilih == null) {
+            JOptionPane.showMessageDialog(this, "Pilih Tahun Ajaran dan Kelas dengan lengkap!");
+            return;
+        }
+        if (listIdSiswaTabel.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tidak ada siswa yang bisa diproses.");
+            return;
+        }
+
+        List<String> siswaNaik = new ArrayList<>();
+        List<String> siswaTinggal = new ArrayList<>();
+
+        for (int i = 0; i < tKenaikan.getRowCount(); i++) {
+            // kalau ada sorter aktif, index view beda dengan index model
+            int modelRow = tKenaikan.convertRowIndexToModel(i);
+            String idSiswa = listIdSiswaTabel.get(modelRow);
+            String keputusan = String.valueOf(tKenaikan.getValueAt(i, 5));
+
+            if ("Naik".equalsIgnoreCase(keputusan)) {
+                siswaNaik.add(idSiswa);
+            } else {
+                siswaTinggal.add(idSiswa);
+            }
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah anda yakin ingin memproses data kenaikan?\n"
+                + "Total siswa: " + tKenaikan.getRowCount()
+                + " (Naik/Lulus: " + siswaNaik.size() + " | Tinggal: " + siswaTinggal.size() + ")",
+                "Konfirmasi Proses Kenaikan",
+                JOptionPane.YES_NO_OPTION
         );
 
-        if (sukses) {
-            JOptionPane.showMessageDialog(this, "Data kenaikan kelas berhasil diproses!");
-            muatSiswaKeTabel();
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            boolean sukses = model.prosesKenaikanMassal(
+                    kelasAsal.getId(),
+                    kelasTujuan.getId(),
+                    idTahunTujuanTerpilih,
+                    siswaNaik,
+                    siswaTinggal
+            );
+
+            if (sukses) {
+                JOptionPane.showMessageDialog(this, "Data kenaikan kelas berhasil diproses!");
+                muatSiswaKeTabel();
+            }
         }
-    }
     }//GEN-LAST:event_btnProsesActionPerformed
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
@@ -620,18 +668,18 @@ public class panelKenaikan extends javax.swing.JPanel {
             "Apakah anda ingin membatalkan data kenaikan?",
             "Konfirmasi Batal",
             JOptionPane.YES_NO_OPTION
-    );
+        );
 
-    if (konfirmasi == JOptionPane.YES_OPTION) {
-        initDataKenaikan();
-        DefaultTableModel tm = (DefaultTableModel) tKenaikan.getModel();
-        tm.setRowCount(0);
-        listIdSiswaTabel.clear();
-        tCari.setText("");
-    }
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            initDataKenaikan();
+            DefaultTableModel tm = (DefaultTableModel) tKenaikan.getModel();
+            tm.setRowCount(0);
+            listIdSiswaTabel.clear();
+            tCari.setText("");
+        }
     }//GEN-LAST:event_btnBatalActionPerformed
 
- 
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnProses;

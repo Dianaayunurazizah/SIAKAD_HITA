@@ -40,6 +40,14 @@ public class dashboard extends javax.swing.JPanel {
         muatRingkasan();
 
         panelInfo.add(Box.createVerticalStrut(16), 1);
+
+        pasangKlikKotak(pTotalSiswa, "siswa");
+        pasangKlikKotak(pTotalGuru, "guru");
+        pasangKlikKotak(pTotalKelas, "kelas");
+        pasangKlikKotak(pTotalMapel, "mata pelajaran");
+        pasangKlikKotak(pSekolah, "profil sekolah");
+        pasangKlikKotak(pSemester, "tahun ajaran");
+        pasangKlikKotak(pAktivitas, "log");
     }
 
     private void iconDashboard() {
@@ -48,13 +56,13 @@ public class dashboard extends javax.swing.JPanel {
         iconSiswa.setIcon(new FlatSVGIcon("iconPanel/iconDashboardSiswa.svg", 52, 52));
         iconMapel.setIcon(new FlatSVGIcon("iconPanel/iconDashboardMapel.svg", 52, 52));
 
-        btnArrow.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow1.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow2.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow3.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow4.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow5.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
-        btnArrow6.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bSiswa.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bGuru.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bKelas.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bMapel.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bSekolah.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bTahun.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
+        bLog.setIcon(new FlatSVGIcon("iconPanel/arrowDashboard.svg", 32, 32));
 
         iconAktivitas.setIcon(new FlatSVGIcon("iconPanel/iconAktivitas.svg", 32, 32));
         iconProfilSekolah.setIcon(new FlatSVGIcon("iconPanel/dashboardInfoSekolah.svg", 32, 32));
@@ -119,6 +127,36 @@ public class dashboard extends javax.swing.JPanel {
         }
     }
 
+    private void pindah(String namaPanel) {
+        java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (w instanceof frame.frameAdmin) {
+            ((frame.frameAdmin) w).bukaPanel(namaPanel);
+        }
+    }
+
+    private void pasangKlikKotak(java.awt.Component comp, String namaPanel) {
+        // tombol panah biarkan pakai actionPerformed sendiri
+        if (comp instanceof javax.swing.AbstractButton) {
+            return;
+        }
+
+        comp.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        comp.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (javax.swing.SwingUtilities.isLeftMouseButton(e) && e.getClickCount() == 1) {
+                    pindah(namaPanel);
+                }
+            }
+        });
+
+        if (comp instanceof java.awt.Container) {
+            for (java.awt.Component anak : ((java.awt.Container) comp).getComponents()) {
+                pasangKlikKotak(anak, namaPanel);
+            }
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -138,25 +176,25 @@ public class dashboard extends javax.swing.JPanel {
         jPanel5 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         lblTotalSiswa = new javax.swing.JLabel();
-        btnArrow = new javax.swing.JButton();
+        bSiswa = new javax.swing.JButton();
         pTotalGuru = new javax.swing.JPanel();
         iconGuru = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         lblTotalGuru = new javax.swing.JLabel();
-        btnArrow1 = new javax.swing.JButton();
+        bGuru = new javax.swing.JButton();
         pTotalKelas = new javax.swing.JPanel();
         iconKelas = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
         lblTotalKelas = new javax.swing.JLabel();
-        btnArrow2 = new javax.swing.JButton();
+        bKelas = new javax.swing.JButton();
         pTotalMapel = new javax.swing.JPanel();
         iconMapel = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
         lblTotalMapel = new javax.swing.JLabel();
-        btnArrow3 = new javax.swing.JButton();
+        bMapel = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         panelKanan = new javax.swing.JPanel();
         panelInfo = new javax.swing.JPanel();
@@ -168,11 +206,11 @@ public class dashboard extends javax.swing.JPanel {
         lEmailSekolah = new javax.swing.JLabel();
         lAlamatSekolah = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
-        btnArrow4 = new javax.swing.JButton();
+        bSekolah = new javax.swing.JButton();
         iconProfilSekolah = new javax.swing.JLabel();
         pSemester = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
-        btnArrow5 = new javax.swing.JButton();
+        bTahun = new javax.swing.JButton();
         iconTahunAjaran = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
         lTahun = new javax.swing.JLabel();
@@ -191,7 +229,7 @@ public class dashboard extends javax.swing.JPanel {
         pAktivitas = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
         iconAktivitas = new javax.swing.JLabel();
-        btnArrow6 = new javax.swing.JButton();
+        bLog = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jPanel14 = new javax.swing.JPanel();
 
@@ -256,15 +294,16 @@ public class dashboard extends javax.swing.JPanel {
 
         pTotalSiswa.add(jPanel5, java.awt.BorderLayout.CENTER);
 
-        btnArrow.setBorder(null);
-        btnArrow.setContentAreaFilled(false);
-        btnArrow.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        btnArrow.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        pTotalSiswa.add(btnArrow, java.awt.BorderLayout.LINE_END);
+        bSiswa.setBorder(null);
+        bSiswa.setContentAreaFilled(false);
+        bSiswa.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        bSiswa.setMaximumSize(new java.awt.Dimension(36, 36));
+        bSiswa.setMinimumSize(new java.awt.Dimension(36, 36));
+        bSiswa.setPreferredSize(new java.awt.Dimension(36, 36));
+        bSiswa.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bSiswa.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bSiswa.addActionListener(this::bSiswaActionPerformed);
+        pTotalSiswa.add(bSiswa, java.awt.BorderLayout.LINE_END);
 
         jPanel1.add(pTotalSiswa);
 
@@ -290,14 +329,15 @@ public class dashboard extends javax.swing.JPanel {
 
         pTotalGuru.add(jPanel7, java.awt.BorderLayout.CENTER);
 
-        btnArrow1.setBorder(null);
-        btnArrow1.setContentAreaFilled(false);
-        btnArrow1.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow1.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow1.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow1.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        pTotalGuru.add(btnArrow1, java.awt.BorderLayout.LINE_END);
+        bGuru.setBorder(null);
+        bGuru.setContentAreaFilled(false);
+        bGuru.setMaximumSize(new java.awt.Dimension(36, 36));
+        bGuru.setMinimumSize(new java.awt.Dimension(36, 36));
+        bGuru.setPreferredSize(new java.awt.Dimension(36, 36));
+        bGuru.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bGuru.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bGuru.addActionListener(this::bGuruActionPerformed);
+        pTotalGuru.add(bGuru, java.awt.BorderLayout.LINE_END);
 
         jPanel1.add(pTotalGuru);
 
@@ -323,14 +363,15 @@ public class dashboard extends javax.swing.JPanel {
 
         pTotalKelas.add(jPanel11, java.awt.BorderLayout.CENTER);
 
-        btnArrow2.setBorder(null);
-        btnArrow2.setContentAreaFilled(false);
-        btnArrow2.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow2.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow2.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow2.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow2.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        pTotalKelas.add(btnArrow2, java.awt.BorderLayout.LINE_END);
+        bKelas.setBorder(null);
+        bKelas.setContentAreaFilled(false);
+        bKelas.setMaximumSize(new java.awt.Dimension(36, 36));
+        bKelas.setMinimumSize(new java.awt.Dimension(36, 36));
+        bKelas.setPreferredSize(new java.awt.Dimension(36, 36));
+        bKelas.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bKelas.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bKelas.addActionListener(this::bKelasActionPerformed);
+        pTotalKelas.add(bKelas, java.awt.BorderLayout.LINE_END);
 
         jPanel1.add(pTotalKelas);
 
@@ -356,14 +397,15 @@ public class dashboard extends javax.swing.JPanel {
 
         pTotalMapel.add(jPanel12, java.awt.BorderLayout.CENTER);
 
-        btnArrow3.setBorder(null);
-        btnArrow3.setContentAreaFilled(false);
-        btnArrow3.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow3.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow3.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow3.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        pTotalMapel.add(btnArrow3, java.awt.BorderLayout.LINE_END);
+        bMapel.setBorder(null);
+        bMapel.setContentAreaFilled(false);
+        bMapel.setMaximumSize(new java.awt.Dimension(36, 36));
+        bMapel.setMinimumSize(new java.awt.Dimension(36, 36));
+        bMapel.setPreferredSize(new java.awt.Dimension(36, 36));
+        bMapel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bMapel.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bMapel.addActionListener(this::bMapelActionPerformed);
+        pTotalMapel.add(bMapel, java.awt.BorderLayout.LINE_END);
 
         jPanel1.add(pTotalMapel);
 
@@ -426,14 +468,15 @@ public class dashboard extends javax.swing.JPanel {
         jPanel18.setPreferredSize(new java.awt.Dimension(540, 31));
         jPanel18.setLayout(new java.awt.BorderLayout());
 
-        btnArrow4.setBorder(null);
-        btnArrow4.setContentAreaFilled(false);
-        btnArrow4.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow4.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow4.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow4.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow4.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel18.add(btnArrow4, java.awt.BorderLayout.LINE_END);
+        bSekolah.setBorder(null);
+        bSekolah.setContentAreaFilled(false);
+        bSekolah.setMaximumSize(new java.awt.Dimension(36, 36));
+        bSekolah.setMinimumSize(new java.awt.Dimension(36, 36));
+        bSekolah.setPreferredSize(new java.awt.Dimension(36, 36));
+        bSekolah.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bSekolah.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bSekolah.addActionListener(this::bSekolahActionPerformed);
+        jPanel18.add(bSekolah, java.awt.BorderLayout.LINE_END);
 
         iconProfilSekolah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         iconProfilSekolah.setText("Informasi Sekolah");
@@ -459,14 +502,15 @@ public class dashboard extends javax.swing.JPanel {
         jPanel19.setPreferredSize(new java.awt.Dimension(540, 31));
         jPanel19.setLayout(new java.awt.BorderLayout());
 
-        btnArrow5.setBorder(null);
-        btnArrow5.setContentAreaFilled(false);
-        btnArrow5.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow5.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow5.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow5.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow5.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel19.add(btnArrow5, java.awt.BorderLayout.LINE_END);
+        bTahun.setBorder(null);
+        bTahun.setContentAreaFilled(false);
+        bTahun.setMaximumSize(new java.awt.Dimension(36, 36));
+        bTahun.setMinimumSize(new java.awt.Dimension(36, 36));
+        bTahun.setPreferredSize(new java.awt.Dimension(36, 36));
+        bTahun.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bTahun.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bTahun.addActionListener(this::bTahunActionPerformed);
+        jPanel19.add(bTahun, java.awt.BorderLayout.LINE_END);
 
         iconTahunAjaran.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         iconTahunAjaran.setText("Tahun Ajaran Aktif");
@@ -575,18 +619,19 @@ public class dashboard extends javax.swing.JPanel {
         iconAktivitas.setText("Aktivitas Terbaru");
         iconAktivitas.setIconTextGap(8);
 
-        btnArrow6.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        btnArrow6.setForeground(new java.awt.Color(46, 120, 249));
-        btnArrow6.setText("Lihat Semua");
-        btnArrow6.setBorder(null);
-        btnArrow6.setContentAreaFilled(false);
-        btnArrow6.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        btnArrow6.setIconTextGap(8);
-        btnArrow6.setMaximumSize(new java.awt.Dimension(36, 36));
-        btnArrow6.setMinimumSize(new java.awt.Dimension(36, 36));
-        btnArrow6.setPreferredSize(new java.awt.Dimension(36, 36));
-        btnArrow6.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        btnArrow6.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bLog.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        bLog.setForeground(new java.awt.Color(46, 120, 249));
+        bLog.setText("Lihat Semua");
+        bLog.setBorder(null);
+        bLog.setContentAreaFilled(false);
+        bLog.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        bLog.setIconTextGap(8);
+        bLog.setMaximumSize(new java.awt.Dimension(36, 36));
+        bLog.setMinimumSize(new java.awt.Dimension(36, 36));
+        bLog.setPreferredSize(new java.awt.Dimension(36, 36));
+        bLog.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        bLog.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        bLog.addActionListener(this::bLogActionPerformed);
 
         javax.swing.GroupLayout jPanel13Layout = new javax.swing.GroupLayout(jPanel13);
         jPanel13.setLayout(jPanel13Layout);
@@ -596,14 +641,14 @@ public class dashboard extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(iconAktivitas, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 261, Short.MAX_VALUE)
-                .addComponent(btnArrow6, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(bLog, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel13Layout.setVerticalGroup(
             jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel13Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnArrow6, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bLog, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(iconAktivitas))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -625,15 +670,50 @@ public class dashboard extends javax.swing.JPanel {
         add(jPanel6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void bSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSiswaActionPerformed
+        // TODO add your handling code here:
+        pindah("siswa");
+    }//GEN-LAST:event_bSiswaActionPerformed
+
+    private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed
+        // TODO add your handling code here:
+        pindah("guru");
+    }//GEN-LAST:event_bGuruActionPerformed
+
+    private void bKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelasActionPerformed
+        // TODO add your handling code here:
+        pindah("kelas");
+    }//GEN-LAST:event_bKelasActionPerformed
+
+    private void bMapelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bMapelActionPerformed
+        // TODO add your handling code here:
+        pindah("mata pelajaran");
+    }//GEN-LAST:event_bMapelActionPerformed
+
+    private void bSekolahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSekolahActionPerformed
+        // TODO add your handling code here:
+        pindah("profil sekolah");
+    }//GEN-LAST:event_bSekolahActionPerformed
+
+    private void bTahunActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTahunActionPerformed
+        // TODO add your handling code here:
+        pindah("tahun ajaran");
+    }//GEN-LAST:event_bTahunActionPerformed
+
+    private void bLogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLogActionPerformed
+        // TODO add your handling code here:
+        pindah("log");
+    }//GEN-LAST:event_bLogActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnArrow;
-    private javax.swing.JButton btnArrow1;
-    private javax.swing.JButton btnArrow2;
-    private javax.swing.JButton btnArrow3;
-    private javax.swing.JButton btnArrow4;
-    private javax.swing.JButton btnArrow5;
-    private javax.swing.JButton btnArrow6;
+    private javax.swing.JButton bGuru;
+    private javax.swing.JButton bKelas;
+    private javax.swing.JButton bLog;
+    private javax.swing.JButton bMapel;
+    private javax.swing.JButton bSekolah;
+    private javax.swing.JButton bSiswa;
+    private javax.swing.JButton bTahun;
     private javax.swing.JLabel iconAktivitas;
     private javax.swing.JLabel iconGuru;
     private javax.swing.JLabel iconKelas;
