@@ -50,14 +50,9 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
             lUsername.setText(Session.namaPengguna);
             lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
 
-            // Cek file foto di folder proyek (selain default.jpg)
-            java.io.File fileFoto = new java.io.File(Session.fotoProfil != null ? Session.fotoProfil : "");
-            if (fileFoto.exists() && !"default.jpg".equalsIgnoreCase(Session.fotoProfil)) {
-                javax.swing.ImageIcon icon = new javax.swing.ImageIcon(fileFoto.getAbsolutePath());
-                java.awt.Image img = icon.getImage().getScaledInstance(64, 64, java.awt.Image.SCALE_SMOOTH);
-                lFotoProfil.setIcon(new javax.swing.ImageIcon(img));
+            if (Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(Session.fotoProfil)) {
+                helper.foto.previewBulat(lFotoProfil, Session.fotoProfil, 64);
             } else {
-                // Kosongkan icon agar tampil lingkaran polos bawaan panel
                 lFotoProfil.setIcon(null);
                 lFotoProfil.setText("");
             }
@@ -110,7 +105,19 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         lFotoProfil.setMaximumSize(new java.awt.Dimension(64, 64));
         lFotoProfil.setMinimumSize(new java.awt.Dimension(64, 64));
         lFotoProfil.setPreferredSize(new java.awt.Dimension(64, 64));
-        pFotoProfil.add(lFotoProfil);
+
+        javax.swing.GroupLayout pFotoProfilLayout = new javax.swing.GroupLayout(pFotoProfil);
+        pFotoProfil.setLayout(pFotoProfilLayout);
+        pFotoProfilLayout.setHorizontalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lFotoProfil, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+        pFotoProfilLayout.setVerticalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pFotoProfilLayout.createSequentialGroup()
+                .addComponent(lFotoProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
 
         jPanel4.add(pFotoProfil, java.awt.BorderLayout.LINE_START);
 
@@ -170,6 +177,7 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         btnProfilSaya.setMaximumSize(new java.awt.Dimension(397, 52));
         btnProfilSaya.setMinimumSize(new java.awt.Dimension(397, 52));
         btnProfilSaya.setPreferredSize(new java.awt.Dimension(397, 52));
+        btnProfilSaya.addActionListener(this::btnProfilSayaActionPerformed);
         jPanel3.add(btnProfilSaya);
 
         btnUbahSandi.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
@@ -217,8 +225,27 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         }
 
         popUp.popUpUbahPassword dialog = new popUp.popUpUbahPassword(mainFrame, true);
-        dialog.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(mainFrame, dialog);
     }//GEN-LAST:event_btnUbahSandiActionPerformed
+
+    private void btnProfilSayaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfilSayaActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window popup = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (popup != null) {
+            popup.dispose();
+        }
+
+        java.awt.Frame mainFrame = null;
+        for (java.awt.Frame frame : java.awt.Frame.getFrames()) {
+            if (frame.isVisible()) {
+                mainFrame = frame;
+                break;
+            }
+        }
+
+        popUp.popUpProfilSaya dialog = new popUp.popUpProfilSaya(mainFrame, true);
+        custom.dialogGelap.tampilkanDialog(mainFrame, dialog);
+    }//GEN-LAST:event_btnProfilSayaActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
