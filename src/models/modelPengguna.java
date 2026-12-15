@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -143,27 +144,28 @@ public class modelPengguna {
 
     public boolean ubah() {
         String sql;
-        if (password == null || password.isEmpty()) {   //jika password kosong
+        if (password == null || password.isEmpty()) {   // jika password kosong
             sql = "UPDATE pengguna SET "
-                    + "username = ?,nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
+                    + "username = ?, nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
                     + "WHERE id_pengguna = ?";
         } else {
-            sql = "UPDATE pengguna SET " //jika password sudah terisi
+            sql = "UPDATE pengguna SET " // jika password sudah terisi
                     + "username = ?, nama_pengguna = ?, password = md5(?), role = ?, email = ?, status_aktif = ? "
                     + "WHERE id_pengguna = ?";
         }
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, username);
             ps.setString(2, namaPengguna);
-            if (password != null || password.isEmpty()) {   //jika password kosong
+
+            if (password == null || password.isEmpty()) {   // SUDAH DIPERBAIKI (== dan &&)
                 ps.setString(3, role);
                 ps.setString(4, email);
                 ps.setString(5, statusAktif);
                 ps.setString(6, idPengguna);
-            } else {    //jika password terisi
+            } else {    // jika password terisi
                 ps.setString(3, password);
                 ps.setString(4, role);
                 ps.setString(5, email);
@@ -174,6 +176,8 @@ public class modelPengguna {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal: " + e.getMessage());
             return false;
         }
     }

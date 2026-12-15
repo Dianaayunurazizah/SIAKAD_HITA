@@ -61,24 +61,24 @@ import models.modelPengguna;
         String konfirmasi = tPKonfirmasi.getText().trim();
 
         if (passLama.isEmpty() || passBaru.isEmpty() || konfirmasi.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Semua kolom password wajib diisi!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Semua kolom Sandi wajib diisi!", "Peringatan", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         if (passBaru.length() < 8) {
-            JOptionPane.showMessageDialog(this, "Password baru minimal 8 karakter!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sandi baru minimal 8 karakter!", "Peringatan", JOptionPane.WARNING_MESSAGE);
             tPBaru.requestFocus();
             return false;
         }
 
         if (!passBaru.equals(konfirmasi)) {
-            JOptionPane.showMessageDialog(this, "Konfirmasi password baru tidak cocok!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Konfirmasi Sandi baru tidak cocok!", "Peringatan", JOptionPane.WARNING_MESSAGE);
             tPKonfirmasi.requestFocus();
             return false;
         }
 
         if (passLama.equals(passBaru)) {
-            JOptionPane.showMessageDialog(this, "Password baru tidak boleh sama dengan password lama!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sandi baru tidak boleh sama dengan Sandi lama!", "Peringatan", JOptionPane.WARNING_MESSAGE);
             tPBaru.requestFocus();
             return false;
         }
@@ -119,7 +119,7 @@ import models.modelPengguna;
         jPanel1.setPreferredSize(new java.awt.Dimension(425, 100));
 
         jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Ubah Password");
+        jLabel1.setText("Ubah Sandi");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -146,7 +146,7 @@ import models.modelPengguna;
 
         jLabel12.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel12.setText("Password Lama");
+        jLabel12.setText("Sandi Lama");
         jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel12.setIconTextGap(8);
         jLabel12.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -156,7 +156,7 @@ import models.modelPengguna;
 
         jLabel10.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel10.setText("Password Baru");
+        jLabel10.setText("Sandi Baru");
         jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel10.setIconTextGap(8);
         jLabel10.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -166,7 +166,7 @@ import models.modelPengguna;
 
         jLabel11.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel11.setText("Konfirmasi Password Baru");
+        jLabel11.setText("Konfirmasi Sandi Baru");
         jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel11.setIconTextGap(8);
         jLabel11.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -275,16 +275,16 @@ import models.modelPengguna;
         modelPengguna model = new modelPengguna();
 
         if (!model.cekPasswordLama(Session.idPengguna, passLama)) {
-            JOptionPane.showMessageDialog(this, "Password lama yang Anda masukkan salah!", "Gagal", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sandi lama yang Anda masukkan salah!", "Gagal", JOptionPane.ERROR_MESSAGE);
             tPLama.requestFocus();
             return;
         }
 
         if (model.ubahPassword(Session.idPengguna, passBaru)) {
-            JOptionPane.showMessageDialog(this, "Password berhasil diubah!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sandi berhasil diubah!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
             dispose();
         } else {
-            JOptionPane.showMessageDialog(this, "Gagal mengubah password. Silakan coba lagi.", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal mengubah Sandi. Silakan coba lagi.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
