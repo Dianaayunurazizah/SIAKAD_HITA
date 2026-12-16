@@ -10,6 +10,10 @@ import java.awt.GridLayout;
 import java.util.List;
 import javax.swing.JButton;
 import models.modelAbsJam;
+import custom.WrapLayout;
+import java.awt.FlowLayout;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 
 /**
  *
@@ -29,17 +33,13 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
     }
 
     private void aturGrid() {
-        containerMapel.setLayout(new GridLayout(0, 3, 24, 24));
+        containerMapel.setLayout(new WrapLayout(FlowLayout.LEFT, 24, 24));
         containerMapel.setBackground(Color.WHITE);
 
-        javax.swing.JPanel pembungkus = new javax.swing.JPanel(new java.awt.BorderLayout());
-        pembungkus.setBackground(Color.WHITE);
-        pembungkus.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 24, 24, 24));
-        pembungkus.add(containerMapel, java.awt.BorderLayout.NORTH);
-
-        jScrollPane2.setViewportView(pembungkus);
+        jScrollPane2.setViewportView(containerMapel);
         jScrollPane2.getViewport().setBackground(Color.WHITE);
         jScrollPane2.setBorder(null);
+        jScrollPane2.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
         jScrollPane2.getVerticalScrollBar().setUnitIncrement(16);
     }
 
@@ -64,16 +64,11 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
             kosong.setFont(new java.awt.Font("Poppins", 0, 16));
             kosong.setForeground(new Color(107, 107, 107));
             containerMapel.add(kosong);
-            containerMapel.setPreferredSize(new java.awt.Dimension(1000, 80));
         } else {
             for (modelAbsJam item : daftar) {
                 cardAbsensiMapel card = new cardAbsensiMapel(item, item.isSudahDiabsen(), () -> loadCard(filterAktif));
                 containerMapel.add(card);
             }
-
-            int baris = Math.max(1, (int) Math.ceil(daftar.size() / 3.0));
-            int tinggi = baris * 250 + Math.max(0, baris - 1) * 24;
-            containerMapel.setPreferredSize(new java.awt.Dimension(1000, tinggi));
         }
 
         containerMapel.revalidate();
