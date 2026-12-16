@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  *
- * @author Acer
+ * @author Eka Melawan Error
  */
 public class modelMapel {
     private String idMapel, namaMapel, statusMapel;
