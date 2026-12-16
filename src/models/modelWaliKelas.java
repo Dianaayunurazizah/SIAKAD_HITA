@@ -12,12 +12,13 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-import models.modelWaliKelas;
+
 /**
  *
  * @author Acer
  */
 public class modelWaliKelas {
+
     private String idWali, idKelas, idGuru, idTahun, namaGuru, namaKelas, tahunAjaran;
 
     public modelWaliKelas() {
@@ -95,50 +96,80 @@ public class modelWaliKelas {
     public void setTahunAjaran(String tahunAjaran) {
         this.tahunAjaran = tahunAjaran;
     }
-    
-    public boolean tambah() {
-        String sql = "INSERT INTO wali_kelas "
-                + "(id_wali, id_kelas, id_guru, id_tahun) "
-                + "VALUES (?,?,?,?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+    private int tingkat, jumlahSiswa;
+
+    public void setTingkat(int tingkat) {
+        this.tingkat = tingkat;
+    }
+
+    public int getTingkat() {
+        return tingkat;
+    }
+
+    public void setJumlahSiswa(int jumlahSiswa) {
+        this.jumlahSiswa = jumlahSiswa;
+    }
+
+    public int getJumlahSiswa() {
+        return jumlahSiswa;
+    }
+
+    // true kalau kelas ini sudah punya wali di tahun ajaran ini; sekaligus mengisi idWali yang ada
+    private boolean ada() {
+        String sql = "SELECT id_wali FROM wali_kelas WHERE id_kelas = ? AND id_tahun = ? LIMIT 1";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idKelas);
+            ps.setString(2, idTahun);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    idWali = rs.getString("id_wali");
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal memeriksa wali kelas: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // Sudah ada wali untuk kelas dan tahun ini -> ubah, belum -> tambah
+    public boolean simpan() {
+        if (ada()) {
+            return ubah();
+        }
+        setIdWali();                 // id baru
+        return tambah();
+    }
+
+    public boolean tambah() {
+        String sql = "INSERT INTO wali_kelas (id_wali, id_kelas, id_guru, id_tahun) VALUES (?,?,?,?)";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idWali);
             ps.setString(2, idKelas);
             ps.setString(3, idGuru);
             ps.setString(4, idTahun);
-           
             return ps.executeUpdate() > 0;
-
         } catch (SQLException e) {
-
+            System.out.println("Gagal menambah wali kelas: " + e.getMessage());
             return false;
         }
     }
 
     public boolean ubah() {
-        String sql;
-            sql = "UPDATE wali_kelas SET "
-                    + "id_kelas = ?, id_guru = ?, id_tahun = ? "
-                    + "WHERE id_wali = ? ";
-       
-            try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
+        String sql = "UPDATE wali_kelas SET id_kelas = ?, id_guru = ?, id_tahun = ? WHERE id_wali = ?";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idKelas);
             ps.setString(2, idGuru);
             ps.setString(3, idTahun);
             ps.setString(4, idWali);
-
             return ps.executeUpdate() > 0;
-
         } catch (SQLException e) {
-            System.out.println("Gagal mengubah walikelas: " + e.getMessage());
+            System.out.println("Gagal mengubah wali kelas: " + e.getMessage());
             return false;
         }
     }
+
     public boolean hapus() {
         String sql = "DELETE FROM wali_kelas WHERE id_wali = ? ";
 
@@ -156,50 +187,40 @@ public class modelWaliKelas {
         }
     }
 
-//CREATE OR REPLACE VIEW view_wali_kelas AS
-//SELECT 
-//    wk.id_wali,
-//    wk.id_kelas,
-//    k.nama_kelas,
-//    wk.id_guru,
-//    g.nama_guru,
-//    wk.id_tahun,
-//    CONCAT(ta.nama_tahun, ' (', IF(ta.semester = 'Ga', 'Ganjil', 'Genap'), ')') AS tahun_ajaran
-//FROM wali_kelas wk
-//JOIN kelas k ON wk.id_kelas = k.id_kelas
-//JOIN guru g ON wk.id_guru = g.id_guru
-//JOIN tahun_ajaran ta ON wk.id_tahun = ta.id_tahun;    
-    
-    public List<modelWaliKelas> tampilSemua() {
+    // Satu baris per kelas untuk satu tahun ajaran. idWali null berarti kelas belum punya wali.
+    public List<modelWaliKelas> tampilPerKelas(String idTahun) {
         List<modelWaliKelas> daftar = new ArrayList<>();
 
-        String sql = "SELECT * FROM view_wali_kelas ORDER BY nama_kelas ASC";
+        // Filter tahun ajaran WAJIB di ON, bukan WHERE, supaya kelas tanpa wali tidak ikut tersaring
+        String sql = "SELECT k.id_kelas, k.tingkat, k.nama_kelas, "
+                + "wk.id_wali, wk.id_guru, g.nama_guru, "
+                + "(SELECT COUNT(*) FROM riwayat_kelas rk "
+                + " WHERE rk.id_kelas = k.id_kelas AND rk.id_tahun = ?) AS jumlah_siswa "
+                + "FROM wali_kelas wk "
+                + "RIGHT JOIN kelas k ON k.id_kelas = wk.id_kelas AND wk.id_tahun = ? "
+                + "LEFT JOIN guru g ON g.id_guru = wk.id_guru "
+                + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                modelWaliKelas wl = new modelWaliKelas(
-                        rs.getString("id_wali"),
-                        rs.getString("id_kelas"),
-                        rs.getString("id_guru"),
-                        rs.getString("id_tahun"),
-                        rs.getString("nama_guru"),
-                        rs.getString("nama_kelas"),
-                        rs.getString("tahun_ajaran")
-           
-                );
-
-                daftar.add(wl);
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idTahun);
+            ps.setString(2, idTahun);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelWaliKelas w = new modelWaliKelas();
+                    w.idKelas = rs.getString("id_kelas");
+                    w.tingkat = rs.getInt("tingkat");
+                    w.namaKelas = rs.getString("nama_kelas");
+                    w.idWali = rs.getString("id_wali");          // null kalau belum ada wali
+                    w.idGuru = rs.getString("id_guru");
+                    w.namaGuru = rs.getString("nama_guru");
+                    w.jumlahSiswa = rs.getInt("jumlah_siswa");
+                    w.idTahun = idTahun;
+                    daftar.add(w);
+                }
             }
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan walikelas: " + e.getMessage());
+            System.out.println("Gagal menampilkan wali per kelas: " + e.getMessage());
         }
-
         return daftar;
     }
 }
-
-   

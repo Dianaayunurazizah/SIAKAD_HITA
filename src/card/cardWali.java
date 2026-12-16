@@ -4,17 +4,69 @@
  */
 package card;
 
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.event.ActionListener;
+import models.modelKelas;
+import models.modelWaliKelas;
+
 /**
  *
  * @author ASUS
  */
 public class cardWali extends javax.swing.JPanel {
 
+    private modelWaliKelas data;
+
     /**
      * Creates new form cardWali
      */
     public cardWali() {
         initComponents();
+
+        
+        
+        // garis tepi bulat + jarak dalam 24px
+        setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new com.formdev.flatlaf.ui.FlatLineBorder(new java.awt.Insets(1, 1, 1, 1), new java.awt.Color(0xD9D9D9), 1, 20),
+                javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24)));
+        
+        pStatus.putClientProperty("FlatLaf.style", "arc: 15");
+
+    }
+
+    public void setData(modelWaliKelas w, String tahunAjaran) {
+        this.data = w;
+        lKelas.setText("Kelas " + modelKelas.toRomawi(w.getTingkat()) + " " + w.getNamaKelas());
+        lInfo.setText(w.getJumlahSiswa() + " siswa - " + tahunAjaran);
+
+        boolean adaWali = (w.getIdWali() != null);
+        if (adaWali) {
+            lNamaGuru.setText(w.getNamaGuru());
+            lNamaGuru.setForeground(Color.BLACK);
+            lStatus.setText("Sudah ada wali");
+            lStatus.setForeground(new Color(54, 133, 127));
+            pStatus.setBackground(new Color(211, 247, 233));
+        } else {
+            lNamaGuru.setText("Belum ada wali");
+            lNamaGuru.setForeground(new Color(141, 143, 155));
+            lStatus.setText("Belum ada wali");
+            lStatus.setForeground(new Color(185, 56, 56));
+            pStatus.setBackground(new Color(253, 232, 232));
+        }
+        btnDetail.setEnabled(adaWali);
+    }
+
+    public modelWaliKelas getData() {
+        return data;
+    }
+
+    public void setAksiEdit(ActionListener l) {
+        btnEdit.addActionListener(l);
+    }
+
+    public void setAksiDetail(ActionListener l) {
+        btnDetail.addActionListener(l);
     }
 
     /**
@@ -26,83 +78,83 @@ public class cardWali extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel2 = new javax.swing.JLabel();
+        lNamaGuru = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        pAkreditasi = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
+        lInfo = new javax.swing.JLabel();
+        pStatus = new javax.swing.JPanel();
+        lStatus = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
+        btnDetail = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        lKelas = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        jLabel2.setFont(new java.awt.Font("Poppins SemiBold", 0, 20)); // NOI18N
-        jLabel2.setText("Jaya Ageng Sapuro");
+        lNamaGuru.setFont(new java.awt.Font("Poppins SemiBold", 0, 20)); // NOI18N
+        lNamaGuru.setText("Jaya Ageng Sapuro");
 
         jLabel3.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(107, 107, 107));
         jLabel3.setText("Wali Kelas");
 
-        jLabel4.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(79, 79, 79));
-        jLabel4.setText("32 siswa - 2026/2027");
+        lInfo.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
+        lInfo.setForeground(new java.awt.Color(79, 79, 79));
+        lInfo.setText("32 siswa - 2026/2027");
 
-        pAkreditasi.setBackground(new java.awt.Color(211, 247, 233));
-        pAkreditasi.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        pAkreditasi.setLayout(new java.awt.BorderLayout());
+        pStatus.setBackground(new java.awt.Color(211, 247, 233));
+        pStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        pStatus.setLayout(new java.awt.BorderLayout());
 
-        jLabel5.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(54, 133, 127));
-        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel5.setText("Sudah ada wali");
-        pAkreditasi.add(jLabel5, java.awt.BorderLayout.CENTER);
+        lStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lStatus.setForeground(new java.awt.Color(54, 133, 127));
+        lStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lStatus.setText("Sudah ada wali");
+        pStatus.add(lStatus, java.awt.BorderLayout.CENTER);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setLayout(new java.awt.GridLayout(1, 2, 16, 0));
 
-        jButton1.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
-        jButton1.setText("Detail");
-        jPanel1.add(jButton1);
+        btnDetail.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
+        btnDetail.setText("Detail");
+        jPanel1.add(btnDetail);
 
-        jButton2.setBackground(new java.awt.Color(35, 128, 234));
-        jButton2.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Edit");
-        jPanel1.add(jButton2);
+        btnEdit.setBackground(new java.awt.Color(35, 128, 234));
+        btnEdit.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
+        btnEdit.setText("Edit");
+        jPanel1.add(btnEdit);
 
-        jLabel6.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
-        jLabel6.setText("Kelas VII A");
+        lKelas.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
+        lKelas.setText("Kelas VII A");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 176, Short.MAX_VALUE)
+                .addComponent(lKelas, javax.swing.GroupLayout.DEFAULT_SIZE, 176, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
-                .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(pStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lNamaGuru, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lInfo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6))
+                    .addComponent(pStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lKelas))
                 .addGap(8, 8, 8)
                 .addComponent(jLabel3)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel2)
+                .addComponent(lNamaGuru)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4)
+                .addComponent(lInfo)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -110,14 +162,14 @@ public class cardWali extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JLabel jLabel2;
+    private javax.swing.JButton btnDetail;
+    private javax.swing.JButton btnEdit;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel pAkreditasi;
+    private javax.swing.JLabel lInfo;
+    private javax.swing.JLabel lKelas;
+    private javax.swing.JLabel lNamaGuru;
+    private javax.swing.JLabel lStatus;
+    private javax.swing.JPanel pStatus;
     // End of variables declaration//GEN-END:variables
 }

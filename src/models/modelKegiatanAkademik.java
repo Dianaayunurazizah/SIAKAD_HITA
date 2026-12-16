@@ -156,7 +156,7 @@ public class modelKegiatanAkademik {
     }
 
     public boolean ubah() {
-        String sql = "UPDATE kegiatan_akademik SET id_tahun=?, judul=?, jenis=?, efek=?, tanggal_mulai=?, "
+        String sql = "UPDATE kegiatan_akademik SET judul=?, jenis=?, efek=?, tanggal_mulai=?, "
                 + "tanggal_selesai=?, tingkat=?, keterangan=?, perlu_dicek=?, updated_at=NOW() "
                 + "WHERE id_kegiatan=?";
         try (Connection conn = koneksi.getConnection()) {
@@ -164,20 +164,19 @@ public class modelKegiatanAkademik {
                 return false;
             }
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, idTahun);
-                ps.setString(2, judul);
-                ps.setString(3, jenis);
-                ps.setString(4, efek);
-                ps.setDate(5, tanggalMulai);
-                ps.setDate(6, tanggalSelesai);
+                ps.setString(1, judul);
+                ps.setString(2, jenis);
+                ps.setString(3, efek);
+                ps.setDate(4, tanggalMulai);
+                ps.setDate(5, tanggalSelesai);
                 if (tingkat == null) {
-                    ps.setNull(7, Types.TINYINT);
+                    ps.setNull(6, Types.TINYINT);
                 } else {
-                    ps.setInt(7, tingkat);
+                    ps.setInt(6, tingkat);
                 }
-                ps.setString(8, keterangan);
-                ps.setBoolean(9, perluDicek);
-                ps.setString(10, idKegiatan);
+                ps.setString(7, keterangan);
+                ps.setBoolean(8, perluDicek);
+                ps.setString(9, idKegiatan);
                 return ps.executeUpdate() > 0;
             }
         } catch (SQLException e) {
@@ -203,17 +202,16 @@ public class modelKegiatanAkademik {
         return false;
     }
 
-    // semua agenda satu tahun ajaran (nama_tahun, mis. "2026/2027"): semester Ganjil + Genap digabung
-    public static List<modelKegiatanAkademik> tampilSemuaNama(String namaTahun) {
+    // semua agenda satu tahun ajaran (satu semester: Ganjil atau Genap)
+    public static List<modelKegiatanAkademik> tampilSemua(String idTahun) {
         List<modelKegiatanAkademik> daftar = new ArrayList<>();
-        String sql = "SELECT k.* FROM kegiatan_akademik k JOIN tahun_ajaran t ON t.id_tahun = k.id_tahun "
-                + "WHERE t.nama_tahun = ? ORDER BY k.tanggal_mulai ASC, k.judul ASC";
+        String sql = "SELECT * FROM kegiatan_akademik WHERE id_tahun=? ORDER BY tanggal_mulai ASC, judul ASC";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
                 return daftar;
             }
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, namaTahun);
+                ps.setString(1, idTahun);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         modelKegiatanAkademik k = new modelKegiatanAkademik();
@@ -238,9 +236,8 @@ public class modelKegiatanAkademik {
         return daftar;
     }
 
-    public static int jumlahNama(String namaTahun) {
-        return hitung("SELECT COUNT(*) FROM kegiatan_akademik k JOIN tahun_ajaran t "
-                + "ON t.id_tahun = k.id_tahun WHERE t.nama_tahun = ?", namaTahun);
+    public static int jumlah(String idTahun) {
+        return hitung("SELECT COUNT(*) FROM kegiatan_akademik WHERE id_tahun=?", idTahun);
     }
 
     // jumlah jadwal ujian yang sudah dibuat untuk satu agenda
@@ -265,12 +262,14 @@ public class modelKegiatanAkademik {
         return 0;
     }
 
-    // nama tahun ajaran sebelumnya, mis. "2025/2026" untuk "2026/2027" (null jika tidak ada)
-    public static String namaTahunSebelumnya(String namaTahun) {
-        return satuKolom("SELECT MAX(nama_tahun) FROM tahun_ajaran WHERE nama_tahun < ?", namaTahun);
+    // tahun ajaran sebelumnya dengan semester yang sama (null jika tidak ada)
+    public static String tahunSebelumnya(String idTahun) {
+        return satuKolom("SELECT t2.id_tahun FROM tahun_ajaran t1 "
+                + "JOIN tahun_ajaran t2 ON t2.semester = t1.semester AND t2.nama_tahun < t1.nama_tahun "
+                + "WHERE t1.id_tahun = ? ORDER BY t2.nama_tahun DESC LIMIT 1", idTahun);
     }
 
-    // nama tahun ajaran dari id_tahun
+    // nama tahun ajaran dari id_tahun, mis. "2026/2027"
     public static String namaTahun(String idTahun) {
         return satuKolom("SELECT nama_tahun FROM tahun_ajaran WHERE id_tahun = ?", idTahun);
     }
@@ -292,33 +291,31 @@ public class modelKegiatanAkademik {
         return null;
     }
 
-    // salin agenda tahun lalu ke tahun ini: Ganjil ke Ganjil, Genap ke Genap, tanggal digeser
-    // sesuai selisih tahun, ditandai perlu dicek. Mengembalikan jumlah salinan, atau -1 jika gagal
-    public static int salinDariNama(String asal, String tujuan) {
+    // salin semua agenda dari tahun ajaran lain: tanggal digeser sesuai selisih tahun
+    // (mis. 2025/2026 ke 2026/2027 = +1) dan ditandai perlu dicek.
+    // Mengembalikan jumlah yang disalin, atau -1 jika gagal
+    public static int salinDariTahun(String idAsal, String idTujuan) {
         int geser = 1;
         try {
-            geser = Integer.parseInt(tujuan.substring(0, 4)) - Integer.parseInt(asal.substring(0, 4));
+            geser = Integer.parseInt(namaTahun(idTujuan).substring(0, 4))
+                    - Integer.parseInt(namaTahun(idAsal).substring(0, 4));
         } catch (RuntimeException e) {
             // nama tahun tidak berformat "2026/2027": pakai geser 1 tahun
         }
         String sql = "INSERT INTO kegiatan_akademik (id_kegiatan, id_tahun, judul, jenis, efek, "
                 + "tanggal_mulai, tanggal_selesai, tingkat, keterangan, perlu_dicek, created_at, updated_at) "
-                + "SELECT UUID(), tj.id_tahun, k.judul, k.jenis, k.efek, "
-                + "DATE_ADD(k.tanggal_mulai, INTERVAL ? YEAR), DATE_ADD(k.tanggal_selesai, INTERVAL ? YEAR), "
-                + "k.tingkat, k.keterangan, 1, NOW(), NOW() "
-                + "FROM kegiatan_akademik k "
-                + "JOIN tahun_ajaran a ON a.id_tahun = k.id_tahun "
-                + "JOIN tahun_ajaran tj ON tj.semester = a.semester AND tj.nama_tahun = ? "
-                + "WHERE a.nama_tahun = ?";
+                + "SELECT UUID(), ?, judul, jenis, efek, DATE_ADD(tanggal_mulai, INTERVAL ? YEAR), "
+                + "DATE_ADD(tanggal_selesai, INTERVAL ? YEAR), tingkat, keterangan, 1, NOW(), NOW() "
+                + "FROM kegiatan_akademik WHERE id_tahun = ?";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
                 return -1;
             }
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, geser);
+                ps.setString(1, idTujuan);
                 ps.setInt(2, geser);
-                ps.setString(3, tujuan);
-                ps.setString(4, asal);
+                ps.setInt(3, geser);
+                ps.setString(4, idAsal);
                 return ps.executeUpdate();
             }
         } catch (SQLException e) {

@@ -5,6 +5,41 @@
 package panelPengaturanAdmin;
 
 import javax.swing.Box;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+import helper.agendaUI;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumnModel;
+import models.modelJadwalUjian;
+import models.modelKegiatanAkademik;
+import popUp.popUpJadwalUjian;
+import renderer.aksiRenderer;
+import renderer.headerRenderer;
+import renderer.teksRenderer;
 
 /**
  *
@@ -22,7 +57,7 @@ public class panelJadwalUTS extends javax.swing.JPanel {
         pKelasWaliBox.add(Box.createHorizontalStrut(12), 3);
     }
     
-    public void setNamaUser(String kelas) {
+    public void setKelasWali(String kelas) {
         lKelas.setText(kelas);
         pKelasWaliBox.revalidate();
         pKelasWaliBox.repaint();

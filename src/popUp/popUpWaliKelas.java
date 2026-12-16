@@ -6,58 +6,84 @@ package popUp;
 
 import java.util.List;
 import java.util.UUID;
+import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelGuru;
 import models.modelKelas;
 import models.modelWaliKelas;
-import models.modelTahunAjaran;
 
 /**
  *
  * @author acer
  */
 public class popUpWaliKelas extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpWaliKelas.class.getName());
 
-    private String idEdit;
-    private List<modelGuru> listGuru;
-    private List<modelTahunAjaran> listTahun;
-    private List<modelKelas> listKelas;
+    private List<modelGuru> daftarGuru;
+    private modelWaliKelas wali;          // data kelas dan tahun ajaran dari card (idWali terisi kalau mode ubah)
+    private boolean berhasil = false;
+
     /**
      * Creates new form popUpWaliKelas
      */
     public popUpWaliKelas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        loadComboBox();
-        btnUbah.setVisible(false);
-    }
-    
-    public popUpWaliKelas(java.awt.Frame parent, boolean modal, modelWaliKelas p) {
-        this(parent, modal);
-        idEdit = p.getIdWali();
-        jLabel1.setText("Ubah Data Penugasan Guru");
-        cWalikelas.setSelectedItem(p.getNamaGuru());
-        cTahunAjaran.setSelectedItem(p.getTahunAjaran());
-        cKelas.setSelectedItem(p.getNamaKelas());
-        btnSimpan.setVisible(false);
-        btnUbah.setVisible(true);
-    }
-    
-        //buat manggil combo box dari databse
-    private void loadComboBox() {
-        cWalikelas.removeAllItems();
-        listGuru = new modelGuru().tampil();
-        for (modelGuru g : listGuru) cWalikelas.addItem(g.getNamaGuru());
 
-        cKelas.removeAllItems();
-        listKelas = new modelKelas().tampilSemua();
-        for (modelKelas k : listKelas) cKelas.addItem(k.getNamaKelas());
+        tKelas.setEditable(false);            // kelas dan tahun ajaran hanya ditampilkan
+        tTahun.setEditable(false);
+        loadGuru();
 
-        cTahunAjaran.removeAllItems();
-        listTahun = new modelTahunAjaran().tampilsemua();
-        for (modelTahunAjaran t : listTahun) cTahunAjaran.addItem(t.getNamaTahun());
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
+    }
+
+    public enum Mode {
+        TAMBAH, UBAH
+    }
+
+    public void setMode(Mode mode) {
+        btnSimpan.setVisible(mode == Mode.TAMBAH);
+        btnUbah.setVisible(mode == Mode.UBAH);
+        lblJudul.setText(mode == Mode.TAMBAH ? "Tambah Data Wali Kelas" : "Ubah Data Wali Kelas");
+    }
+
+    // Isi form dari satu card. labelTahun contoh: "2026/2027 (Ganjil)"
+    public void setData(modelWaliKelas w, String labelTahun) {
+        this.wali = w;
+        tKelas.setText(modelKelas.toRomawi(w.getTingkat()) + " " + w.getNamaKelas());
+        tTahun.setText(labelTahun);
+        if (w.getIdGuru() != null) {
+            pilihGuru(w.getIdGuru());         // mode ubah: pilih guru yang sekarang jadi wali
+        }
+    }
+
+    public boolean isBerhasil() {
+        return berhasil;
+    }
+
+    private void loadGuru() {
+        cWaliKelas.removeAllItems();
+        daftarGuru = new modelGuru().tampil();
+        for (modelGuru g : daftarGuru) {
+            cWaliKelas.addItem(g.getNamaGuru());
+        }
+    }
+
+    private void pilihGuru(String idGuru) {
+        for (int i = 0; i < daftarGuru.size(); i++) {
+            if (daftarGuru.get(i).getIdGuru().equals(idGuru)) {
+                cWaliKelas.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    // Guru yang dipilih di combobox, null kalau belum ada pilihan
+    private String idGuruDipilih() {
+        int i = cWaliKelas.getSelectedIndex();
+        return (i < 0) ? null : daftarGuru.get(i).getIdGuru();
     }
 
     /**
@@ -70,13 +96,13 @@ public class popUpWaliKelas extends javax.swing.JDialog {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJudul = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
-        cWalikelas = new javax.swing.JComboBox<>();
-        cKelas = new javax.swing.JComboBox<>();
+        cWaliKelas = new javax.swing.JComboBox<>();
+        tKelas = new javax.swing.JTextField();
         jPanel14 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
@@ -84,7 +110,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         jPanel30 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
         jPanel29 = new javax.swing.JPanel();
-        cTahunAjaran = new javax.swing.JComboBox<>();
+        tTahun = new javax.swing.JTextField();
         jPanel2 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -92,16 +118,17 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         btnUbah = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setMinimumSize(new java.awt.Dimension(845, 190));
         setPreferredSize(new java.awt.Dimension(845, 520));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
         jPanel1.setMaximumSize(new java.awt.Dimension(1028, 100));
-        jPanel1.setMinimumSize(new java.awt.Dimension(1028, 100));
+        jPanel1.setMinimumSize(new java.awt.Dimension(845, 100));
         jPanel1.setPreferredSize(new java.awt.Dimension(845, 100));
 
-        jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Wali Kelas");
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
+        lblJudul.setText("Tambah Data Wali Kelas");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -109,14 +136,14 @@ public class popUpWaliKelas extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 365, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(624, Short.MAX_VALUE))
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 365, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(446, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -141,15 +168,13 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         jPanel13.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel13.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        cWalikelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cWalikelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Wali Kelas", " ", " ", " " }));
-        cWalikelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cWalikelas);
+        cWaliKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cWaliKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Wali Kelas", " ", " ", " " }));
+        cWaliKelas.setPreferredSize(new java.awt.Dimension(370, 31));
+        jPanel13.add(cWaliKelas);
 
-        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Kelas", " ", " ", " " }));
-        cKelas.setPreferredSize(new java.awt.Dimension(370, 31));
-        jPanel13.add(cKelas);
+        tKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel13.add(tKelas);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
 
@@ -205,31 +230,17 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         jPanel29.setMaximumSize(new java.awt.Dimension(958, 51));
         jPanel29.setMinimumSize(new java.awt.Dimension(958, 51));
         jPanel29.setPreferredSize(new java.awt.Dimension(765, 51));
+        jPanel29.setLayout(new java.awt.BorderLayout());
 
-        cTahunAjaran.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cTahunAjaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Tahun Ajaran", " ", " " }));
-        cTahunAjaran.setPreferredSize(new java.awt.Dimension(765, 31));
-        cTahunAjaran.addActionListener(this::cTahunAjaranActionPerformed);
-
-        javax.swing.GroupLayout jPanel29Layout = new javax.swing.GroupLayout(jPanel29);
-        jPanel29.setLayout(jPanel29Layout);
-        jPanel29Layout.setHorizontalGroup(
-            jPanel29Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel29Layout.createSequentialGroup()
-                .addComponent(cTahunAjaran, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 209, Short.MAX_VALUE))
-        );
-        jPanel29Layout.setVerticalGroup(
-            jPanel29Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(cTahunAjaran, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
-        );
+        tTahun.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel29.add(tTahun, java.awt.BorderLayout.CENTER);
 
         javax.swing.GroupLayout jPanel28Layout = new javax.swing.GroupLayout(jPanel28);
         jPanel28.setLayout(jPanel28Layout);
         jPanel28Layout.setHorizontalGroup(
             jPanel28Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel30, javax.swing.GroupLayout.PREFERRED_SIZE, 974, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addComponent(jPanel29, javax.swing.GroupLayout.PREFERRED_SIZE, 974, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel29, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
         jPanel28Layout.setVerticalGroup(
             jPanel28Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -272,7 +283,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
         jPanel2.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(220, 220, 220)));
         jPanel2.setMaximumSize(new java.awt.Dimension(1028, 90));
-        jPanel2.setMinimumSize(new java.awt.Dimension(1028, 90));
+        jPanel2.setMinimumSize(new java.awt.Dimension(845, 90));
         jPanel2.setPreferredSize(new java.awt.Dimension(845, 90));
 
         panelBtn.setBackground(new java.awt.Color(255, 255, 255));
@@ -311,7 +322,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(553, Short.MAX_VALUE)
+                .addContainerGap(375, Short.MAX_VALUE)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 438, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37))
         );
@@ -335,39 +346,49 @@ public class popUpWaliKelas extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
+        String idGuru = idGuruDipilih();
+        if (idGuru == null) {
+            JOptionPane.showMessageDialog(this, "Pilih guru wali kelas terlebih dahulu");
+            return;
+        }
+
         modelWaliKelas wl = new modelWaliKelas(
                 UUID.randomUUID().toString(),
-                listGuru.get(cWalikelas.getSelectedIndex()).getIdGuru(),
-                listKelas.get(cKelas.getSelectedIndex()).getIdKelas(),
-                listTahun.get(cTahunAjaran.getSelectedIndex()).getIdTahun()
+                wali.getIdKelas(), // urutan: idWali, idKelas, idGuru, idTahun
+                idGuru,
+                wali.getIdTahun()
         );
 
         if (wl.tambah()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Disimpan");
+            JOptionPane.showMessageDialog(this, "Data berhasil disimpan");
+            berhasil = true;
             dispose();
         } else {
-            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Disimpan");
+            JOptionPane.showMessageDialog(this, "Data tidak berhasil disimpan");
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
-    private void cTahunAjaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunAjaranActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cTahunAjaranActionPerformed
-
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
+        String idGuru = idGuruDipilih();
+        if (idGuru == null) {
+            JOptionPane.showMessageDialog(this, "Pilih guru wali kelas terlebih dahulu");
+            return;
+        }
+
         modelWaliKelas wl = new modelWaliKelas(
-                idEdit,
-                listGuru.get(cWalikelas.getSelectedIndex()).getIdGuru(),
-                listKelas.get(cKelas.getSelectedIndex()).getIdKelas(),
-                listTahun.get(cTahunAjaran.getSelectedIndex()).getIdTahun()
+                wali.getIdWali(),
+                wali.getIdKelas(),
+                idGuru,
+                wali.getIdTahun()
         );
 
         if (wl.ubah()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+            berhasil = true;
             dispose();
         } else {
-            JOptionPane.showMessageDialog(this, "Data Tidak Berhasil Diubah");
+            JOptionPane.showMessageDialog(this, "Data tidak berhasil diubah");
         }
     }//GEN-LAST:event_btnUbahActionPerformed
 
@@ -412,10 +433,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cTahunAjaran;
-    private javax.swing.JComboBox<String> cWalikelas;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JComboBox<String> cWaliKelas;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel19;
@@ -429,6 +447,9 @@ public class popUpWaliKelas extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblJudul;
     private javax.swing.JPanel panelBtn;
+    private javax.swing.JTextField tKelas;
+    private javax.swing.JTextField tTahun;
     // End of variables declaration//GEN-END:variables
 }
