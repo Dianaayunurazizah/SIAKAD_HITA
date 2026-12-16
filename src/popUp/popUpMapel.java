@@ -11,7 +11,7 @@ import models.modelMapel;
 
 /**
  *
- * @author ASUS
+ * @author Eka Melawan Error
  */
 public class popUpMapel extends javax.swing.JDialog {
     

@@ -224,7 +224,7 @@ tabel.addRow(new Object[]{5, "Lukmanullah",          26, 0, 1, 1, 92.9});
     
 void tampilLaporan() {
         javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(
-                new String[]{"No", "Nama Guru", "Hadir", "Sakit", "Izin", "Alpa",
+                new String[]{"No", "Nama Guru", "Hadir", "Sakit", "Izin", "Alpha",
                     "Persentase Kehadiran"}, 0) {
             @Override
             public boolean isCellEditable(int r, int k) {

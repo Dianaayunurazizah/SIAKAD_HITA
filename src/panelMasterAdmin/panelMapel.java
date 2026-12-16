@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.ArrayList;
 /**
  *
- * @author ASUS
+ * @author Eka Melawan Error
  */
 public class panelMapel extends javax.swing.JPanel {
 private List<modelMapel> daftarMapel = new ArrayList<>();
