@@ -9,11 +9,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import javax.swing.JOptionPane;
 
 /**
@@ -24,6 +24,19 @@ public class modelAbsPagi {
 
     private String idAbsensiPagi, tanggal, jamAbsensi, status, metode, keterangan, idSiswa;
     private String namaSiswa, nisn, namaKelas;
+
+    private static final String EXPR_TINGKAT_ROMAWI =
+            "CASE k.tingkat "
+            + "WHEN 1 THEN 'I' WHEN 2 THEN 'II' WHEN 3 THEN 'III' "
+            + "WHEN 4 THEN 'IV' WHEN 5 THEN 'V' WHEN 6 THEN 'VI' "
+            + "WHEN 7 THEN 'VII' WHEN 8 THEN 'VIII' WHEN 9 THEN 'IX' "
+            + "WHEN 10 THEN 'X' WHEN 11 THEN 'XI' WHEN 12 THEN 'XII' "
+            + "ELSE CAST(k.tingkat AS CHAR) END";
+
+    private static final String EXPR_KELAS_LENGKAP =
+            "CASE WHEN k.nama_kelas LIKE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' %') "
+            + "THEN k.nama_kelas "
+            + "ELSE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' ', k.nama_kelas) END";
 
     public modelAbsPagi() {
     }
@@ -219,7 +232,8 @@ public class modelAbsPagi {
                 + "DATE_FORMAT(ap.tanggal, '%d/%m/%Y') AS tgl_tampil, "
                 + "TIME_FORMAT(ap.jam_absensi, '%H.%i') AS jamAbsensi_tampil, "
                 + "ap.status, ap.metode, ap.keterangan, ap.id_siswa, "
-                + "s.nama_siswa, s.nisn, k.nama_kelas "
+                + "s.nama_siswa, s.nisn, "
+                + "(" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap "
                 + "FROM absensi_pagi ap "
                 + "JOIN siswa s ON ap.id_siswa = s.id_siswa "
                 + "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
@@ -246,7 +260,7 @@ public class modelAbsPagi {
             param.add(new SimpleDateFormat("yyyy-MM-dd").format(tglFilter));
         }
         if (kelasFilter != null && !kelasFilter.equalsIgnoreCase("Semua kelas")) {
-            sql.append(" AND k.nama_kelas = ?");
+            sql.append(" AND (" + EXPR_KELAS_LENGKAP + ") = ?");
             param.add(kelasFilter);
         }
 
@@ -270,7 +284,7 @@ public class modelAbsPagi {
                             rs.getString("id_siswa"),
                             rs.getString("nama_siswa"),
                             rs.getString("nisn"),
-                            rs.getString("nama_kelas")
+                            rs.getString("nama_kelas_lengkap")
                     );
                     daftar.add(abs);
                 }
@@ -283,11 +297,12 @@ public class modelAbsPagi {
 
     public List<String> daftarNamaKelas() {
         List<String> daftar = new ArrayList<>();
-        String sql = "SELECT nama_kelas FROM kelas ORDER BY nama_kelas ASC";
+        String sql = "SELECT DISTINCT (" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap "
+                + "FROM kelas k ORDER BY k.tingkat ASC, k.nama_kelas ASC";
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                daftar.add(rs.getString("nama_kelas"));
+                daftar.add(rs.getString("nama_kelas_lengkap"));
             }
         } catch (SQLException e) {
             System.out.println("Gagal memuat daftar kelas! " + e.getMessage());
@@ -295,9 +310,10 @@ public class modelAbsPagi {
         return daftar;
     }
 
-    //tambahan code untuk proses AbsensiQR
+    // tambahan code untuk proses AbsensiQR
     public modelAbsPagi cariSiswaById(String idSiswaScan) {
-        String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, k.nama_kelas "
+        String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, "
+                + "(" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap "
                 + "FROM siswa s LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
                 + "WHERE s.id_siswa = ? LIMIT 1";
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -308,7 +324,7 @@ public class modelAbsPagi {
                     m.setIdSiswa(rs.getString("id_siswa"));
                     m.setNamaSiswa(rs.getString("nama_siswa"));
                     m.setNisn(rs.getString("nisn"));
-                    m.setNamaKelas(rs.getString("nama_kelas"));
+                    m.setNamaKelas(rs.getString("nama_kelas_lengkap"));
                     return m;
                 }
             }

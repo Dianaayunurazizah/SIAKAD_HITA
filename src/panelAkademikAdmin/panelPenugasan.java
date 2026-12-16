@@ -139,7 +139,7 @@ public class panelPenugasan extends javax.swing.JPanel {
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0,4,5}) {
+        for (int i : new int[]{0,3,5}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
@@ -307,7 +307,7 @@ public class panelPenugasan extends javax.swing.JPanel {
         cTahunajaran.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cTahunajaran.setForeground(new java.awt.Color(141, 143, 155));
         cTahunajaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026/2027.Ganjil", " " }));
-        cTahunajaran.setPreferredSize(new java.awt.Dimension(200, 49));
+        cTahunajaran.setPreferredSize(new java.awt.Dimension(230, 49));
         cTahunajaran.addActionListener(this::cTahunajaranActionPerformed);
         jPanel10.add(cTahunajaran);
 

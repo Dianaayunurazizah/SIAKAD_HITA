@@ -4,11 +4,13 @@
  */
 package popUp;
 
-import java.util.List;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 import javax.swing.Box;
 import javax.swing.JOptionPane;
 import models.modelJadwal;
+import models.modelJamPelajaran;
 
 /**
  *
@@ -17,11 +19,15 @@ import models.modelJadwal;
 public class popUpJadwal extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpJadwal.class.getName());
+    private static final DateTimeFormatter FORMAT_JAM = DateTimeFormatter.ofPattern("HH.mm");
 
-    private List<String> idPenugasan = new ArrayList<>();
-    private List<String> idJam = new ArrayList<>();
+    private final List<String> idPenugasan = new ArrayList<>();
+    private final List<modelJamPelajaran> daftarJamMaster = new ArrayList<>();
+    private final List<String> idJamMulaiList = new ArrayList<>();
+    private final List<String> idJamSelesaiList = new ArrayList<>();
 
     private String idEdit;
+    private boolean sedangUpdateCombo = false;
 
     /**
      * Creates new form popUpJadwal
@@ -29,57 +35,89 @@ public class popUpJadwal extends javax.swing.JDialog {
     public popUpJadwal(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-
+        
         btnUbah.setVisible(false);
 
         isiCombo();
+        pasangListenerJam();
+
         btnBatal.addActionListener(e -> dispose());
-        panelBtn.add(Box.createHorizontalStrut(12),1);
-        panelBtn.add(Box.createHorizontalStrut(12),3);
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
 
     private void isiCombo() {
+        sedangUpdateCombo = true;
 
         cPenugasan.removeAllItems();
         cPenugasan.addItem("Pilih Penugasan Guru");
 
         cHari.removeAllItems();
         cHari.addItem("Pilih Hari");
-
-        String[] hari = {
-            "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
-        };
-
+        String[] hari = {"Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"};
         for (String h : hari) {
             cHari.addItem(h);
         }
 
-        cJamMulai.removeAllItems();
-        cJamMulai.addItem("Pilih Jam Mulai");
-
-        cJamSelesai.removeAllItems();
-        cJamSelesai.addItem("Pilih Jam Selesai");
-
         modelJadwal model = new modelJadwal();
-
         idPenugasan.clear();
-
-        List<String[]> daftarPenugasan = model.daftarPenugasan();
-
-        for (String[] data : daftarPenugasan) {
+        for (String[] data : model.daftarPenugasan()) {
             idPenugasan.add(data[0]);
             cPenugasan.addItem(data[1]);
         }
 
-        idJam.clear();
+        // Ambil daftar jam pelajaran terurut berdasarkan jam_ke
+        daftarJamMaster.clear();
+        daftarJamMaster.addAll(new modelJamPelajaran().tampilSemua());
 
-        List<String[]> daftarJam = model.daftarJam();
+        cJamMulai.removeAllItems();
+        cJamMulai.addItem("Pilih Jam Mulai");
+        idJamMulaiList.clear();
 
-        for (String[] data : daftarJam) {
-            idJam.add(data[0]);
-            cJamMulai.addItem(data[1]);
-            cJamSelesai.addItem(data[1]);
+        for (modelJamPelajaran jam : daftarJamMaster) {
+            String mulaiStr = jam.getJamMulai().toLocalTime().format(FORMAT_JAM);
+            idJamMulaiList.add(jam.getIdJam());
+            cJamMulai.addItem("Jam ke-" + jam.getJamKe() + " (" + mulaiStr + ")");
         }
+
+        perbaruiComboJamSelesai(0);
+        sedangUpdateCombo = false;
+    }
+    
+    private void pasangListenerJam() {
+        cJamMulai.addActionListener(e -> {
+            if (sedangUpdateCombo) {
+                return;
+            }
+            int idxMulai = cJamMulai.getSelectedIndex();
+            perbaruiComboJamSelesai(idxMulai);
+        });
+    }
+
+    private void perbaruiComboJamSelesai(int idxMulai) {
+        sedangUpdateCombo = true;
+
+        cJamSelesai.removeAllItems();
+        cJamSelesai.addItem("Pilih Jam Selesai");
+        idJamSelesaiList.clear();
+
+        int startIndex = (idxMulai > 0) ? (idxMulai - 1) : 0;
+
+        for (int i = startIndex; i < daftarJamMaster.size(); i++) {
+            modelJamPelajaran jam = daftarJamMaster.get(i);
+            String selesaiStr = jam.getJamSelesai().toLocalTime().format(FORMAT_JAM);
+            idJamSelesaiList.add(jam.getIdJam());
+            cJamSelesai.addItem("Jam ke-" + jam.getJamKe() + " (" + selesaiStr + ")");
+        }
+
+        // Auto-follow: otomatis pilih slot yang sama dengan jam mulai
+        if (idxMulai > 0 && cJamSelesai.getItemCount() > 1) {
+            cJamSelesai.setSelectedIndex(1);
+        } else {
+            cJamSelesai.setSelectedIndex(0);
+        }
+
+        sedangUpdateCombo = false;
     }
 
     /**
@@ -353,22 +391,13 @@ public class popUpJadwal extends javax.swing.JDialog {
         }
 
         modelJadwal jadwal = new modelJadwal();
-
         jadwal.setIdJadwal();
         jadwal.setHari(cHari.getSelectedItem().toString());
-        jadwal.setIdPenugasan(
-                idPenugasan.get(cPenugasan.getSelectedIndex() - 1)
-        );
-        jadwal.setIdMulai(
-                idJam.get(cJamMulai.getSelectedIndex() - 1)
-        );
-        jadwal.setIdJamSelesai(
-                idJam.get(cJamSelesai.getSelectedIndex() - 1)
-        );
+        jadwal.setIdPenugasan(idPenugasan.get(cPenugasan.getSelectedIndex() - 1));
+        jadwal.setIdMulai(idJamMulaiList.get(cJamMulai.getSelectedIndex() - 1));
+        jadwal.setIdJamSelesai(idJamSelesaiList.get(cJamSelesai.getSelectedIndex() - 1));
 
-        boolean simpan = jadwal.tambah();
-
-        if (simpan == true) {
+        if (jadwal.tambah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Disimpan");
             dispose();
         } else {
@@ -384,9 +413,7 @@ public class popUpJadwal extends javax.swing.JDialog {
         this(parent, modal);
 
         idEdit = j.getIdJadwal();
-
         jLabel1.setText("Ubah Data Jadwal");
-
         cHari.setSelectedItem(j.getHari());
 
         for (int i = 0; i < idPenugasan.size(); i++) {
@@ -396,24 +423,28 @@ public class popUpJadwal extends javax.swing.JDialog {
             }
         }
 
-        for (int i = 0; i < idJam.size(); i++) {
-            if (idJam.get(i).equals(j.getIdJamMulai())) {
+        // Pilih Jam Mulai terlebih dahulu agar opsi Jam Selesai otomatis menyesuaikan
+        for (int i = 0; i < idJamMulaiList.size(); i++) {
+            if (idJamMulaiList.get(i).equals(j.getIdJamMulai())) {
                 cJamMulai.setSelectedIndex(i + 1);
+                break;
             }
+        }
 
-            if (idJam.get(i).equals(j.getIdJamSelesai())) {
+        // Kemudian pilih Jam Selesai yang tersimpan
+        for (int i = 0; i < idJamSelesaiList.size(); i++) {
+            if (idJamSelesaiList.get(i).equals(j.getIdJamSelesai())) {
                 cJamSelesai.setSelectedIndex(i + 1);
+                break;
             }
         }
 
         btnSimpan.setVisible(false);
         btnUbah.setVisible(true);
-
         btnUbah.addActionListener(e -> ubahJadwal());
     }
 
     private void ubahJadwal() {
-
         if (cPenugasan.getSelectedIndex() == 0
                 || cHari.getSelectedIndex() == 0
                 || cJamMulai.getSelectedIndex() == 0
@@ -424,22 +455,13 @@ public class popUpJadwal extends javax.swing.JDialog {
         }
 
         modelJadwal jadwal = new modelJadwal();
-
         jadwal.setIdJadwal(idEdit);
         jadwal.setHari(cHari.getSelectedItem().toString());
-        jadwal.setIdPenugasan(
-                idPenugasan.get(cPenugasan.getSelectedIndex() - 1)
-        );
-        jadwal.setIdMulai(
-                idJam.get(cJamMulai.getSelectedIndex() - 1)
-        );
-        jadwal.setIdJamSelesai(
-                idJam.get(cJamSelesai.getSelectedIndex() - 1)
-        );
+        jadwal.setIdPenugasan(idPenugasan.get(cPenugasan.getSelectedIndex() - 1));
+        jadwal.setIdMulai(idJamMulaiList.get(cJamMulai.getSelectedIndex() - 1));
+        jadwal.setIdJamSelesai(idJamSelesaiList.get(cJamSelesai.getSelectedIndex() - 1));
 
-        boolean ubah = jadwal.ubah();
-
-        if (ubah == true) {
+        if (jadwal.ubah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
             dispose();
         } else {

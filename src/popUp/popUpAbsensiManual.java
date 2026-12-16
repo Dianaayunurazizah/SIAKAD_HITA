@@ -17,25 +17,27 @@ import javax.swing.JOptionPane;
 import javax.swing.Box;
 import models.modelSiswa;
 import models.modelAbsPagi;
+
 /**
  *
  * @author ASUS
  */
 public class popUpAbsensiManual extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpAbsensiManual.class.getName());
 
     private modelAbsPagi absensi;
     private List<modelSiswa> daftarSiswaKelas = new ArrayList<>();
     private final ButtonGroup gStatus = new ButtonGroup();
     private boolean berhasil = false;
+
     /**
      * Creates new form popUpAbsensiManual
      */
     public popUpAbsensiManual(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+
         radiusPanel();
         loadKelas();
         tKelas.addActionListener(e -> loadSiswaBerdasarkanKelas());
@@ -47,6 +49,7 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         panelBtn.add(Box.createHorizontalStrut(12), 1);
         panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
+
     private void radiusPanel() {
         tJamAbsensi.setEditable(false);
         tJamAbsensi.putClientProperty("JTextField.placeholderText", "Otomatis saat disimpan");
@@ -80,39 +83,51 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
     }
 
     private void loadSiswaBerdasarkanKelas() {
-    tNamaSiswa.removeAllItems();
-    tNamaSiswa.addItem("Pilih nama siswa");
-    daftarSiswaKelas.clear();
+        tNamaSiswa.removeAllItems();
+        tNamaSiswa.addItem("Pilih nama siswa");
+        daftarSiswaKelas.clear();
 
-    if (tKelas.getSelectedIndex() <= 0 || tKelas.getSelectedItem() == null) {
-        return;
-    }
-
-    String kelasDipilih = tKelas.getSelectedItem().toString();
-    String sql = "SELECT s.id_siswa, s.nisn, s.nama_siswa "
-            + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
-            + "WHERE k.nama_kelas = ? AND s.status_siswa = 'A' "
-            + "ORDER BY s.nama_siswa ASC";
-
-    try (java.sql.Connection conn = config.koneksi.getConnection();
-         java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
-        ps.setString(1, kelasDipilih);
-        try (java.sql.ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                modelSiswa s = new modelSiswa(
-                        rs.getString("id_siswa"),
-                        rs.getString("nisn"),
-                        rs.getString("nama_siswa"),
-                        null, null, null, null, null, null, null, null, null, null
-                );
-                daftarSiswaKelas.add(s);
-                tNamaSiswa.addItem(s.getNamaSiswa() + " (" + s.getNisn() + ")");
-            }
+        if (tKelas.getSelectedIndex() <= 0 || tKelas.getSelectedItem() == null) {
+            return;
         }
-    } catch (java.sql.SQLException e) {
-        System.out.println("Gagal memuat siswa: " + e.getMessage());
+
+        String kelasDipilih = tKelas.getSelectedItem().toString();
+        String exprTingkatRomawi
+                = "CASE k.tingkat "
+                + "WHEN 1 THEN 'I' WHEN 2 THEN 'II' WHEN 3 THEN 'III' "
+                + "WHEN 4 THEN 'IV' WHEN 5 THEN 'V' WHEN 6 THEN 'VI' "
+                + "WHEN 7 THEN 'VII' WHEN 8 THEN 'VIII' WHEN 9 THEN 'IX' "
+                + "WHEN 10 THEN 'X' WHEN 11 THEN 'XI' WHEN 12 THEN 'XII' "
+                + "ELSE CAST(k.tingkat AS CHAR) END";
+
+        String exprKelasLengkap
+                = "CASE WHEN k.nama_kelas LIKE CONCAT(" + exprTingkatRomawi + ", ' %') "
+                + "THEN k.nama_kelas "
+                + "ELSE CONCAT(" + exprTingkatRomawi + ", ' ', k.nama_kelas) END";
+
+        String sql = "SELECT s.id_siswa, s.nisn, s.nama_siswa "
+                + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE (" + exprKelasLengkap + ") = ? AND s.status_siswa = 'A' "
+                + "ORDER BY s.nama_siswa ASC";
+
+        try (java.sql.Connection conn = config.koneksi.getConnection(); java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, kelasDipilih);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelSiswa s = new modelSiswa(
+                            rs.getString("id_siswa"),
+                            rs.getString("nisn"),
+                            rs.getString("nama_siswa"),
+                            null, null, null, null, null, null, null, null, null, null
+                    );
+                    daftarSiswaKelas.add(s);
+                    tNamaSiswa.addItem(s.getNamaSiswa() + " (" + s.getNisn() + ")");
+                }
+            }
+        } catch (java.sql.SQLException e) {
+            System.out.println("Gagal memuat siswa: " + e.getMessage());
+        }
     }
-}
 
     public enum Mode {
         TAMBAH, UBAH
@@ -171,9 +186,15 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
     }
 
     private String getStatusTerpilih() {
-        if (rbIzin.isSelected()) return "I";
-        if (rbSakit.isSelected()) return "S";
-        if (rbAlpa.isSelected()) return "A";
+        if (rbIzin.isSelected()) {
+            return "I";
+        }
+        if (rbSakit.isSelected()) {
+            return "S";
+        }
+        if (rbAlpa.isSelected()) {
+            return "A";
+        }
         return "H";
     }
 

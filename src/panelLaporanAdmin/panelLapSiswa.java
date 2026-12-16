@@ -34,14 +34,14 @@ public class panelLapSiswa extends javax.swing.JPanel {
     
     public void radiusPanel(){
          javax.swing.ButtonGroup grup = new javax.swing.ButtonGroup();
-         grup.add(btnMapel);
-         grup.add(btnPagi);
+         grup.add(bMapel);
+         grup.add(bPagi);
          
-         gantiWarna(btnMapel);
-         gantiWarna(btnPagi);
+         gantiWarna(bMapel);
+         gantiWarna(bPagi);
          
          //kondisi awal : mapel aktif(karena panel awal =panelLapMapelSiswa)
-         btnMapel.setSelected(true);
+         bMapel.setSelected(true);
     }
     
     private void gantiWarna(javax.swing.JToggleButton btn) {
@@ -83,8 +83,8 @@ public class panelLapSiswa extends javax.swing.JPanel {
 
         panelHeader = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
-        btnMapel = new javax.swing.JToggleButton();
-        btnPagi = new javax.swing.JToggleButton();
+        bMapel = new javax.swing.JToggleButton();
+        bPagi = new javax.swing.JToggleButton();
         jLabel2 = new javax.swing.JLabel();
         panelUtama = new javax.swing.JPanel();
         panelKonten = new javax.swing.JPanel();
@@ -99,23 +99,23 @@ public class panelLapSiswa extends javax.swing.JPanel {
         jPanel6.setPreferredSize(new java.awt.Dimension(470, 36));
         jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 0));
 
-        btnMapel.setBackground(new java.awt.Color(242, 242, 242));
-        btnMapel.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        btnMapel.setForeground(new java.awt.Color(141, 143, 155));
-        btnMapel.setText("Mapel");
-        btnMapel.setBorder(null);
-        btnMapel.setPreferredSize(new java.awt.Dimension(80, 28));
-        btnMapel.addActionListener(this::btnMapelActionPerformed);
-        jPanel6.add(btnMapel);
+        bMapel.setBackground(new java.awt.Color(242, 242, 242));
+        bMapel.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
+        bMapel.setForeground(new java.awt.Color(141, 143, 155));
+        bMapel.setText("Mapel");
+        bMapel.setBorder(null);
+        bMapel.setPreferredSize(new java.awt.Dimension(80, 28));
+        bMapel.addActionListener(this::bMapelActionPerformed);
+        jPanel6.add(bMapel);
 
-        btnPagi.setBackground(new java.awt.Color(242, 242, 242));
-        btnPagi.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
-        btnPagi.setForeground(new java.awt.Color(141, 143, 155));
-        btnPagi.setText("Pagi");
-        btnPagi.setBorder(null);
-        btnPagi.setPreferredSize(new java.awt.Dimension(80, 28));
-        btnPagi.addActionListener(this::btnPagiActionPerformed);
-        jPanel6.add(btnPagi);
+        bPagi.setBackground(new java.awt.Color(242, 242, 242));
+        bPagi.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
+        bPagi.setForeground(new java.awt.Color(141, 143, 155));
+        bPagi.setText("Pagi");
+        bPagi.setBorder(null);
+        bPagi.setPreferredSize(new java.awt.Dimension(80, 28));
+        bPagi.addActionListener(this::bPagiActionPerformed);
+        jPanel6.add(bPagi);
 
         panelHeader.add(jPanel6);
 
@@ -139,20 +139,20 @@ public class panelLapSiswa extends javax.swing.JPanel {
         add(panelUtama, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnMapelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMapelActionPerformed
+    private void bMapelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bMapelActionPerformed
         // TODO add your handling code here:
    tampilPanel(new panelLapMapelSiswa());
-    }//GEN-LAST:event_btnMapelActionPerformed
+    }//GEN-LAST:event_bMapelActionPerformed
 
-    private void btnPagiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPagiActionPerformed
+    private void bPagiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPagiActionPerformed
         // TODO add your handling code here:
         tampilPanel(new panelLapPagi());
-    }//GEN-LAST:event_btnPagiActionPerformed
+    }//GEN-LAST:event_bPagiActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JToggleButton btnMapel;
-    private javax.swing.JToggleButton btnPagi;
+    private javax.swing.JToggleButton bMapel;
+    private javax.swing.JToggleButton bPagi;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel panelHeader;

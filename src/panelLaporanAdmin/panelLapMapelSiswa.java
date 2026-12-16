@@ -4,17 +4,30 @@
  */
 package panelLaporanAdmin;
 
+import card.cardMapel;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatButtonBorder;
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import custom.WrapLayout;
 import java.awt.Color;
+import java.awt.FlowLayout;
 import java.awt.Insets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.ScrollPaneConstants;
+import models.modelAbsJam;
 
 /**
  *
  * @author acer
  */
 public class panelLapMapelSiswa extends javax.swing.JPanel {
+
+    private final Map<String, String> mapTahun = new HashMap<>();
+    private boolean sedangIsiCombo = false;
 
     /**
      * Creates new form panelLapMapelSiswa
@@ -23,24 +36,95 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
         initComponents();
         radiusPanel();
         iconPanel();
+        aturGrid();
+        isiCombo();
+        loadLaporan();
     }
 
     public void iconPanel() {
         btnTampilkan.setIcon(new FlatSVGIcon("iconPanel/icon_tampil.svg", 24, 24));
-
         btnReset.setIcon(new FlatSVGIcon("iconPanel/icon_reset.svg", 20, 20));
-
     }
 
     public void radiusPanel() {
-
         btnReset.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
-        
         btnTampilkan.setBorder(new FlatButtonBorder());
         btnTampilkan.putClientProperty("FlatLaf.style", "arc: 15; borderWidth: 0; focusWidth: 0");
         panelAtas.putClientProperty("FlatLaf.style", "arc: 20");
         panelKonten.putClientProperty("FlatLaf.style", "arc: 20");
+    }
 
+    private void aturGrid() {
+        panelKonten.setLayout(new WrapLayout(FlowLayout.LEFT, 20, 20));
+        panelKonten.setBackground(Color.WHITE);
+
+        jScrollPane1.setViewportView(panelKonten);
+        jScrollPane1.getViewport().setBackground(Color.WHITE);
+        jScrollPane1.setBorder(null);
+        jScrollPane1.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
+    }
+
+    private void isiCombo() {
+        sedangIsiCombo = true;
+        try {
+            modelAbsJam model = new modelAbsJam();
+
+            cMapel.removeAllItems();
+            cMapel.addItem("Semua Mata Pelajaran");
+            for (String m : model.tampilNamaMapel()) {
+                cMapel.addItem(m);
+            }
+
+            cKelas.removeAllItems();
+            cKelas.addItem("Semua Kelas");
+            for (String k : model.tampilNamaKelas()) {
+                cKelas.addItem(k);
+            }
+
+            cSemester.removeAllItems();
+            cSemester.addItem("Semua Semester");
+            mapTahun.clear();
+            for (String[] t : model.tampilTahunAjaran()) {
+                cSemester.addItem(t[1]);
+                mapTahun.put(t[1], t[0]);
+            }
+        } finally {
+            sedangIsiCombo = false;
+        }
+    }
+
+    private void loadLaporan() {
+        panelKonten.removeAll();
+
+        String mapel = (String) cMapel.getSelectedItem();
+        String kelas = (String) cKelas.getSelectedItem();
+        String semester = (String) cSemester.getSelectedItem();
+
+        if (mapel == null || mapel.equals("Semua Mata Pelajaran")) {
+            mapel = null;
+        }
+        if (kelas == null || kelas.equals("Semua Kelas")) {
+            kelas = null;
+        }
+        String idTahun = (semester == null || semester.equals("Semua Semester")) ? null : mapTahun.get(semester);
+
+        modelAbsJam model = new modelAbsJam();
+        List<modelAbsJam> daftar = model.tampilRekapFilter(mapel, kelas, idTahun);
+
+        if (daftar.isEmpty()) {
+            JLabel kosong = new JLabel("Belum ada data absensi sesuai filter.");
+            kosong.setFont(new java.awt.Font("Poppins", 0, 16));
+            kosong.setForeground(new Color(107, 107, 107));
+            panelKonten.add(kosong);
+        } else {
+            for (modelAbsJam item : daftar) {
+                cardMapel card = new cardMapel(item, true, () -> loadLaporan());
+                panelKonten.add(card);
+            }
+        }
+        panelKonten.revalidate();
+        panelKonten.repaint();
     }
 
     /**
@@ -65,6 +149,11 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
         panelKonten = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         panelUtama.setBackground(new java.awt.Color(255, 255, 255));
@@ -89,10 +178,12 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
 
         cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Kelas", " ", " " }));
         cKelas.setPreferredSize(new java.awt.Dimension(230, 44));
+        cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel12.add(cKelas);
 
         cSemester.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Semester", " ", " " }));
         cSemester.setPreferredSize(new java.awt.Dimension(230, 44));
+        cSemester.addActionListener(this::cSemesterActionPerformed);
         jPanel12.add(cSemester);
 
         panelAtas.add(jPanel12, java.awt.BorderLayout.CENTER);
@@ -108,6 +199,7 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
         btnTampilkan.setBorder(null);
         btnTampilkan.setIconTextGap(8);
         btnTampilkan.setPreferredSize(new java.awt.Dimension(150, 44));
+        btnTampilkan.addActionListener(this::btnTampilkanActionPerformed);
         jPanel10.add(btnTampilkan);
 
         btnReset.setFont(new java.awt.Font("Poppins Medium", 0, 14)); // NOI18N
@@ -116,6 +208,7 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
         btnReset.setBorder(null);
         btnReset.setIconTextGap(8);
         btnReset.setPreferredSize(new java.awt.Dimension(150, 44));
+        btnReset.addActionListener(this::btnResetActionPerformed);
         jPanel10.add(btnReset);
 
         panelAtas.add(jPanel10, java.awt.BorderLayout.EAST);
@@ -146,7 +239,54 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
 
     private void cMapelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cMapelActionPerformed
         // TODO add your handling code here:
+        if (!sedangIsiCombo) {
+            loadLaporan();
+        }
     }//GEN-LAST:event_cMapelActionPerformed
+
+    private void btnTampilkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilkanActionPerformed
+        // TODO add your handling code here:
+        loadLaporan();
+    }//GEN-LAST:event_btnTampilkanActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        // TODO add your handling code here:
+        sedangIsiCombo = true;
+        try {
+            if (cMapel.getItemCount() > 0) {
+                cMapel.setSelectedIndex(0);
+            }
+            if (cKelas.getItemCount() > 0) {
+                cKelas.setSelectedIndex(0);
+            }
+            if (cSemester.getItemCount() > 0) {
+                cSemester.setSelectedIndex(0);
+            }
+        } finally {
+            sedangIsiCombo = false;
+        }
+        loadLaporan();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        isiCombo();
+        loadLaporan();
+    }//GEN-LAST:event_formComponentShown
+
+    private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
+        // TODO add your handling code here:
+        if (!sedangIsiCombo) {
+            loadLaporan();
+        }
+    }//GEN-LAST:event_cKelasActionPerformed
+
+    private void cSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSemesterActionPerformed
+        // TODO add your handling code here:
+        if (!sedangIsiCombo) {
+            loadLaporan();
+        }
+    }//GEN-LAST:event_cSemesterActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
