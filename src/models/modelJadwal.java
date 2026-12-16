@@ -20,8 +20,20 @@ import java.util.UUID;
 public class modelJadwal {
 
     private String idJadwal, hari, idPenugasan, idJamMulai, idJamSelesai;
-
     private String namaKelas, namaMapel, namaGuru, jam;
+
+    private static final String EXPR_TINGKAT_ROMAWI =
+            "CASE k.tingkat "
+            + "WHEN 1 THEN 'I' WHEN 2 THEN 'II' WHEN 3 THEN 'III' "
+            + "WHEN 4 THEN 'IV' WHEN 5 THEN 'V' WHEN 6 THEN 'VI' "
+            + "WHEN 7 THEN 'VII' WHEN 8 THEN 'VIII' WHEN 9 THEN 'IX' "
+            + "WHEN 10 THEN 'X' WHEN 11 THEN 'XI' WHEN 12 THEN 'XII' "
+            + "ELSE CAST(k.tingkat AS CHAR) END";
+
+    private static final String EXPR_KELAS_LENGKAP =
+            "CASE WHEN k.nama_kelas LIKE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' %') "
+            + "THEN k.nama_kelas "
+            + "ELSE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' ', k.nama_kelas) END";
 
     public modelJadwal() {
     }
@@ -190,7 +202,8 @@ public class modelJadwal {
         StringBuilder sql = new StringBuilder(
                 "SELECT j.id_jadwal, j.hari, j.id_penugasan, "
                 + "j.id_jam_mulai, j.id_jam_selesai, "
-                + "k.nama_kelas, m.nama_mapel, g.nama_guru, "
+                + "(" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap, "
+                + "m.nama_mapel, g.nama_guru, "
                 + "CONCAT(TIME_FORMAT(jm.jam_mulai, '%H.%i'), "
                 + "' - ', TIME_FORMAT(js.jam_selesai, '%H.%i')) AS jam "
                 + "FROM jadwal j "
@@ -206,7 +219,7 @@ public class modelJadwal {
         List<String> param = new ArrayList<>();
 
         if (kata != null && !kata.trim().isEmpty()) {
-            sql.append("AND (g.nama_guru LIKE ? OR m.nama_mapel LIKE ? OR j.hari LIKE ? OR k.nama_kelas LIKE ?) ");
+            sql.append("AND (g.nama_guru LIKE ? OR m.nama_mapel LIKE ? OR j.hari LIKE ? OR (" + EXPR_KELAS_LENGKAP + ") LIKE ?) ");
             String kw = "%" + kata.trim() + "%";
             param.add(kw);
             param.add(kw);
@@ -220,7 +233,7 @@ public class modelJadwal {
         }
 
         if (kelasFilter != null && !kelasFilter.equalsIgnoreCase("Semua kelas")) {
-            sql.append("AND k.nama_kelas = ? ");
+            sql.append("AND (" + EXPR_KELAS_LENGKAP + ") = ? ");
             param.add(kelasFilter);
         }
 
@@ -241,7 +254,7 @@ public class modelJadwal {
                         rs.getString("id_penugasan"),
                         rs.getString("id_jam_mulai"),
                         rs.getString("id_jam_selesai"),
-                        rs.getString("nama_kelas"),
+                        rs.getString("nama_kelas_lengkap"),
                         rs.getString("nama_mapel"),
                         rs.getString("nama_guru"),
                         rs.getString("jam")
@@ -260,7 +273,7 @@ public class modelJadwal {
         List<String[]> daftar = new ArrayList<>();
 
         String sql = "SELECT p.id_penugasan, "
-                + "CONCAT(k.nama_kelas, ' - ', m.nama_mapel, "
+                + "CONCAT((" + EXPR_KELAS_LENGKAP + "), ' - ', m.nama_mapel, "
                 + "' - ', g.nama_guru) AS teks "
                 + "FROM penugasan_guru p "
                 + "JOIN guru g ON g.id_guru = p.id_guru "
@@ -268,7 +281,7 @@ public class modelJadwal {
                 + "JOIN kelas k ON k.id_kelas = p.id_kelas "
                 + "JOIN tahun_ajaran t ON t.id_tahun = p.id_tahun "
                 + "WHERE t.status = 'A' "
-                + "ORDER BY k.nama_kelas, m.nama_mapel";
+                + "ORDER BY k.tingkat ASC, k.nama_kelas ASC, m.nama_mapel ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -319,13 +332,14 @@ public class modelJadwal {
     // ComboBox Daftar Kelas (untuk Filter & Copy Jadwal)
     public List<String> daftarNamaKelas() {
         List<String> daftar = new ArrayList<>();
-        String sql = "SELECT nama_kelas FROM kelas ORDER BY tingkat ASC, nama_kelas ASC";
+        String sql = "SELECT DISTINCT (" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap "
+                + "FROM kelas k ORDER BY k.tingkat ASC, k.nama_kelas ASC";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-                daftar.add(rs.getString("nama_kelas"));
+                daftar.add(rs.getString("nama_kelas_lengkap"));
             }
         } catch (SQLException e) {
             System.out.println("Gagal memuat daftar kelas: " + e.getMessage());
@@ -363,6 +377,7 @@ public class modelJadwal {
                 + "SELECT UUID(), j.hari, p_baru.id_penugasan, j.id_jam_mulai, j.id_jam_selesai "
                 + "FROM jadwal j "
                 + "JOIN penugasan_guru p_lama ON p_lama.id_penugasan = j.id_penugasan "
+                + "JOIN kelas k ON k.id_kelas = p_lama.id_kelas "
                 + "JOIN penugasan_guru p_baru ON p_baru.id_kelas = p_lama.id_kelas "
                 + "  AND p_baru.id_mapel = p_lama.id_mapel "
                 + "  AND p_baru.id_guru = p_lama.id_guru "
@@ -378,7 +393,7 @@ public class modelJadwal {
 
         boolean perKelas = (filterKelas != null && !filterKelas.equalsIgnoreCase("Semua kelas"));
         if (perKelas) {
-            sql.append("AND p_lama.id_kelas = (SELECT id_kelas FROM kelas WHERE nama_kelas = ? LIMIT 1) ");
+            sql.append("AND (" + EXPR_KELAS_LENGKAP + ") = ? ");
         }
 
         try {
