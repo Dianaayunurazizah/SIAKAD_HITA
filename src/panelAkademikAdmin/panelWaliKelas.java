@@ -27,6 +27,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
 
     private List<modelTahunAjaran> listTahun;
     private boolean hanyaBelumAdaWali = false;
+    private panelWaliKedua detail;      // halaman detail, dibuat saat pertama kali dibutuhkan
 
     /**
      * Creates new form panelWaliKelas
@@ -108,8 +109,8 @@ public class panelWaliKelas extends javax.swing.JPanel {
 
                 cardWali card = new cardWali();
                 card.setData(w, t.getNamaTahun());
-                card.setAksiEdit(e -> bukaPopup(w, t));
-                card.setAksiDetail(e -> JOptionPane.showMessageDialog(this, "Detail belum dibuat."));
+                card.setAksiEdit(() -> bukaPopup(w, t));
+                card.setAksiDetail(() -> bukaDetail(w, t));
                 containerQR.add(card);
             }
         }
@@ -133,6 +134,24 @@ public class panelWaliKelas extends javax.swing.JPanel {
         if (dialog.isBerhasil()) {
             muatData();
         }
+    }
+
+    // Tampilkan halaman detail kelas yang diklik, lewat CardLayout milik frameAdmin
+    private void bukaDetail(modelWaliKelas w, modelTahunAjaran t) {
+        java.awt.Container induk = getParent();               // panelContainer di frameAdmin
+        if (induk == null || !(induk.getLayout() instanceof java.awt.CardLayout)) {
+            return;
+        }
+        java.awt.CardLayout kartu = (java.awt.CardLayout) induk.getLayout();
+
+        if (detail == null) {
+            detail = new panelWaliKedua();
+            induk.add(detail, "wali kelas detail");
+            detail.setOnKembali(() -> kartu.show(induk, "wali kelas"));   // breadcrumb "Wali Kelas"
+            detail.setOnBerubah(this::muatData);                           // wali diubah dari halaman detail
+        }
+        detail.setData(w, t.getNamaTahun(), labelTahun(t));
+        kartu.show(induk, "wali kelas detail");
     }
 
     /**
@@ -225,6 +244,7 @@ public class panelWaliKelas extends javax.swing.JPanel {
         cTahun.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cTahun.setForeground(new java.awt.Color(141, 143, 155));
         cTahun.setPreferredSize(new java.awt.Dimension(72, 49));
+        cTahun.addActionListener(this::cTahunActionPerformed);
 
         btnBelumAdaWali.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         btnBelumAdaWali.setForeground(new java.awt.Color(141, 143, 155));
@@ -302,6 +322,11 @@ public class panelWaliKelas extends javax.swing.JPanel {
                 : new java.awt.Color(141, 143, 155));
         muatData();
     }//GEN-LAST:event_btnBelumAdaWaliActionPerformed
+
+    private void cTahunActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunActionPerformed
+        // TODO add your handling code here:
+        muatData();
+    }//GEN-LAST:event_cTahunActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

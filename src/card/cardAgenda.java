@@ -4,6 +4,14 @@
  */
 package card;
 
+import helper.agendaUI;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import models.modelKegiatanAkademik;
+
 /**
  *
  * @author ASUS
@@ -13,8 +21,46 @@ public class cardAgenda extends javax.swing.JPanel {
     /**
      * Creates new form cardAgenda
      */
-    public cardAgenda() {
+    public cardAgenda(modelKegiatanAkademik k, Aksi aksi, boolean denganTombol) {
         initComponents();
+        
+        isi(k, aksi, denganTombol);
+    }
+    
+    public interface Aksi {
+        void ubah(modelKegiatanAkademik k);
+        void hapus(modelKegiatanAkademik k);
+        void buka(modelKegiatanAkademik k);   // buka jadwal ujian
+    }
+    
+    private void isi(modelKegiatanAkademik k, Aksi aksi, boolean denganTombol) {
+        panelGaris.setBackground(agendaUI.garis(k.getJenis()));
+        lTanggal.setText(agendaUI.periode(k.getTanggalMulai(), k.getTanggalSelesai()));
+        lJudul.setText(k.getJudul() + (k.isPerluDicek() ? "  (perlu dicek)" : ""));
+        String kelas = k.getTingkat() == null ? "semua kelas" : "kelas " + k.getTingkat();
+        lSub.setText(agendaUI.labelEfek(k.getEfek()) + " \u00B7 " + kelas);
+
+        panelTombol.setVisible(denganTombol);
+        btnBuka.setVisible("ujian".equals(k.getJenis()));     // "Atur jadwal" hanya untuk ujian
+        btnHapus.setForeground(new Color(0xB91C1C));
+        if (denganTombol) {
+            // dipakai di tampilan Daftar: tombol Ubah / Hapus / Atur jadwal
+            btnBuka.addActionListener(e -> aksi.buka(k));
+            btnUbah.addActionListener(e -> aksi.ubah(k));
+            btnHapus.addActionListener(e -> aksi.hapus(k));
+        } else {
+            // dipakai di "Agenda bulan ini": klik baris untuk mengubah
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    aksi.ubah(k);
+                }
+            });
+        }
+        // supaya rapi saat ditumpuk di panel BoxLayout (lebar penuh, tinggi sesuai isi)
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
+        setAlignmentX(LEFT_ALIGNMENT);
     }
 
     /**
@@ -26,19 +72,85 @@ public class cardAgenda extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+        panelGaris = new javax.swing.JPanel();
+        panelTombol = new javax.swing.JPanel();
+        btnBuka = new javax.swing.JButton();
+        btnUbah = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
+        panelTeks = new javax.swing.JPanel();
+        lTanggal = new javax.swing.JLabel();
+        lJudul = new javax.swing.JLabel();
+        lSub = new javax.swing.JLabel();
+
+        setBackground(new java.awt.Color(255, 255, 255));
+        setLayout(new java.awt.BorderLayout());
+
+        panelGaris.setPreferredSize(new java.awt.Dimension(4, 10));
+
+        javax.swing.GroupLayout panelGarisLayout = new javax.swing.GroupLayout(panelGaris);
+        panelGaris.setLayout(panelGarisLayout);
+        panelGarisLayout.setHorizontalGroup(
+            panelGarisLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 4, Short.MAX_VALUE)
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        panelGarisLayout.setVerticalGroup(
+            panelGarisLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 300, Short.MAX_VALUE)
         );
+
+        add(panelGaris, java.awt.BorderLayout.WEST);
+
+        panelTombol.setBackground(new java.awt.Color(255, 255, 255));
+        panelTombol.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 12, 12));
+
+        btnBuka.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        btnBuka.setText("Atur jadwal");
+        btnBuka.setPreferredSize(new java.awt.Dimension(130, 45));
+        panelTombol.add(btnBuka);
+
+        btnUbah.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        btnUbah.setText("Ubah");
+        btnUbah.setPreferredSize(new java.awt.Dimension(130, 45));
+        panelTombol.add(btnUbah);
+
+        btnHapus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        btnHapus.setForeground(new java.awt.Color(204, 0, 0));
+        btnHapus.setText("Hapus");
+        btnHapus.setPreferredSize(new java.awt.Dimension(130, 45));
+        panelTombol.add(btnHapus);
+
+        add(panelTombol, java.awt.BorderLayout.LINE_END);
+
+        panelTeks.setBackground(new java.awt.Color(255, 255, 255));
+        panelTeks.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        panelTeks.setLayout(new java.awt.GridLayout(3, 1));
+
+        lTanggal.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
+        lTanggal.setForeground(new java.awt.Color(102, 102, 102));
+        lTanggal.setText("9-13 Nov");
+        panelTeks.add(lTanggal);
+
+        lJudul.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
+        lJudul.setText("UTS Ganjil");
+        panelTeks.add(lJudul);
+
+        lSub.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lSub.setText("jLabel3");
+        panelTeks.add(lSub);
+
+        add(panelTeks, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBuka;
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnUbah;
+    private javax.swing.JLabel lJudul;
+    private javax.swing.JLabel lSub;
+    private javax.swing.JLabel lTanggal;
+    private javax.swing.JPanel panelGaris;
+    private javax.swing.JPanel panelTeks;
+    private javax.swing.JPanel panelTombol;
     // End of variables declaration//GEN-END:variables
 }

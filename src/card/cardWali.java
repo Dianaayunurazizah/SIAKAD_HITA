@@ -17,6 +17,8 @@ import models.modelWaliKelas;
 public class cardWali extends javax.swing.JPanel {
 
     private modelWaliKelas data;
+    private Runnable aksiEdit;
+    private Runnable aksiDetail;
 
     /**
      * Creates new form cardWali
@@ -24,13 +26,11 @@ public class cardWali extends javax.swing.JPanel {
     public cardWali() {
         initComponents();
 
-        
-        
         // garis tepi bulat + jarak dalam 24px
         setBorder(javax.swing.BorderFactory.createCompoundBorder(
                 new com.formdev.flatlaf.ui.FlatLineBorder(new java.awt.Insets(1, 1, 1, 1), new java.awt.Color(0xD9D9D9), 1, 20),
                 javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24)));
-        
+
         pStatus.putClientProperty("FlatLaf.style", "arc: 15");
 
     }
@@ -54,19 +54,18 @@ public class cardWali extends javax.swing.JPanel {
             lStatus.setForeground(new Color(185, 56, 56));
             pStatus.setBackground(new Color(253, 232, 232));
         }
-        btnDetail.setEnabled(adaWali);
     }
 
     public modelWaliKelas getData() {
         return data;
     }
 
-    public void setAksiEdit(ActionListener l) {
-        btnEdit.addActionListener(l);
+    public void setAksiEdit(Runnable r) {
+        aksiEdit = r;
     }
 
-    public void setAksiDetail(ActionListener l) {
-        btnDetail.addActionListener(l);
+    public void setAksiDetail(Runnable r) {
+        aksiDetail = r;
     }
 
     /**
@@ -117,12 +116,14 @@ public class cardWali extends javax.swing.JPanel {
 
         btnDetail.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
         btnDetail.setText("Detail");
+        btnDetail.addActionListener(this::btnDetailActionPerformed);
         jPanel1.add(btnDetail);
 
         btnEdit.setBackground(new java.awt.Color(35, 128, 234));
         btnEdit.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
         btnEdit.setForeground(new java.awt.Color(255, 255, 255));
         btnEdit.setText("Edit");
+        btnEdit.addActionListener(this::btnEditActionPerformed);
         jPanel1.add(btnEdit);
 
         lKelas.setFont(new java.awt.Font("Poppins SemiBold", 0, 24)); // NOI18N
@@ -159,6 +160,20 @@ public class cardWali extends javax.swing.JPanel {
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailActionPerformed
+        // TODO add your handling code here:       
+        if (aksiDetail != null) {
+            aksiDetail.run();
+        }
+    }//GEN-LAST:event_btnDetailActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        // TODO add your handling code here:
+        if (aksiEdit != null) {
+            aksiEdit.run();
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

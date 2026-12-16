@@ -223,4 +223,89 @@ public class modelWaliKelas {
         }
         return daftar;
     }
+
+    // Daftar siswa di satu kelas pada satu tahun ajaran: tiap baris {nisn, nama, jenis kelamin}
+    public List<String[]> daftarSiswa(String idKelas, String idTahun) {
+        List<String[]> daftar = new ArrayList<>();
+        String sql = "SELECT s.nisn, s.nama_siswa, s.jenis_kelamin "
+                + "FROM riwayat_kelas rk "
+                + "JOIN siswa s ON s.id_siswa = rk.id_siswa "
+                + "WHERE rk.id_kelas = ? AND rk.id_tahun = ? "
+                + "ORDER BY s.nama_siswa ASC";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idKelas);
+            ps.setString(2, idTahun);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    daftar.add(new String[]{
+                        rs.getString("nisn"),
+                        rs.getString("nama_siswa"),
+                        "L".equals(rs.getString("jenis_kelamin")) ? "Laki-laki" : "Perempuan"
+                    });
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan siswa per kelas: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+//    DELIMITER $$
+//
+//    CREATE FUNCTION fn_jumlah_siswa(p_id_kelas VARCHAR(50), p_id_tahun VARCHAR(50))
+//    RETURNS INT
+//    READS SQL DATA
+//    BEGIN
+//        RETURN (SELECT COUNT(*)
+//                FROM riwayat_kelas
+//                WHERE id_kelas = p_id_kelas AND id_tahun = p_id_tahun);
+//    END$$
+//
+//    CREATE FUNCTION fn_nama_wali(p_id_kelas VARCHAR(50), p_id_tahun VARCHAR(50))
+//    RETURNS VARCHAR(255)
+//    READS SQL DATA
+//    BEGIN
+//        RETURN (SELECT g.nama_guru
+//                FROM wali_kelas wk
+//                JOIN guru g ON g.id_guru = wk.id_guru
+//                WHERE wk.id_kelas = p_id_kelas AND wk.id_tahun = p_id_tahun
+//                LIMIT 1);
+//    END$$
+//
+//    DELIMITER ;
+    
+    // Memanggil function database fn_jumlah_siswa
+    public int hitungSiswa(String idKelas, String idTahun) {
+        String sql = "SELECT fn_jumlah_siswa(?, ?)";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idKelas);
+            ps.setString(2, idTahun);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menghitung siswa: " + e.getMessage());
+        }
+        return 0;
+    }
+
+// Memanggil function database fn_nama_wali; null kalau kelas belum punya wali
+    public String cariNamaWali(String idKelas, String idTahun) {
+        String sql = "SELECT fn_nama_wali(?, ?)";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idKelas);
+            ps.setString(2, idTahun);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mencari nama wali: " + e.getMessage());
+        }
+        return null;
+    }
 }
