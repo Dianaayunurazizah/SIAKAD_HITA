@@ -179,28 +179,38 @@ public class modelTahunAjaran {
         }
     }
 
-    public List<modelTahunAjaran> tampilsemua() {
+        public List<modelTahunAjaran> tampilsemua() {
+        return tampilsemua("");
+    }
+
+    public List<modelTahunAjaran> tampilsemua(String cari) {
         List<modelTahunAjaran> daftar = new ArrayList<>();
 
-        String sql = "SELECT * FROM tahun_ajaran ORDER BY nama_tahun DESC";
+        boolean adaCari = cari != null && !cari.trim().isEmpty();
+        String sql = "SELECT * FROM tahun_ajaran"
+                + (adaCari ? " WHERE nama_tahun LIKE ?" : "")
+                + " ORDER BY nama_tahun DESC";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            while (rs.next()) {
-                modelTahunAjaran tahunAjaran = new modelTahunAjaran(
-                        rs.getString("id_tahun"),
-                        rs.getString("nama_tahun"),
-                        rs.getString("semester"),
-                        rs.getString("status")
-                );
+            if (adaCari) {
+                // pakai % di depan belakang biar ketik "2027" tetap nemu "2026/2027"
+                ps.setString(1, "%" + cari.trim() + "%");
+            }
 
-                daftar.add(tahunAjaran);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    daftar.add(new modelTahunAjaran(
+                            rs.getString("id_tahun"),
+                            rs.getString("nama_tahun"),
+                            rs.getString("semester"),
+                            rs.getString("status")
+                    ));
+                }
             }
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+            System.out.println("Gagal menampilkan tahun ajaran: " + e.getMessage());
         }
 
         return daftar;

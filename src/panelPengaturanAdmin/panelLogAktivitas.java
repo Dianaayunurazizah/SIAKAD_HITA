@@ -6,26 +6,24 @@ package panelPengaturanAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
-import config.koneksi;
 import java.awt.Color;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
-import javax.swing.SwingUtilities;
+import java.text.SimpleDateFormat;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-import popUp.popUpPengguna;
 import renderer.*;
+import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JOptionPane;
 import javax.swing.JTable;
-import models.modelPengguna;
+import models.modelLogAktivitas;
 /**
  *
  * @author ASUS
  */
 public class panelLogAktivitas extends javax.swing.JPanel {
-private List<modelPengguna> daftarPengguna;
+
+    private List<modelLogAktivitas> daftarLog = new ArrayList<>();
     /**
      * Creates new form panelPengguna
      */
@@ -34,6 +32,7 @@ private List<modelPengguna> daftarPengguna;
         iconPanel();
         radiusPanel();
         aturTanggal();
+        loadTabel();
     }
     public void iconPanel() {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28,28));
@@ -60,6 +59,77 @@ private List<modelPengguna> daftarPengguna;
         tTanggal.getCalendarButton().setOpaque(false);
     }
     
+    public void loadTabel() {
+        String kata = tCari.getText();
+        String tanggal = tTanggal.getDate() == null ? null
+                : new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        String aksi = String.valueOf(cAktivitas.getSelectedItem());
+        if (aksi.equals("Semua") || aksi.equals("null")) {
+            aksi = null;
+        }
+
+        daftarLog = new modelLogAktivitas().tampilFilter(kata, tanggal, aksi);
+
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        };
+        tabel.addColumn("No");
+        tabel.addColumn("Waktu");
+        tabel.addColumn("Dicatat Oleh");
+        tabel.addColumn("Aktivitas");
+        tabel.addColumn("Keterangan");
+
+        int no = 1;
+        for (modelLogAktivitas log : daftarLog) {
+            tabel.addRow(new Object[]{
+                no++,
+                tampilWaktu(log.getWaktu()),
+                log.getNamaPengguna(),
+                log.getAksi(),
+                log.getKeterangan()
+            });
+        }
+
+        tLogAktivitas.setModel(tabel);
+        setupTabel();
+    }
+
+    private void setupTabel() {
+        TableColumnModel kolom = tLogAktivitas.getColumnModel();
+        tLogAktivitas.setFont(new Font("Poppins", Font.PLAIN, 16));
+
+        int[] lebar = {50, 180, 220, 130, 450};
+        for (int i = 0; i < lebar.length; i++) {
+            kolom.getColumn(i).setPreferredWidth(lebar[i]);
+            kolom.getColumn(i).setResizable(false);
+        }
+
+        for (int i : new int[]{0, 1, 3}) {
+            kolom.getColumn(i).setMinWidth(lebar[i]);
+            kolom.getColumn(i).setMaxWidth(lebar[i]);
+        }
+
+        teksRenderer teks = new teksRenderer();
+        for (int i = 0; i < 5; i++) {
+            kolom.getColumn(i).setCellRenderer(teks);
+        }
+
+        tLogAktivitas.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
+        tLogAktivitas.getTableHeader().setReorderingAllowed(false);
+        tLogAktivitas.getTableHeader().setResizingAllowed(false);
+    }
+
+    // "2026-12-14 00:18:00" menjadi "14/12/2026 00:18"
+    private String tampilWaktu(String w) {
+        if (w == null || w.length() < 16) {
+            return w == null ? "" : w;
+        }
+        return w.substring(8, 10) + "/" + w.substring(5, 7) + "/" + w.substring(0, 4) + " " + w.substring(11, 16);
+    }
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -82,9 +152,14 @@ private List<modelPengguna> daftarPengguna;
         tTanggal = new com.toedter.calendar.JDateChooser();
         cAktivitas = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tAbsensiGuru = new javax.swing.JTable();
+        tLogAktivitas = new javax.swing.JTable();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -182,7 +257,7 @@ private List<modelPengguna> daftarPengguna;
 
         jScrollPane1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
-        tAbsensiGuru.setModel(new javax.swing.table.DefaultTableModel(
+        tLogAktivitas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -193,18 +268,18 @@ private List<modelPengguna> daftarPengguna;
                 "No", "Foto", "NISN", "Nama", "Gender", "No telepon", "Status"
             }
         ));
-        tAbsensiGuru.setFillsViewportHeight(true);
-        tAbsensiGuru.setGridColor(new java.awt.Color(245, 247, 250));
-        tAbsensiGuru.setIntercellSpacing(new java.awt.Dimension(0, 1));
-        tAbsensiGuru.setRowHeight(52);
-        tAbsensiGuru.setSelectionBackground(new java.awt.Color(234, 242, 254));
-        tAbsensiGuru.setShowHorizontalLines(true);
-        tAbsensiGuru.addMouseListener(new java.awt.event.MouseAdapter() {
+        tLogAktivitas.setFillsViewportHeight(true);
+        tLogAktivitas.setGridColor(new java.awt.Color(245, 247, 250));
+        tLogAktivitas.setIntercellSpacing(new java.awt.Dimension(0, 1));
+        tLogAktivitas.setRowHeight(52);
+        tLogAktivitas.setSelectionBackground(new java.awt.Color(234, 242, 254));
+        tLogAktivitas.setShowHorizontalLines(true);
+        tLogAktivitas.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                tAbsensiGuruMouseClicked(evt);
+                tLogAktivitasMouseClicked(evt);
             }
         });
-        jScrollPane1.setViewportView(tAbsensiGuru);
+        jScrollPane1.setViewportView(tLogAktivitas);
 
         panelUtama.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -212,21 +287,30 @@ private List<modelPengguna> daftarPengguna;
     }// </editor-fold>//GEN-END:initComponents
 
     private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
-
+       // TODO add your handling code here:
+       loadTabel();
     }//GEN-LAST:event_tCariKeyReleased
 
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
         // TODO add your handling code here:
+        if ("date".equals(evt.getPropertyName())) {
+            loadTabel();
+        }
     }//GEN-LAST:event_tTanggalPropertyChange
 
     private void cAktivitasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cAktivitasActionPerformed
         // TODO add your handling code here:
-
+        loadTabel();
     }//GEN-LAST:event_cAktivitasActionPerformed
 
-    private void tAbsensiGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tAbsensiGuruMouseClicked
+    private void tLogAktivitasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tLogAktivitasMouseClicked
 
-    }//GEN-LAST:event_tAbsensiGuruMouseClicked
+    }//GEN-LAST:event_tLogAktivitasMouseClicked
+
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_formComponentShown
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -240,8 +324,8 @@ private List<modelPengguna> daftarPengguna;
     private javax.swing.JPanel pCari;
     private javax.swing.JPanel pHeader;
     private javax.swing.JPanel panelUtama;
-    private javax.swing.JTable tAbsensiGuru;
     private javax.swing.JTextField tCari;
+    private javax.swing.JTable tLogAktivitas;
     private com.toedter.calendar.JDateChooser tTanggal;
     // End of variables declaration//GEN-END:variables
 }

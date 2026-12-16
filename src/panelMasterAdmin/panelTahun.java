@@ -25,6 +25,7 @@ import renderer.headerRenderer;
 import renderer.statusRenderer;
 import renderer.teksRenderer;
 
+
 /**
  *
  * @author ASUS
@@ -75,7 +76,7 @@ public class panelTahun extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        daftarTahun = new modelTahunAjaran().tampilsemua();
+        daftarTahun = new modelTahunAjaran().tampilsemua(tCari.getText().trim());
 
         int no = 1;
         for (modelTahunAjaran p : daftarTahun) {
@@ -199,6 +200,11 @@ public class panelTahun extends javax.swing.JPanel {
         tTahun = new javax.swing.JTable();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -249,6 +255,7 @@ public class panelTahun extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 49));
+        tCari.addActionListener(this::tCariActionPerformed);
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -332,6 +339,16 @@ public class panelTahun extends javax.swing.JPanel {
         dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_tCariActionPerformed
+
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        loadTabel();
+    }//GEN-LAST:event_formComponentShown
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -85,4 +85,22 @@ public class foto {
     public static void preview(JLabel label, String path) {
         preview(label, path, label.getWidth(), label.getHeight());
     }
+    
+    //method tambahan untuk membulatkan foto profil
+   public static void previewBulat(JLabel label, String path, int ukuran) {
+        ImageIcon icon = muat(path, ukuran, ukuran);
+        if (icon == null) {
+            label.setIcon(null);
+            return;
+        }
+        BufferedImage bulat = new BufferedImage(ukuran, ukuran, BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g2 = bulat.createGraphics();
+        g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setClip(new java.awt.geom.Ellipse2D.Float(0, 0, ukuran, ukuran));
+        g2.drawImage(icon.getImage(), 0, 0, ukuran, ukuran, null);
+        g2.dispose();
+
+        label.setIcon(new ImageIcon(bulat));
+        label.setText("");
+    }
 }

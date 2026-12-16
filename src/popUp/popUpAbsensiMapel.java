@@ -4,6 +4,7 @@
  */
 package popUp;
 
+import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.text.SimpleDateFormat;
@@ -13,11 +14,13 @@ import javax.swing.Box;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
+import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 import models.modelAbsJam;
 import models.modelJadwal;
 import renderer.statusAbsensiCell;
 import renderer.statusAbsensi;
+import renderer.statusAbsensiMapel;
 /**
  *
  * @author ASUS
@@ -62,19 +65,56 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
     }
     
     public void setupTabel() {
-        DefaultTableModel model = new DefaultTableModel(new Object[]{"Nama Siswa","Status","Keterangan"},0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return column == 1 || column == 2; //hanya status , keterangan yang bisa diedit
+        DefaultTableModel model = new DefaultTableModel(new Object[]{"Nama Siswa", "Status", "Keterangan"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            if (column == 1) return true;
+            if (column == 2) return perluKeterangan(getValueAt(row, 1));
+            return false;
+        }
+
+        @Override
+        public void setValueAt(Object nilai, int row, int column) {
+            super.setValueAt(nilai, row, column);
+            // status diganti ke Hadir/Alpa: keterangan dikosongkan
+            if (column == 1 && !perluKeterangan(nilai)) {
+                super.setValueAt("", row, 2);
             }
-        };
-        tableAbsMapel.setModel(model);
-        tableAbsMapel.setRowHeight(50);
-        
-        statusAbsensiCell cell = new statusAbsensiCell();
-        tableAbsMapel.getColumnModel().getColumn(1).setCellRenderer(cell);
-        tableAbsMapel.getColumnModel().getColumn(1).setCellEditor(cell);
-        tableAbsMapel.getColumnModel().getColumn(1).setPreferredWidth(300);
+        }
+    };
+    tableAbsMapel.setModel(model);
+
+    tableAbsMapel.setRowHeight(52);
+    tableAbsMapel.setFont(new java.awt.Font("Poppins", java.awt.Font.PLAIN, 16));
+    tableAbsMapel.setFillsViewportHeight(true);
+    tableAbsMapel.setGridColor(new java.awt.Color(245, 247, 250));
+    tableAbsMapel.setIntercellSpacing(new java.awt.Dimension(0, 1));
+    tableAbsMapel.setShowHorizontalLines(true);
+    tableAbsMapel.setSelectionBackground(java.awt.Color.WHITE);
+
+        javax.swing.table.TableColumnModel kolom = tableAbsMapel.getColumnModel();
+        kolom.getColumn(0).setPreferredWidth(300);
+        kolom.getColumn(2).setPreferredWidth(400);
+        kolom.getColumn(1).setMinWidth(360);
+        kolom.getColumn(1).setMaxWidth(360);
+        for (int i = 0; i < 3; i++) {
+            kolom.getColumn(i).setResizable(false);
+    }
+
+    renderer.teksRenderer teks = new renderer.teksRenderer();
+    kolom.getColumn(0).setCellRenderer(teks);
+    kolom.getColumn(2).setCellRenderer(teks);
+    kolom.getColumn(1).setCellRenderer(new renderer.statusAbsensiMapel());
+    kolom.getColumn(1).setCellEditor(new renderer.statusAbsensiMapel());
+
+    tableAbsMapel.getTableHeader().setDefaultRenderer(new renderer.headerRenderer(-1));
+    tableAbsMapel.getTableHeader().setReorderingAllowed(false);
+    tableAbsMapel.getTableHeader().setResizingAllowed(false);
+}
+    
+    // keterangan hanya untuk Izin dan Sakit
+    private boolean perluKeterangan(Object status) {
+        return status == statusAbsensi.IZIN || status == statusAbsensi.SAKIT;
     }
     
     private void loadJadwal(){
@@ -107,6 +147,11 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         return "H";
     }
     
+    private String keteranganBaris(int baris) {
+        Object v = tableAbsMapel.getValueAt(baris, 2);
+        return v == null ? "" : v.toString().trim();
+    }
+
     private void isiTabelSiswa() {
         DefaultTableModel model = (DefaultTableModel) tableAbsMapel.getModel();
         model.setRowCount(0);
@@ -115,7 +160,8 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         for (modelAbsJam s : listSiswa) {
             model.addRow(new Object[]{
                 s.getNamaSiswa(),
-                keEnumStatus(s.getStatus())
+                keEnumStatus(s.getStatus()),
+                s.getKeterangan() == null ? "" : s.getKeterangan()
             });
         }
     }
@@ -219,8 +265,8 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
                 .addGap(39, 39, 39)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 361, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(653, Short.MAX_VALUE))
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 687, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(328, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -351,6 +397,11 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
                 "Nama Siswa", "Status"
             }
         ));
+        tableAbsMapel.setFillsViewportHeight(true);
+        tableAbsMapel.setIntercellSpacing(new java.awt.Dimension(0, 1));
+        tableAbsMapel.setRowHeight(52);
+        tableAbsMapel.setSelectionBackground(new java.awt.Color(255, 255, 255));
+        tableAbsMapel.setShowHorizontalLines(true);
         jScrollPane1.setViewportView(tableAbsMapel);
 
         jPanel3.add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -419,6 +470,7 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
@@ -443,7 +495,7 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
             aj.setIdAbsensiJam();
             aj.setTanggal(tgl);
             aj.setStatus(keKodeStatus(tableAbsMapel.getValueAt(i, 1)));
-            aj.setKeterangan("");
+            aj.setKeterangan(keteranganBaris(i));
             aj.setIdSiswa(listSiswa.get(i).getIdSiswa());
             aj.setIdJadwal(idJadwal);
 
@@ -472,7 +524,7 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
             modelAbsJam aj = listSiswa.get(i);
             aj.setTanggal(tgl);
             aj.setStatus(keKodeStatus(tableAbsMapel.getValueAt(i, 1)));
-            aj.setKeterangan("");
+            aj.setKeterangan(keteranganBaris(i));
 
             if (!aj.ubah()) {
                 simpan = false;
@@ -507,14 +559,8 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Exception e) {
         }
         //</editor-fold>
 

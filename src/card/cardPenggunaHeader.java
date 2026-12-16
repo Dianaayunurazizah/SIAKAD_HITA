@@ -5,6 +5,18 @@
 package card;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
+import frame.frameAdmin;
+import frame.frameLogin;
+import models.modelPengguna;
+import javax.swing.SwingUtilities;
+import java.awt.Window;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import models.Session;
 
 /**
  *
@@ -17,22 +29,36 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
      */
     public cardPenggunaHeader() {
         initComponents();
-        
         modif();
-        
+        tampilProfil();
+
     }
-    
-    void modif(){
+
+    void modif() {
         btnProfilSaya.setIcon(new FlatSVGIcon("iconPanel/profilSaya.svg", 24, 24));
         btnUbahSandi.setIcon(new FlatSVGIcon("iconPanel/ubahSandi.svg", 24, 24));
         btnLogout.setIcon(new FlatSVGIcon("iconPanel/logout.svg", 24, 24));
-        
+
         btnProfilSaya.putClientProperty("FlatLaf.style", "arc: 15");
         btnUbahSandi.putClientProperty("FlatLaf.style", "arc: 15");
         btnLogout.putClientProperty("FlatLaf.style", "arc: 15");
         pFotoProfil.putClientProperty("FlatLaf.style", "arc: 100");
     }
-    
+
+    void tampilProfil() {
+        if (Session.namaPengguna != null) {
+            lUsername.setText(Session.namaPengguna);
+            lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
+
+            if (Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(Session.fotoProfil)) {
+                helper.foto.previewBulat(lFotoProfil, Session.fotoProfil, 64);
+            } else {
+                lFotoProfil.setIcon(null);
+                lFotoProfil.setText("");
+            }
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -45,6 +71,7 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         pFotoProfil = new javax.swing.JPanel();
+        lFotoProfil = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         lUsername = new javax.swing.JLabel();
         lRole = new javax.swing.JLabel();
@@ -74,6 +101,24 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         pFotoProfil.setMaximumSize(new java.awt.Dimension(64, 64));
         pFotoProfil.setMinimumSize(new java.awt.Dimension(64, 64));
         pFotoProfil.setPreferredSize(new java.awt.Dimension(64, 64));
+
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(64, 64));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(64, 64));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(64, 64));
+
+        javax.swing.GroupLayout pFotoProfilLayout = new javax.swing.GroupLayout(pFotoProfil);
+        pFotoProfil.setLayout(pFotoProfilLayout);
+        pFotoProfilLayout.setHorizontalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lFotoProfil, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+        pFotoProfilLayout.setVerticalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pFotoProfilLayout.createSequentialGroup()
+                .addComponent(lFotoProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
         jPanel4.add(pFotoProfil, java.awt.BorderLayout.LINE_START);
 
         jPanel5.setBackground(new java.awt.Color(255, 255, 255));
@@ -112,6 +157,7 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         btnLogout.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnLogout.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnLogout.setIconTextGap(12);
+        btnLogout.addActionListener(this::btnLogoutActionPerformed);
         jPanel6.add(btnLogout, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel6, java.awt.BorderLayout.CENTER);
@@ -131,6 +177,7 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         btnProfilSaya.setMaximumSize(new java.awt.Dimension(397, 52));
         btnProfilSaya.setMinimumSize(new java.awt.Dimension(397, 52));
         btnProfilSaya.setPreferredSize(new java.awt.Dimension(397, 52));
+        btnProfilSaya.addActionListener(this::btnProfilSayaActionPerformed);
         jPanel3.add(btnProfilSaya);
 
         btnUbahSandi.setFont(new java.awt.Font("Poppins", 0, 18)); // NOI18N
@@ -142,10 +189,63 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         btnUbahSandi.setMaximumSize(new java.awt.Dimension(397, 52));
         btnUbahSandi.setMinimumSize(new java.awt.Dimension(397, 52));
         btnUbahSandi.setPreferredSize(new java.awt.Dimension(397, 52));
+        btnUbahSandi.addActionListener(this::btnUbahSandiActionPerformed);
         jPanel3.add(btnUbahSandi);
 
         add(jPanel3, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // TODO add your handling code here:
+        modelPengguna pengguna = new modelPengguna();
+        pengguna.logout();
+
+        // Tutup semua JFrame/Window yang sedang terbuka (termasuk popup & frameAdmin)
+        for (java.awt.Window window : java.awt.Window.getWindows()) {
+            window.dispose();
+        }
+
+        // Tampilkan frame login baru
+        new frameLogin().setVisible(true);
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void btnUbahSandiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahSandiActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window popup = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (popup != null) {
+            popup.dispose();
+        }
+
+        java.awt.Frame mainFrame = null;
+        for (java.awt.Frame frame : java.awt.Frame.getFrames()) {
+            if (frame.isVisible()) {
+                mainFrame = frame;
+                break;
+            }
+        }
+
+        popUp.popUpUbahPassword dialog = new popUp.popUpUbahPassword(mainFrame, true);
+        custom.dialogGelap.tampilkanDialog(mainFrame, dialog);
+    }//GEN-LAST:event_btnUbahSandiActionPerformed
+
+    private void btnProfilSayaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfilSayaActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window popup = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (popup != null) {
+            popup.dispose();
+        }
+
+        java.awt.Frame mainFrame = null;
+        for (java.awt.Frame frame : java.awt.Frame.getFrames()) {
+            if (frame.isVisible()) {
+                mainFrame = frame;
+                break;
+            }
+        }
+
+        popUp.popUpProfilSaya dialog = new popUp.popUpProfilSaya(mainFrame, true);
+        custom.dialogGelap.tampilkanDialog(mainFrame, dialog);
+    }//GEN-LAST:event_btnProfilSayaActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -158,8 +258,10 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
+    private javax.swing.JLabel lFotoProfil;
     private javax.swing.JLabel lRole;
     private javax.swing.JLabel lUsername;
     private javax.swing.JPanel pFotoProfil;
     // End of variables declaration//GEN-END:variables
+
 }

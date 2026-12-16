@@ -42,6 +42,7 @@ public class panelSiswa extends javax.swing.JPanel {
     private static final int LEBAR_PANEL = panelDetailSiswa.LEBAR + 16; // 16 = jarak kiri
     private List<modelSiswa> daftarSiswa;
     private List<modelKelas> daftarKelas;
+    private Timer debounceCari;
 
     /**
      * Creates new form panelSiswa
@@ -50,10 +51,19 @@ public class panelSiswa extends javax.swing.JPanel {
         initComponents();
 
         iconPanel();
-        loadTabel();
         radiusPanel();
         bukaDetail();
         isiComboKelas();
+        initCari();
+        loadTabel();
+
+        // refresh pas panel dibuka lagi dari menu lain
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(java.awt.event.ComponentEvent e) {
+                loadTabel();
+            }
+        });
     }
 
     public void iconPanel() {
@@ -89,7 +99,8 @@ public class panelSiswa extends javax.swing.JPanel {
 
         daftarSiswa = new modelSiswa().tampil(
                 (String) cKelas.getSelectedItem(),
-                (String) cStatus.getSelectedItem());
+                (String) cStatus.getSelectedItem(),
+                tCari.getText().trim());
 
         int no = 1;
         for (modelSiswa g : daftarSiswa) {
@@ -100,6 +111,7 @@ public class panelSiswa extends javax.swing.JPanel {
                 g.getNamaSiswa(),
                 "L".equals(g.getJenisKelamin()) ? "Laki - Laki" : "perempuan",
                 g.getNoTelepon(),
+                g.getKelas(),
                 teksStatus(g.getStatusSiswa()),});
         }
         tSiswa.setModel(tabel);
@@ -131,7 +143,7 @@ public class panelSiswa extends javax.swing.JPanel {
         tSiswa.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 70, 130, 280, 140, 150, 120};
+        int[] lebar = {50, 70, 130, 260, 140, 150, 100, 100};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
@@ -144,11 +156,11 @@ public class panelSiswa extends javax.swing.JPanel {
         }
 
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0, 2, 3, 4, 5}) {
+        for (int i : new int[]{0, 2, 3, 4, 5, 6}) {
             kolom.getColumn(i).setCellRenderer(teks);
         }
         kolom.getColumn(1).setCellRenderer(new fotoRenderer());
-        kolom.getColumn(6).setCellRenderer(new statusRenderer());
+        kolom.getColumn(7).setCellRenderer(new statusRenderer());
 
         tSiswa.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tSiswa.getTableHeader().setReorderingAllowed(false); //ngunci kolom
@@ -295,6 +307,24 @@ public class panelSiswa extends javax.swing.JPanel {
         detail.setData(daftarSiswa.get(row));
     }
 
+    private void initCari() {
+        debounceCari = new Timer(300, e -> loadTabel());
+        debounceCari.setRepeats(false);
+
+        tCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                debounceCari.restart();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                debounceCari.restart();
+            }
+
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                debounceCari.restart();
+            }
+        });
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

@@ -4,7 +4,7 @@
  */
 package panelAbsensi;
 
-import card.cardMapel;
+import card.cardAbsensiMapel;
 import java.awt.Color;
 import java.awt.GridLayout;
 import java.util.List;
@@ -21,12 +21,28 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
      * Creates new form panelAbsensiMapel
      */
     private String filterAktif = "BELUM";
+
     public panelAbsensiMapel() {
         initComponents();
-        containerMapel.setLayout(new GridLayout(0,3,20,20)); // //3 card perbaris
+        aturGrid();
         loadCard("BELUM");
     }
-    
+
+    private void aturGrid() {
+        containerMapel.setLayout(new GridLayout(0, 3, 24, 24));
+        containerMapel.setBackground(Color.WHITE);
+
+        javax.swing.JPanel pembungkus = new javax.swing.JPanel(new java.awt.BorderLayout());
+        pembungkus.setBackground(Color.WHITE);
+        pembungkus.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 24, 24, 24));
+        pembungkus.add(containerMapel, java.awt.BorderLayout.NORTH);
+
+        jScrollPane2.setViewportView(pembungkus);
+        jScrollPane2.getViewport().setBackground(Color.WHITE);
+        jScrollPane2.setBorder(null);
+        jScrollPane2.getVerticalScrollBar().setUnitIncrement(16);
+    }
+
     private void loadCard(String mode) {
         this.filterAktif = mode;
         updateWarnaTombol();
@@ -34,32 +50,40 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
 
         modelAbsJam model = new modelAbsJam();
         List<modelAbsJam> daftar;
-        boolean sudahDiabsen;
 
         if ("BELUM".equals(mode)) {
             daftar = model.tampilJadwalBelumDiabsenHariIni();
-            sudahDiabsen = false;
         } else if ("HARI_INI".equals(mode)) {
-            daftar = model.tampilRekapCard(true);
-            sudahDiabsen = true;
+            daftar = model.tampilJadwalHariIni();
         } else {
             daftar = model.tampilRekapCard(false);
-            sudahDiabsen = true;
         }
 
-        for (modelAbsJam item : daftar) {
-            cardMapel card = new cardMapel(item, sudahDiabsen, () -> loadCard(filterAktif));
-            containerMapel.add(card);
+        if (daftar.isEmpty()) {
+            javax.swing.JLabel kosong = new javax.swing.JLabel("Tidak ada jadwal absensi.");
+            kosong.setFont(new java.awt.Font("Poppins", 0, 16));
+            kosong.setForeground(new Color(107, 107, 107));
+            containerMapel.add(kosong);
+            containerMapel.setPreferredSize(new java.awt.Dimension(1000, 80));
+        } else {
+            for (modelAbsJam item : daftar) {
+                cardAbsensiMapel card = new cardAbsensiMapel(item, item.isSudahDiabsen(), () -> loadCard(filterAktif));
+                containerMapel.add(card);
+            }
+
+            int baris = Math.max(1, (int) Math.ceil(daftar.size() / 3.0));
+            int tinggi = baris * 250 + Math.max(0, baris - 1) * 24;
+            containerMapel.setPreferredSize(new java.awt.Dimension(1000, tinggi));
         }
 
         containerMapel.revalidate();
         containerMapel.repaint();
     }
-    
+
     private void updateWarnaTombol() {
         JButton[] tombol = {btnBelum, btnHariIni, btnSemua};
         String[] mode = {"BELUM", "HARI_INI", "SEMUA"};
-        
+
         for (int i = 0; i < tombol.length; i++) {
             if (filterAktif.equals(mode[i])) {
                 tombol[i].setForeground(new Color(35, 128, 234));
@@ -90,6 +114,11 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         containerMapel = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -199,6 +228,11 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         // TODO add your handling code here:
         loadCard("HARI_INI");
     }//GEN-LAST:event_btnHariIniActionPerformed
+
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        loadCard(filterAktif);
+    }//GEN-LAST:event_formComponentShown
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
