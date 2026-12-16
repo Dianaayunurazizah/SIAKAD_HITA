@@ -511,18 +511,13 @@ public class frameAdmin extends javax.swing.JFrame {
     }
 
     private void tampilProfil() {
-        if (models.Session.namaPengguna == null) {
-            return;
-        }
+        if (models.Session.namaPengguna == null) return;
 
         lUsername.setText(models.Session.namaPengguna);
 
-        String foto = models.Session.fotoProfil;
-        if (foto != null && !"default.jpg".equalsIgnoreCase(foto)) {
-            helper.foto.previewBulat(lFotoProfil, foto, 56);
-        } else {
-            lFotoProfil.setIcon(null);
-        }
+        String path = (models.Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(models.Session.fotoProfil))
+                ? models.Session.fotoProfil : "";
+        lFotoProfil.setIcon(renderer.fotoRenderer.buatIcon(path, 56));
     }
 
     void inisiasiPanel() {
@@ -752,24 +747,14 @@ public class frameAdmin extends javax.swing.JFrame {
 
         pFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
         pFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.setOpaque(false);
         pFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.setLayout(new java.awt.BorderLayout());
 
         lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
         lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
         lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
-
-        javax.swing.GroupLayout pFotoProfilLayout = new javax.swing.GroupLayout(pFotoProfil);
-        pFotoProfil.setLayout(pFotoProfilLayout);
-        pFotoProfilLayout.setHorizontalGroup(
-            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lFotoProfil, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-        );
-        pFotoProfilLayout.setVerticalGroup(
-            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pFotoProfilLayout.createSequentialGroup()
-                .addComponent(lFotoProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
+        pFotoProfil.add(lFotoProfil, java.awt.BorderLayout.CENTER);
 
         panelUser.add(pFotoProfil);
 
