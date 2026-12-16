@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -143,27 +144,28 @@ public class modelPengguna {
 
     public boolean ubah() {
         String sql;
-        if (password == null || password.isEmpty()) {   //jika password kosong
+        if (password == null || password.isEmpty()) {   // jika password kosong
             sql = "UPDATE pengguna SET "
-                    + "username = ?,nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
+                    + "username = ?, nama_pengguna = ?, role = ?, email = ?, status_aktif = ? "
                     + "WHERE id_pengguna = ?";
         } else {
-            sql = "UPDATE pengguna SET " //jika password sudah terisi
+            sql = "UPDATE pengguna SET " // jika password sudah terisi
                     + "username = ?, nama_pengguna = ?, password = md5(?), role = ?, email = ?, status_aktif = ? "
                     + "WHERE id_pengguna = ?";
         }
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, username);
             ps.setString(2, namaPengguna);
-            if (password != null || password.isEmpty()) {   //jika password kosong
+
+            if (password == null || password.isEmpty()) {   // SUDAH DIPERBAIKI (== dan &&)
                 ps.setString(3, role);
                 ps.setString(4, email);
                 ps.setString(5, statusAktif);
                 ps.setString(6, idPengguna);
-            } else {    //jika password terisi
+            } else {    // jika password terisi
                 ps.setString(3, password);
                 ps.setString(4, role);
                 ps.setString(5, email);
@@ -174,6 +176,8 @@ public class modelPengguna {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal: " + e.getMessage());
             return false;
         }
     }
@@ -240,11 +244,13 @@ public class modelPengguna {
     }
 
     public boolean login() {
-        String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?)";
+        String sql = "SELECT p.*, COALESCE(g.foto_guru, s.foto_siswa, 'default.jpg') AS foto_profil "
+                + "FROM pengguna p "
+                + "LEFT JOIN guru g ON p.id_pengguna = g.id_pengguna "
+                + "LEFT JOIN siswa s ON p.id_pengguna = s.id_pengguna "
+                + "WHERE p.username = ? AND p.password = md5(?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, password);
             ResultSet rs = ps.executeQuery();
@@ -257,13 +263,11 @@ public class modelPengguna {
                 Session.role = rs.getString("role");
                 Session.email = rs.getString("email");
                 Session.statusAktif = rs.getString("status_aktif");
+                Session.fotoProfil = rs.getString("foto_profil");
                 return true;
-            } else {
-                return false;
             }
-
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+            System.out.println("Gagal login: " + e.getMessage());
         }
         return false;
     }
@@ -276,8 +280,9 @@ public class modelPengguna {
         Session.role = null;
         Session.email = null;
         Session.statusAktif = null;
+        Session.fotoProfil = null;
     }
-    
+
     public List<modelPengguna> tampilFilter(String kata, String role, String status) {
         List<modelPengguna> daftar = new ArrayList<>();
 
@@ -304,8 +309,7 @@ public class modelPengguna {
         }
         sql.append(" ORDER BY nama_pengguna ASC");
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < param.size(); i++) {
                 ps.setString(i + 1, param.get(i));
@@ -314,14 +318,14 @@ public class modelPengguna {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     modelPengguna pengguna = new modelPengguna(
-                        rs.getString("id_pengguna"),
-                        rs.getString("username"),
-                        rs.getString("nama_pengguna"),
-                        rs.getString("password"),
-                        rs.getString("role"),
-                        rs.getString("email"),
-                        rs.getString("status_aktif")
-                );
+                            rs.getString("id_pengguna"),
+                            rs.getString("username"),
+                            rs.getString("nama_pengguna"),
+                            rs.getString("password"),
+                            rs.getString("role"),
+                            rs.getString("email"),
+                            rs.getString("status_aktif")
+                    );
                     daftar.add(pengguna);
                 }
             }
@@ -329,6 +333,34 @@ public class modelPengguna {
             System.out.println("Gagal menampilkan data pengguna! " + e.getMessage());
         }
         return daftar;
+    }
+
+    // Cek kecocokan password lama dengan MD5 di database
+    public boolean cekPasswordLama(String idPengguna, String passwordLama) {
+        String sql = "SELECT id_pengguna FROM pengguna WHERE id_pengguna = ? AND password = MD5(?)";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idPengguna);
+            ps.setString(2, passwordLama);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal cek password lama: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Update password baru ke database
+    public boolean ubahPassword(String idPengguna, String passwordBaru) {
+        String sql = "UPDATE pengguna SET password = MD5(?) WHERE id_pengguna = ?";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, passwordBaru);
+            ps.setString(2, idPengguna);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal ubah password: " + e.getMessage());
+            return false;
+        }
     }
 
 }

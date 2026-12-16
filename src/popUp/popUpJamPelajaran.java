@@ -40,14 +40,14 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
+        tJamke = new javax.swing.JTextField();
+        tJamMulai = new javax.swing.JTextField();
         jPanel14 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
-        jTextField3 = new javax.swing.JTextField();
+        tJamSelesai = new javax.swing.JTextField();
         jPanel16 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
 
@@ -61,7 +61,7 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jPanel1.setPreferredSize(new java.awt.Dimension(845, 100));
 
         jLabel1.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        jLabel1.setText("Tambah Data Tahun Ajar");
+        jLabel1.setText("Tambah Data Jam Pelajaran");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -121,7 +121,7 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(553, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 438, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37))
         );
@@ -158,9 +158,9 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jPanel13.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel13.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
-        jPanel13.add(jTextField1);
-        jPanel13.add(jTextField2);
+        tJamke.addActionListener(this::tJamkeActionPerformed);
+        jPanel13.add(tJamke);
+        jPanel13.add(tJamMulai);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
 
@@ -198,7 +198,7 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jPanel15.setMinimumSize(new java.awt.Dimension(958, 51));
         jPanel15.setPreferredSize(new java.awt.Dimension(765, 51));
         jPanel15.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
-        jPanel15.add(jTextField3);
+        jPanel15.add(tJamSelesai);
 
         jPanel10.add(jPanel15, java.awt.BorderLayout.SOUTH);
 
@@ -239,9 +239,9 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void tJamkeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJamkeActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_tJamkeActionPerformed
 
     /**
      * @param args the command line arguments
@@ -298,9 +298,9 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
     private javax.swing.JPanel panelBtn;
+    private javax.swing.JTextField tJamMulai;
+    private javax.swing.JTextField tJamSelesai;
+    private javax.swing.JTextField tJamke;
     // End of variables declaration//GEN-END:variables
 }

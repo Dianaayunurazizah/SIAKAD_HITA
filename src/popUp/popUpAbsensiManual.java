@@ -4,6 +4,19 @@
  */
 package popUp;
 
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.swing.ButtonGroup;
+import javax.swing.JOptionPane;
+import javax.swing.Box;
+import models.modelSiswa;
+import models.modelAbsPagi;
 /**
  *
  * @author ASUS
@@ -12,12 +25,156 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpAbsensiManual.class.getName());
 
+    private modelAbsPagi absensi;
+    private List<modelSiswa> daftarSiswaKelas = new ArrayList<>();
+    private final ButtonGroup gStatus = new ButtonGroup();
+    private boolean berhasil = false;
     /**
      * Creates new form popUpAbsensiManual
      */
     public popUpAbsensiManual(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        radiusPanel();
+        loadKelas();
+        tKelas.addActionListener(e -> loadSiswaBerdasarkanKelas());
+
+        if (isUndecorated()) {
+            setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+        }
+
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
+    }
+    private void radiusPanel() {
+        tJamAbsensi.setEditable(false);
+        tJamAbsensi.putClientProperty("JTextField.placeholderText", "Otomatis saat disimpan");
+        tKeterangan.putClientProperty("JTextArea.placeholderText", "Masukkan Keterangan");
+        tKeterangan.setLineWrap(true);
+        tKeterangan.setWrapStyleWord(true);
+
+        tTanggal.setDateFormatString("dd/MM/yyyy");
+        tTanggal.setDate(new Date());
+
+        gStatus.add(rbHadir);
+        gStatus.add(rbIzin);
+        gStatus.add(rbSakit);
+        gStatus.add(rbAlpa);
+        rbHadir.setSelected(true);
+
+        rbHadir.setBorder(new FlatLineBorder(new Insets(1, 8, 1, 1), new Color(0xA0A0A0), 1, 15));
+        rbIzin.setBorder(new FlatLineBorder(new Insets(1, 8, 1, 1), new Color(0xA0A0A0), 1, 15));
+        rbSakit.setBorder(new FlatLineBorder(new Insets(1, 8, 1, 1), new Color(0xA0A0A0), 1, 15));
+        rbAlpa.setBorder(new FlatLineBorder(new Insets(1, 8, 1, 1), new Color(0xA0A0A0), 1, 15));
+    }
+
+    private void loadKelas() {
+        tKelas.removeAllItems();
+        tKelas.addItem("Pilih Kelas");
+        for (String namaKelas : new modelAbsPagi().daftarNamaKelas()) {
+            tKelas.addItem(namaKelas);
+        }
+        tNamaSiswa.removeAllItems();
+        tNamaSiswa.addItem("Pilih nama siswa");
+    }
+
+    private void loadSiswaBerdasarkanKelas() {
+    tNamaSiswa.removeAllItems();
+    tNamaSiswa.addItem("Pilih nama siswa");
+    daftarSiswaKelas.clear();
+
+    if (tKelas.getSelectedIndex() <= 0 || tKelas.getSelectedItem() == null) {
+        return;
+    }
+
+    String kelasDipilih = tKelas.getSelectedItem().toString();
+    String sql = "SELECT s.id_siswa, s.nisn, s.nama_siswa "
+            + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
+            + "WHERE k.nama_kelas = ? AND s.status_siswa = 'A' "
+            + "ORDER BY s.nama_siswa ASC";
+
+    try (java.sql.Connection conn = config.koneksi.getConnection();
+         java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, kelasDipilih);
+        try (java.sql.ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                modelSiswa s = new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nisn"),
+                        rs.getString("nama_siswa"),
+                        null, null, null, null, null, null, null, null, null, null
+                );
+                daftarSiswaKelas.add(s);
+                tNamaSiswa.addItem(s.getNamaSiswa() + " (" + s.getNisn() + ")");
+            }
+        }
+    } catch (java.sql.SQLException e) {
+        System.out.println("Gagal memuat siswa: " + e.getMessage());
+    }
+}
+
+    public enum Mode {
+        TAMBAH, UBAH
+    }
+
+    public void setMode(Mode mode) {
+        btnSimpan.setVisible(mode == Mode.TAMBAH);
+        btnUbah.setVisible(mode == Mode.UBAH);
+        jLabel6.setText(mode == Mode.TAMBAH ? "Tambah Absensi Pagi Manual" : "Ubah Absensi Pagi Manual");
+
+        if (mode == Mode.TAMBAH) {
+            tJamAbsensi.setText(new SimpleDateFormat("HH:mm").format(new Date()));
+        }
+    }
+
+    public void setData(modelAbsPagi m) {
+        absensi = m;
+
+        tJamAbsensi.setText(m.getJamAbsensi() != null ? m.getJamAbsensi().replace(".", ":") : "");
+
+        if (m.getTanggal() != null) {
+            try {
+                tTanggal.setDate(new SimpleDateFormat("dd/MM/yyyy").parse(m.getTanggal()));
+            } catch (ParseException e) {
+                tTanggal.setDate(new Date());
+            }
+        }
+
+        if (m.getNamaKelas() != null) {
+            tKelas.setSelectedItem(m.getNamaKelas());
+            loadSiswaBerdasarkanKelas();
+            for (int i = 0; i < daftarSiswaKelas.size(); i++) {
+                if (daftarSiswaKelas.get(i).getIdSiswa().equals(m.getIdSiswa())) {
+                    tNamaSiswa.setSelectedIndex(i + 1);
+                    break;
+                }
+            }
+        }
+
+        String st = m.getStatus() != null ? m.getStatus().toUpperCase() : "H";
+        if ("I".equals(st)) {
+            rbIzin.setSelected(true);
+        } else if ("S".equals(st)) {
+            rbSakit.setSelected(true);
+        } else if ("A".equals(st)) {
+            rbAlpa.setSelected(true);
+        } else {
+            rbHadir.setSelected(true);
+        }
+
+        tKeterangan.setText(m.getKeterangan() != null ? m.getKeterangan() : "");
+    }
+
+    public boolean isBerhasil() {
+        return berhasil;
+    }
+
+    private String getStatusTerpilih() {
+        if (rbIzin.isSelected()) return "I";
+        if (rbSakit.isSelected()) return "S";
+        if (rbAlpa.isSelected()) return "A";
+        return "H";
     }
 
     /**
@@ -39,20 +196,20 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jScrollPane1 = new javax.swing.JScrollPane();
         jPanel13 = new javax.swing.JPanel();
         jLabel21 = new javax.swing.JLabel();
-        tNamaGuru = new javax.swing.JTextField();
+        tJamAbsensi = new javax.swing.JTextField();
         jLabel16 = new javax.swing.JLabel();
-        tTanggalLahir = new com.toedter.calendar.JDateChooser();
-        cStatusGuru = new javax.swing.JComboBox<>();
+        tTanggal = new com.toedter.calendar.JDateChooser();
+        tKelas = new javax.swing.JComboBox<>();
         jLabel18 = new javax.swing.JLabel();
-        cStatusGuru1 = new javax.swing.JComboBox<>();
+        tNamaSiswa = new javax.swing.JComboBox<>();
         jLabel14 = new javax.swing.JLabel();
-        rbPerempuan = new javax.swing.JRadioButton();
-        rbPerempuan1 = new javax.swing.JRadioButton();
-        rbPerempuan2 = new javax.swing.JRadioButton();
-        rbPerempuan3 = new javax.swing.JRadioButton();
+        rbHadir = new javax.swing.JRadioButton();
+        rbIzin = new javax.swing.JRadioButton();
+        rbSakit = new javax.swing.JRadioButton();
+        rbAlpa = new javax.swing.JRadioButton();
         jLabel17 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        tAlamat = new javax.swing.JTextArea();
+        tKeterangan = new javax.swing.JTextArea();
         jLabel22 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
 
@@ -73,8 +230,8 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
-                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 402, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(613, Short.MAX_VALUE))
+                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 437, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(578, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -99,6 +256,7 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         btnBatal.setMaximumSize(new java.awt.Dimension(138, 44));
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         panelBtn.add(btnBatal);
 
         btnSimpan.setBackground(new java.awt.Color(35, 128, 234));
@@ -108,6 +266,7 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         btnSimpan.setMaximumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setMinimumSize(new java.awt.Dimension(138, 44));
         btnSimpan.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
         panelBtn.add(btnSimpan);
 
         btnUbah.setBackground(new java.awt.Color(35, 128, 234));
@@ -117,6 +276,7 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         btnUbah.setMaximumSize(new java.awt.Dimension(138, 44));
         btnUbah.setMinimumSize(new java.awt.Dimension(138, 44));
         btnUbah.setPreferredSize(new java.awt.Dimension(138, 44));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
         panelBtn.add(btnUbah);
 
         javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
@@ -156,8 +316,8 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jLabel21.setIconTextGap(8);
         jLabel21.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        tNamaGuru.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tNamaGuru.addActionListener(this::tNamaGuruActionPerformed);
+        tJamAbsensi.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tJamAbsensi.addActionListener(this::tJamAbsensiActionPerformed);
 
         jLabel16.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
@@ -166,10 +326,10 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jLabel16.setIconTextGap(8);
         jLabel16.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        tTanggalLahir.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tTanggal.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
 
-        cStatusGuru.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatusGuru.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kelas 9A" }));
+        tKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kelas 9A" }));
 
         jLabel18.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel18.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
@@ -178,9 +338,9 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jLabel18.setIconTextGap(8);
         jLabel18.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        cStatusGuru1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatusGuru1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Abdul Wachid" }));
-        cStatusGuru1.addActionListener(this::cStatusGuru1ActionPerformed);
+        tNamaSiswa.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        tNamaSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Abdul Wachid" }));
+        tNamaSiswa.addActionListener(this::tNamaSiswaActionPerformed);
 
         jLabel14.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
@@ -189,29 +349,29 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jLabel14.setIconTextGap(8);
         jLabel14.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
-        rbPerempuan.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        rbPerempuan.setText("Hadir");
-        rbPerempuan.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        rbPerempuan.setIconTextGap(8);
-        rbPerempuan.addActionListener(this::rbPerempuanActionPerformed);
+        rbHadir.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        rbHadir.setText("Hadir");
+        rbHadir.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        rbHadir.setIconTextGap(8);
+        rbHadir.addActionListener(this::rbHadirActionPerformed);
 
-        rbPerempuan1.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        rbPerempuan1.setText("Izin");
-        rbPerempuan1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        rbPerempuan1.setIconTextGap(8);
-        rbPerempuan1.addActionListener(this::rbPerempuan1ActionPerformed);
+        rbIzin.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        rbIzin.setText("Izin");
+        rbIzin.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        rbIzin.setIconTextGap(8);
+        rbIzin.addActionListener(this::rbIzinActionPerformed);
 
-        rbPerempuan2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        rbPerempuan2.setText("Sakit");
-        rbPerempuan2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        rbPerempuan2.setIconTextGap(8);
-        rbPerempuan2.addActionListener(this::rbPerempuan2ActionPerformed);
+        rbSakit.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        rbSakit.setText("Sakit");
+        rbSakit.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        rbSakit.setIconTextGap(8);
+        rbSakit.addActionListener(this::rbSakitActionPerformed);
 
-        rbPerempuan3.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        rbPerempuan3.setText("Alpa");
-        rbPerempuan3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        rbPerempuan3.setIconTextGap(8);
-        rbPerempuan3.addActionListener(this::rbPerempuan3ActionPerformed);
+        rbAlpa.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        rbAlpa.setText("Alpa");
+        rbAlpa.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        rbAlpa.setIconTextGap(8);
+        rbAlpa.addActionListener(this::rbAlpaActionPerformed);
 
         jLabel17.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
@@ -223,9 +383,9 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jScrollPane2.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         jScrollPane2.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
 
-        tAlamat.setColumns(20);
-        tAlamat.setRows(5);
-        jScrollPane2.setViewportView(tAlamat);
+        tKeterangan.setColumns(20);
+        tKeterangan.setRows(5);
+        jScrollPane2.setViewportView(tKeterangan);
 
         jLabel22.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(112, 112, 112));
@@ -251,24 +411,24 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
                         .addComponent(jLabel21, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGroup(jPanel13Layout.createSequentialGroup()
                             .addContainerGap()
-                            .addComponent(rbPerempuan, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(rbHadir, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(rbPerempuan1, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(rbIzin, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(rbPerempuan2, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(rbSakit, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(rbPerempuan3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addComponent(cStatusGuru1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(rbAlpa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(tNamaSiswa, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(jPanel13Layout.createSequentialGroup()
                             .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addComponent(tTanggalLahir, javax.swing.GroupLayout.PREFERRED_SIZE, 467, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(tTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 467, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(tNamaGuru, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(tJamAbsensi, javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel16, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 467, Short.MAX_VALUE))
                                 .addComponent(jLabel18, javax.swing.GroupLayout.PREFERRED_SIZE, 467, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGap(18, 18, 18)
                             .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(cStatusGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 467, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(tKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 467, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(jLabel19, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                         .addComponent(jLabel17, javax.swing.GroupLayout.PREFERRED_SIZE, 757, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(jScrollPane2))
@@ -281,27 +441,27 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
             .addGroup(jPanel13Layout.createSequentialGroup()
                 .addComponent(jLabel21, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(tNamaGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tJamAbsensi, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel16, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel19, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(tTanggalLahir, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cStatusGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(tTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel18, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(cStatusGuru1, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tNamaSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(rbPerempuan, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(rbPerempuan1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(rbPerempuan2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(rbPerempuan3, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(rbHadir, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(rbIzin, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(rbSakit, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(rbAlpa, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel17, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(34, 34, 34)
@@ -318,29 +478,120 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void tNamaGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaGuruActionPerformed
+    private void tJamAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJamAbsensiActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_tNamaGuruActionPerformed
+    }//GEN-LAST:event_tJamAbsensiActionPerformed
 
-    private void cStatusGuru1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusGuru1ActionPerformed
+    private void tNamaSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaSiswaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cStatusGuru1ActionPerformed
+    }//GEN-LAST:event_tNamaSiswaActionPerformed
 
-    private void rbPerempuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbPerempuanActionPerformed
+    private void rbHadirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbHadirActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_rbPerempuanActionPerformed
+    }//GEN-LAST:event_rbHadirActionPerformed
 
-    private void rbPerempuan1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbPerempuan1ActionPerformed
+    private void rbIzinActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbIzinActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_rbPerempuan1ActionPerformed
+    }//GEN-LAST:event_rbIzinActionPerformed
 
-    private void rbPerempuan2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbPerempuan2ActionPerformed
+    private void rbSakitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbSakitActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_rbPerempuan2ActionPerformed
+    }//GEN-LAST:event_rbSakitActionPerformed
 
-    private void rbPerempuan3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbPerempuan3ActionPerformed
+    private void rbAlpaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbAlpaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_rbPerempuan3ActionPerformed
+    }//GEN-LAST:event_rbAlpaActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+        if (tTanggal.getDate() == null || tKelas.getSelectedIndex() <= 0 || tNamaSiswa.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(this, "Tanggal, Kelas, dan Nama Siswa wajib diisi");
+            return;
+        }
+
+        String status = getStatusTerpilih();
+        String ket = tKeterangan.getText().trim();
+        if ((status.equals("I") || status.equals("S")) && ket.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Keterangan wajib diisi jika status Izin atau Sakit");
+            return;
+        }
+
+        modelSiswa siswaDipilih = daftarSiswaKelas.get(tNamaSiswa.getSelectedIndex() - 1);
+        String tglSql = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        String jamSql = tJamAbsensi.getText().trim().replace(".", ":");
+        if (jamSql.length() == 5) {
+            jamSql += ":00";
+        }
+
+        absensi.setIdSiswa(siswaDipilih.getIdSiswa());
+        absensi.setTanggal(tglSql);
+        absensi.setJamAbsensi(jamSql);
+        absensi.setStatus(status);
+        absensi.setMetode("M");
+        absensi.setKeterangan(ket.isEmpty() ? null : ket);
+
+        if (absensi.sudahAbsenHariIni()) {
+            JOptionPane.showMessageDialog(this, "Siswa tersebut sudah memiliki data absensi lain pada tanggal ini!");
+            return;
+        }
+
+        boolean simpan = absensi.ubah();
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+            berhasil = true;
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data gagal diubah");
+            dispose();
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        if (tTanggal.getDate() == null || tKelas.getSelectedIndex() <= 0 || tNamaSiswa.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(this, "Tanggal, Kelas, dan Nama Siswa wajib diisi");
+            return;
+        }
+
+        String status = getStatusTerpilih();
+        String ket = tKeterangan.getText().trim();
+        if ((status.equals("I") || status.equals("S")) && ket.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Keterangan wajib diisi jika status Izin atau Sakit");
+            return;
+        }
+
+        modelSiswa siswaDipilih = daftarSiswaKelas.get(tNamaSiswa.getSelectedIndex() - 1);
+        String tglSql = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        String jamSql = new SimpleDateFormat("HH:mm:ss").format(new Date());
+
+        modelAbsPagi m = new modelAbsPagi();
+        m.setIdAbsensiPagi();
+        m.setIdSiswa(siswaDipilih.getIdSiswa());
+        m.setTanggal(tglSql);
+        m.setJamAbsensi(jamSql);
+        m.setStatus(status);
+        m.setMetode("M");
+        m.setKeterangan(ket.isEmpty() ? null : ket);
+
+        if (m.sudahAbsenHariIni()) {
+            JOptionPane.showMessageDialog(this, "Siswa tersebut sudah memiliki data absensi pada tanggal ini!");
+            return;
+        }
+
+        boolean simpan = m.tambah();
+        if (simpan == true) {
+            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
+            berhasil = true;
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
 
     /**
      * @param args the command line arguments
@@ -383,8 +634,6 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> cStatusGuru;
-    private javax.swing.JComboBox<String> cStatusGuru1;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
@@ -399,12 +648,14 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JPanel panelBtn;
-    private javax.swing.JRadioButton rbPerempuan;
-    private javax.swing.JRadioButton rbPerempuan1;
-    private javax.swing.JRadioButton rbPerempuan2;
-    private javax.swing.JRadioButton rbPerempuan3;
-    private javax.swing.JTextArea tAlamat;
-    private javax.swing.JTextField tNamaGuru;
-    private com.toedter.calendar.JDateChooser tTanggalLahir;
+    private javax.swing.JRadioButton rbAlpa;
+    private javax.swing.JRadioButton rbHadir;
+    private javax.swing.JRadioButton rbIzin;
+    private javax.swing.JRadioButton rbSakit;
+    private javax.swing.JTextField tJamAbsensi;
+    private javax.swing.JComboBox<String> tKelas;
+    private javax.swing.JTextArea tKeterangan;
+    private javax.swing.JComboBox<String> tNamaSiswa;
+    private com.toedter.calendar.JDateChooser tTanggal;
     // End of variables declaration//GEN-END:variables
 }

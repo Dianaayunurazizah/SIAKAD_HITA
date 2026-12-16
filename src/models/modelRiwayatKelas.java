@@ -109,14 +109,14 @@ public class modelRiwayatKelas {
         List<modelRiwayatKelas> daftar = new ArrayList<>();
 
         String sql = "SELECT rk.id_riwayat, rk.id_siswa, rk.id_kelas, rk.id_tahun, "
-                + "s.nisn, s.nama_siswa, "
-                + "CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
-                + "t.nama_tahun AS tahun_ajaran "
-                + "FROM riwayat_kelas rk "
-                + "JOIN siswa s ON rk.id_siswa = s.id_siswa "
-                + "JOIN kelas k ON rk.id_kelas = k.id_kelas "
-                + "JOIN tahun_ajaran t ON rk.id_tahun = t.id_tahun "
-                + "ORDER BY t.nama_tahun DESC, s.nama_siswa, rk.tanggal_dibuat DESC";
+        + "s.nisn, s.nama_siswa, "
+        + "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII','VIII','IX'), k.tingkat), ' ', k.nama_kelas) AS kelas, "
+        + "t.nama_tahun AS tahun_ajaran "
+        + "FROM riwayat_kelas rk "
+        + "JOIN siswa s ON rk.id_siswa = s.id_siswa "
+        + "JOIN kelas k ON rk.id_kelas = k.id_kelas "
+        + "JOIN tahun_ajaran t ON rk.id_tahun = t.id_tahun "
+        + "ORDER BY t.nama_tahun DESC, s.nama_siswa";
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 

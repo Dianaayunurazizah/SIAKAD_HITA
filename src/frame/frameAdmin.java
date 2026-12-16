@@ -43,7 +43,7 @@ public class frameAdmin extends javax.swing.JFrame {
             guru, kelas, siswa, mapel, tahun, generate,
             wali, penugasan, jadwal, kenaikan,
             absensiGuru, absensiQR, absensiMapel, pergantianGuru,
-            laporanGuru, laporanSiswa, 
+            laporanGuru, laporanSiswa,
             profil, kalender, pengguna, log;
     private PanelCustom[] semuaMenu;
 
@@ -69,7 +69,7 @@ public class frameAdmin extends javax.swing.JFrame {
 
     private static final int lebarBuka = 264;
     private static final int lebarKecil = 73;
-    
+
     private JPopupMenu menuUser;
     private long terakhirTutup = 0;
     private static final int LEBAR_MENU_USER = 413;
@@ -81,12 +81,15 @@ public class frameAdmin extends javax.swing.JFrame {
      */
     public frameAdmin() {
         initComponents();
+        //untuk mengatur agar foto menjadi bulaat 
+        pFotoProfil.putClientProperty("FlatLaf.style", "arc: 999");
 
         inisiasiPanel();
         panelSidebar();
         setupGarisSidebar();
         radiusPanel();
         setupMenuUser();
+        tampilProfil();
 
         panelUser.add(Box.createHorizontalStrut(12), 1);
         panelUser.add(Box.createHorizontalStrut(8), 3);
@@ -94,7 +97,7 @@ public class frameAdmin extends javax.swing.JFrame {
 
     private void radiusPanel() {
         pFotoProfil.putClientProperty("FlatLaf.style", "arc: 100");
-        
+
         btnDashboard.putClientProperty("FlatLaf.style", "arc: 25");
         btnMaster.putClientProperty("FlatLaf.style", "arc: 25");
         btnAkademik.putClientProperty("FlatLaf.style", "arc: 25");
@@ -179,7 +182,7 @@ public class frameAdmin extends javax.swing.JFrame {
         absensi.setArrowAktif(new FlatSVGIcon("iconSidebar/arrow_aktif.svg", 24, 24));
         absensi.setWarnaAktif(new Color(224, 231, 255));
         absensi.setTeksAktif(new Color(55, 48, 163));
-        
+
         absensiGuru = new PanelCustom(iconAbsensiGuru, txtAbsensiGuru, btnAbsensiGuru);
         absensiGuru.setIconNormal(new FlatSVGIcon("iconSidebar/abguru_normal.svg", 24, 24));
         absensiGuru.setIconAktif(new FlatSVGIcon("iconSidebar/abguru_aktif.svg", 24, 24));
@@ -219,7 +222,7 @@ public class frameAdmin extends javax.swing.JFrame {
         pengaturan.setArrowAktif(new FlatSVGIcon("iconSidebar/arrow_aktif.svg", 24, 24));
         pengaturan.setWarnaAktif(new Color(224, 231, 255));
         pengaturan.setTeksAktif(new Color(55, 48, 163));
-        
+
         profil = new PanelCustom(iconProfil, txtProfil, btnProfil);
         profil.setIconNormal(new FlatSVGIcon("iconSidebar/profil_normal.svg", 24, 24));
         profil.setIconAktif(new FlatSVGIcon("iconSidebar/profil_aktif.svg", 24, 24));
@@ -231,7 +234,7 @@ public class frameAdmin extends javax.swing.JFrame {
         pengguna = new PanelCustom(iconPengguna, txtPengguna, btnPengguna);
         pengguna.setIconNormal(new FlatSVGIcon("iconSidebar/pengguna_normal.svg", 24, 24));
         pengguna.setIconAktif(new FlatSVGIcon("iconSidebar/pengguna_aktif.svg", 24, 24));
-        
+
         log = new PanelCustom(iconLog, txtLog, btnLog);
         log.setIconNormal(new FlatSVGIcon("iconSidebar/log_normal.svg", 24, 24));
         log.setIconAktif(new FlatSVGIcon("iconSidebar/log_aktif.svg", 24, 24));
@@ -241,7 +244,7 @@ public class frameAdmin extends javax.swing.JFrame {
             guru, kelas, siswa, mapel, tahun, generate,
             wali, penugasan, jadwal, kenaikan,
             absensiGuru, absensiQR, absensiMapel, pergantianGuru,
-            laporanGuru, laporanSiswa, 
+            laporanGuru, laporanSiswa,
             profil, kalender, pengguna, log
         };
 
@@ -262,7 +265,7 @@ public class frameAdmin extends javax.swing.JFrame {
         buatSub("penugasan", akademik, penugasan, btnPenugasan);
         buatSub("jadwal", akademik, jadwal, btnJadwal);
         buatSub("kenaikan", akademik, kenaikan, btnKenaikan);
-        
+
         buatSub("absensi guru", absensi, absensiGuru, btnAbsensiGuru);
         buatSub("absensi qr", absensi, absensiQR, btnQR);
         buatSub("absensi mapel", absensi, absensiMapel, btnAbsensiMapel);
@@ -270,7 +273,7 @@ public class frameAdmin extends javax.swing.JFrame {
 
         buatSub("laporan guru", laporan, laporanGuru, btnLaporanGuru);
         buatSub("laporan siswa", laporan, laporanSiswa, btnLaporanSiswa);
-        
+
         buatSub("profil sekolah", pengaturan, profil, btnProfil);
         buatSub("kalender", pengaturan, kalender, btnKalender);
         buatSub("pengguna", pengaturan, pengguna, btnPengguna);
@@ -362,7 +365,7 @@ public class frameAdmin extends javax.swing.JFrame {
         tutupSemuaSub();
         refreshSidebar();
     }
-    
+
     private void setupMenuUser() {
         menuUser = new javax.swing.JPopupMenu();
         menuUser.setBorder(javax.swing.BorderFactory.createLineBorder(new Color(0xE5E7EB)));
@@ -507,35 +510,90 @@ public class frameAdmin extends javax.swing.JFrame {
         panelHeader.repaint();
     }
 
+    private void tampilProfil() {
+        if (models.Session.namaPengguna == null) {
+            return;
+        }
+
+        lUsername.setText(models.Session.namaPengguna);
+
+        String foto = models.Session.fotoProfil;
+        if (foto != null && !"default.jpg".equalsIgnoreCase(foto)) {
+            helper.foto.previewBulat(lFotoProfil, foto, 56);
+        } else {
+            lFotoProfil.setIcon(null);
+        }
+    }
+
     void inisiasiPanel() {
         cardLayout = (CardLayout) panelContainer.getLayout();
         panelContainer.add(new dashboard(), "dashboard");
-        
+
         panelContainer.add(new panelGuru(), "guru");
         panelContainer.add(new panelKelas(), "kelas");
         panelContainer.add(new panelSiswa(), "siswa");
         panelContainer.add(new panelMapel(), "mata pelajaran");
         panelContainer.add(new panelTahun(), "tahun ajaran");
         panelContainer.add(new panelGenerate(), "generate");
-        
+
         panelContainer.add(new panelWaliKelas(), "wali kelas");
         panelContainer.add(new panelPenugasan(), "penugasan guru");
-        panelContainer.add(new panelJadwal(), "jadwal");
+        panelContainer.add(new panelJadwalJamPelajaran(), "jadwal");//tambahan
         panelContainer.add(new panelKenaikan(), "kenaikan kelas");
-        
+
         panelContainer.add(new panelAbsensiGuru(), "absensi guru");
-        panelContainer.add(new panelAbsensiQR(), "absensi qr");
+        panelContainer.add(new panelAbsensiPagi(), "absensi qr");//tambahan
         panelContainer.add(new panelAbsensiMapel(), "absensi mapel");
         panelContainer.add(new panelPergantian(), "pergantian guru");
-        
+
         panelContainer.add(new panelLapGuru(), "laporan guru");
         panelContainer.add(new panelLapSiswa(), "laporan siswa");
-        
+
         panelContainer.add(new panelProfilSekolah(), "profil sekolah");
         panelContainer.add(new panelKalenderAkademik(), "kalender");
         panelContainer.add(new panelPengguna(), "pengguna");
-        
+
         panelContainer.add(new panelLogAktivitas(), "log");
+    }
+    
+    
+    public void bukaPanel(String namaPanel) {
+        switch (namaPanel) {
+            case "siswa":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("siswa");
+                break;
+            case "guru":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("guru");
+                break;
+            case "kelas":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("kelas");
+                break;
+            case "mata pelajaran":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("mapel");
+                break;
+            case "profil sekolah":
+                pPengaturan.setVisible(true);
+                aktifkanMenu(pengaturan);
+                aktifkanSubMenu("profil sekolah");
+                break;
+            case "tahun ajaran":
+                pMaster.setVisible(true);
+                aktifkanMenu(master);
+                aktifkanSubMenu("tahun");
+                break;
+            case "log":
+                aktifkanMenu(log);
+                break;
+        }
+        cardLayout.show(panelContainer, namaPanel);
     }
 
     /**
@@ -553,6 +611,7 @@ public class frameAdmin extends javax.swing.JFrame {
         iconGaris = new javax.swing.JLabel();
         panelUser = new javax.swing.JPanel();
         pFotoProfil = new javax.swing.JPanel();
+        lFotoProfil = new javax.swing.JLabel();
         lUsername = new javax.swing.JLabel();
         btnArrowProfil = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
@@ -694,6 +753,24 @@ public class frameAdmin extends javax.swing.JFrame {
         pFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
         pFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
         pFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+
+        javax.swing.GroupLayout pFotoProfilLayout = new javax.swing.GroupLayout(pFotoProfil);
+        pFotoProfil.setLayout(pFotoProfilLayout);
+        pFotoProfilLayout.setHorizontalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lFotoProfil, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+        pFotoProfilLayout.setVerticalGroup(
+            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pFotoProfilLayout.createSequentialGroup()
+                .addComponent(lFotoProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
         panelUser.add(pFotoProfil);
 
         lUsername.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
@@ -1870,6 +1947,7 @@ public class frameAdmin extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lFotoProfil;
     private javax.swing.JLabel lUsername;
     private javax.swing.JPanel pAbsensi;
     private javax.swing.JPanel pAkademik;
