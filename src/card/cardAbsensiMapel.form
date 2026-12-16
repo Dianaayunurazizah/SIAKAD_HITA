@@ -39,7 +39,7 @@
               <EmptySpace max="32767" attributes="0"/>
               <Component id="pAkreditasi" min="-2" pref="118" max="-2" attributes="0"/>
           </Group>
-          <Component id="jButton1" alignment="0" max="32767" attributes="0"/>
+          <Component id="btnAbsensi" alignment="0" max="32767" attributes="0"/>
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
@@ -56,7 +56,7 @@
               <EmptySpace max="-2" attributes="0"/>
               <Component id="jLabel4" min="-2" max="-2" attributes="0"/>
               <EmptySpace pref="22" max="32767" attributes="0"/>
-              <Component id="jButton1" min="-2" pref="43" max="-2" attributes="0"/>
+              <Component id="btnAbsensi" min="-2" pref="43" max="-2" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -134,7 +134,7 @@
         </Component>
       </SubComponents>
     </Container>
-    <Component class="javax.swing.JButton" name="jButton1">
+    <Component class="javax.swing.JButton" name="btnAbsensi">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ea" green="80" red="23" type="rgb"/>
@@ -147,6 +147,9 @@
         </Property>
         <Property name="text" type="java.lang.String" value="Isi Absensi"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAbsensiActionPerformed"/>
+      </Events>
     </Component>
   </SubComponents>
 </Form>
