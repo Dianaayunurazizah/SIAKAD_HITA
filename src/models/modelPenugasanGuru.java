@@ -18,9 +18,10 @@ import java.util.UUID;
  * @author Acer
  */
 public class modelPenugasanGuru {
+
     private String idPenugasan, idGuru, idMapel, idKelas, idTahun, namaGuru, namaMapel, namaKelas, tahunAjaran;
-    
-    public modelPenugasanGuru(){   
+
+    public modelPenugasanGuru() {
     }
 
     //UNTUK TAMBAH, UBAH, HAPUS
@@ -31,7 +32,7 @@ public class modelPenugasanGuru {
         this.idKelas = idKelas;
         this.idTahun = idTahun;
     }
-    
+
     //UNTUK SELECT DENGAN 9 PARAMETER BUAT TAMPIL SEMUA
     public modelPenugasanGuru(String idPenugasan, String idGuru, String idMapel, String idKelas, String idTahun, String namaGuru, String namaMapel, String namaKelas, String tahunAjaran) {
         this.idPenugasan = idPenugasan;
@@ -116,26 +117,27 @@ public class modelPenugasanGuru {
     public void setTahunAjaran(String tahunAjaran) {
         this.tahunAjaran = tahunAjaran;
     }
-    
-    public boolean tambah(){
+
+    public boolean tambah() {
         String sql = "INSERT INTO penugasan_guru (id_penugasan, id_guru, id_mapel, id_kelas, id_tahun) VALUES (?,?,?,?,?)";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
             ps.setString(1, idPenugasan);
             ps.setString(2, idGuru);
             ps.setString(3, idMapel);
             ps.setString(4, idKelas);
             ps.setString(5, idTahun);
-           
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal Menambahkan Data Penugasan Guru!"+e.getMessage());
+            System.out.println("Gagal Menambahkan Data Penugasan Guru!" + e.getMessage());
         }
         return false;
     }
+
     public boolean ubah() {
         String sql = "UPDATE penugasan_guru SET id_guru= ?, id_mapel = ?, id_kelas = ?, id_tahun = ? "
                 + "WHERE id_penugasan = ?";
@@ -171,7 +173,7 @@ public class modelPenugasanGuru {
         }
         return false;
     }
-         
+
 //BUAT VIEW UNTUK TAMPILKAN PENUGASAN GURU
 //CREATE OR REPLACE VIEW view_penugasan_guru AS
 //SELECT 
@@ -181,7 +183,7 @@ public class modelPenugasanGuru {
 //    pg.id_mapel,
 //    m.nama_mapel,
 //    pg.id_kelas,
-//    k.nama_kelas,
+//    CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII','VIII','IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas,
 //    pg.id_tahun,
 //    CONCAT(ta.nama_tahun, ' (', IF(ta.semester = 'Ga', 'Ganjil', 'Genap'), ')') AS tahun_ajaran
 //FROM penugasan_guru pg
@@ -189,7 +191,6 @@ public class modelPenugasanGuru {
 //JOIN mapel m ON pg.id_mapel = m.id_mapel
 //JOIN kelas k ON pg.id_kelas = k.id_kelas
 //JOIN tahun_ajaran ta ON pg.id_tahun = ta.id_tahun;
-         
     public List<modelPenugasanGuru> tampilSemua() {
         List< modelPenugasanGuru> daftar = new ArrayList<>();
 
@@ -202,16 +203,16 @@ public class modelPenugasanGuru {
 
             while (rs.next()) {
                 modelPenugasanGuru pg = new modelPenugasanGuru(
-                    rs.getString("id_penugasan"),
-                    rs.getString("id_guru"),
-                    rs.getString("id_mapel"),
-                    rs.getString("id_kelas"),
-                    rs.getString("id_tahun"),
-                    rs.getString("nama_guru"),
-                    rs.getString("nama_mapel"),
-                    rs.getString("nama_kelas"),
-                    rs.getString("tahun_ajaran")
-                   );            
+                        rs.getString("id_penugasan"),
+                        rs.getString("id_guru"),
+                        rs.getString("id_mapel"),
+                        rs.getString("id_kelas"),
+                        rs.getString("id_tahun"),
+                        rs.getString("nama_guru"),
+                        rs.getString("nama_mapel"),
+                        rs.getString("nama_kelas"),
+                        rs.getString("tahun_ajaran")
+                );
                 daftar.add(pg);
             }
         } catch (SQLException e) {
@@ -219,11 +220,11 @@ public class modelPenugasanGuru {
         }
         return daftar;
     }
-    
+
     //gunakan index reguler (biasa) dengan query 
     //ALTER TABLE penugasan_guru ADD INDEX idx_id_tahun (id_tahun);
     //ALTER TABLE penugasan_guru ADD INDEX idx_id_kelas (id_kelas);
-        public List<modelPenugasanGuru> tampilFilter(String kata, String status) {
+    public List<modelPenugasanGuru> tampilFilter(String kata, String status) {
         List<modelPenugasanGuru> daftar = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
@@ -259,8 +260,7 @@ public class modelPenugasanGuru {
         }
         sql.append(" ORDER BY g.nama_guru ASC, k.nama_kelas ASC");
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < param.size(); i++) {
                 ps.setString(i + 1, param.get(i));
@@ -286,15 +286,13 @@ public class modelPenugasanGuru {
             System.out.println("Gagal menampilkan data penugasan guru! " + e.getMessage());
         }
         return daftar;
-        }
-        
-        public List<String[]> getDaftarTahunAjaran() {
+    }
+
+    public List<String[]> getDaftarTahunAjaran() {
         List<String[]> daftar = new ArrayList<>();
         String sql = "SELECT id_tahun, CONCAT(nama_tahun, ' (', IF(semester = 'Ga', 'Ganjil', 'Genap'), ')') AS label "
                 + "FROM tahun_ajaran ORDER BY nama_tahun DESC, semester ASC";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 daftar.add(new String[]{rs.getString("id_tahun"), rs.getString("label")});
             }
@@ -309,7 +307,8 @@ public class modelPenugasanGuru {
 
         StringBuilder sql = new StringBuilder(
                 "SELECT pg.id_penugasan, pg.id_guru, g.nama_guru, "
-                + "pg.id_mapel, m.nama_mapel, pg.id_kelas, k.nama_kelas, "
+                + "pg.id_mapel, m.nama_mapel, pg.id_kelas, "
+                + "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII','VIII','IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas, "
                 + "pg.id_tahun, CONCAT(ta.nama_tahun, ' (', IF(ta.semester = 'Ga', 'Ganjil', 'Genap'), ')') AS tahun_ajaran "
                 + "FROM penugasan_guru pg "
                 + "JOIN guru g ON pg.id_guru = g.id_guru "
@@ -340,8 +339,7 @@ public class modelPenugasanGuru {
         }
         sql.append(" ORDER BY g.nama_guru ASC, k.nama_kelas ASC");
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < param.size(); i++) {
                 ps.setString(i + 1, param.get(i));
