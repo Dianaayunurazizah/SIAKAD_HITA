@@ -46,15 +46,18 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
     }
 
     void tampilProfil() {
-        if (Session.namaPengguna != null) {
-            lUsername.setText(Session.namaPengguna);
-            lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
+    if (Session.namaPengguna != null) {
+        lUsername.setText(Session.namaPengguna);
+        lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
 
-            String path = (Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(Session.fotoProfil))
-                    ? Session.fotoProfil : "";
-            lFotoProfil.setIcon(renderer.fotoRenderer.buatIcon(path, 64));
-        }
+        lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+                Session.role,
+                Session.namaPengguna,
+                Session.fotoProfil,
+                64
+        ));
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

@@ -77,7 +77,71 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         SimpleDateFormat sdf = new SimpleDateFormat("dd / MM / yyyy");
 
         try (Connection conn = config.koneksi.getConnection()) {
-            if ("S".equalsIgnoreCase(role)) {
+            if ("A".equalsIgnoreCase(role)) {
+                // Login sebagai Admin -> khusus ambil dari tabel pengguna sesuai struktur database
+                String sqlAdmin = "SELECT * FROM pengguna WHERE id_pengguna = ?";
+                try (PreparedStatement ps = conn.prepareStatement(sqlAdmin)) {
+                    ps.setString(1, Session.idPengguna);
+                    ResultSet rs = ps.executeQuery();
+                    if (rs.next()) {
+                        String nama = rs.getString("nama_pengguna");
+                        String username = rs.getString("username");
+                        String email = rs.getString("email") != null ? rs.getString("email") : "-";
+                        String statusText = "A".equals(rs.getString("status_aktif")) ? "Aktif" : "Nonaktif";
+
+                        // Header profil
+                        jLabel3.setText(nama);
+                        jLabel4.setText("Username : " + username);
+                        setBadgeStatus(statusText);
+                        jLabel6.setText("Admin");
+
+                        // Sembunyikan TTD & hapus baris 3, 4, 5 dari panelForm agar GridLayout 2 baris penuh
+                        jLabel5.setVisible(false);
+                        pTTD.setVisible(false);
+                        panelForm.remove(baris3);
+                        panelForm.remove(baris4);
+                        panelForm.remove(baris5);
+
+                        // Judul & 2 baris field (2 kolom per baris) sesuai tabel pengguna
+                        jLabel8.setText("Data Admin");
+                        jLabel7.setText("Nama Pengguna");
+                        jLabel9.setText("Username");
+                        jLabel10.setText("Email");
+                        jLabel11.setText("Status Akun");
+
+                        tNamaGuru.setText(nama);
+                        tNIP.setText(username);
+                        tJeniskelamin.setText(email);
+                        tStatusGuru.setText(statusText);
+
+                        // Atur GridLayout menjadi 2 baris x 1 kolom penuh
+                        panelForm.setLayout(new java.awt.GridLayout(2, 1, 0, 14));
+                        panelForm.setPreferredSize(new java.awt.Dimension(974, 172));
+                        panelForm.setMaximumSize(new java.awt.Dimension(974, 172));
+
+                        // Avatar lingkaran inisial 1 huruf tanpa kotak pembungkus
+                        pFoto.setOpaque(false);
+                        pFoto.setBorder(null);
+                        lFoto.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                        lFoto.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+                                "A", nama, "", 175
+                        ));
+
+                        // Lebarkan tinggi scroll pane & dialog agar pas dan tidak terpotong
+                        jPanel3.setMinimumSize(new java.awt.Dimension(1054, 520));
+                        jPanel3.setPreferredSize(new java.awt.Dimension(1054, 520));
+                        jScrollPane1.setPreferredSize(new java.awt.Dimension(1054, 525));
+                        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+
+                        panelUtama.setMinimumSize(new java.awt.Dimension(1060, 700));
+                        panelUtama.setPreferredSize(new java.awt.Dimension(1060, 700));
+                        setMinimumSize(new java.awt.Dimension(1060, 700));
+                        setPreferredSize(new java.awt.Dimension(1060, 700));
+                        pack();
+                        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+                    }
+                }
+            } else if ("S".equalsIgnoreCase(role)) {
                 // Login sebagai Siswa -> ambil dari v_siswa
                 String sql = "SELECT * FROM v_siswa WHERE id_pengguna = ?";
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -86,6 +150,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
                     if (rs.next()) {
                         String nama = rs.getString("nama_siswa");
                         String nisn = rs.getString("nisn") != null ? rs.getString("nisn") : "-";
+                        String kelas = rs.getString("kelas") != null ? rs.getString("kelas") : "-";
                         String statusText = mapStatusSiswa(rs.getString("status_siswa"));
 
                         jLabel8.setText("Data Siswa");
@@ -96,7 +161,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
                         pTTD.setVisible(false);
 
                         jLabel3.setText(nama);
-                        jLabel4.setText("NISN : " + nisn);
+                        jLabel4.setText("NISN : " + nisn + "  •  Kelas : " + kelas);
                         setBadgeStatus(statusText);
                         jLabel6.setText("Siswa");
 
@@ -114,15 +179,12 @@ public class popUpProfilSaya extends javax.swing.JDialog {
                     }
                 }
             } else {
-                // Role Guru ('G') maupun Admin ('A') yang merangkap guru -> cek v_guru dulu
+                // Login sebagai Guru ('G') -> ambil dari v_guru
                 String sqlGuru = "SELECT * FROM v_guru WHERE id_pengguna = ?";
-                boolean ketemuDiGuru = false;
-
                 try (PreparedStatement ps = conn.prepareStatement(sqlGuru)) {
                     ps.setString(1, Session.idPengguna);
                     ResultSet rs = ps.executeQuery();
                     if (rs.next()) {
-                        ketemuDiGuru = true;
                         String nama = rs.getString("nama_guru");
                         String nip = rs.getString("nip_niy") != null ? rs.getString("nip_niy") : "-";
                         String statusText = mapStatusGuru(rs.getString("status_guru"));
@@ -135,7 +197,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
                         jLabel3.setText(nama);
                         jLabel4.setText("NIP/NIY : " + nip);
                         setBadgeStatus(statusText);
-                        jLabel6.setText("A".equalsIgnoreCase(role) ? "Admin" : "Guru");
+                        jLabel6.setText("Guru");
 
                         tNamaGuru.setText(nama);
                         tNIP.setText(nip);
@@ -151,53 +213,22 @@ public class popUpProfilSaya extends javax.swing.JDialog {
                         tampilkanGambar(lTTD, rs.getString("ttd"), 247, 152);
                     }
                 }
-
-                // Fallback jika Admin murni yang belum ditautkan ke data guru manapun
-                if (!ketemuDiGuru) {
-                    String sqlAdmin = "SELECT * FROM pengguna WHERE id_pengguna = ?";
-                    try (PreparedStatement ps = conn.prepareStatement(sqlAdmin)) {
-                        ps.setString(1, Session.idPengguna);
-                        ResultSet rs = ps.executeQuery();
-                        if (rs.next()) {
-                            String nama = rs.getString("nama_pengguna");
-                            String username = rs.getString("username");
-                            String statusText = "A".equals(rs.getString("status_aktif")) ? "Aktif" : "Nonaktif";
-
-                            jLabel8.setText("Data Admin");
-                            jLabel7.setText("Nama Pengguna");
-                            jLabel9.setText("Username");
-                            jLabel11.setText("Status Akun");
-                            jLabel5.setVisible(false);
-                            pTTD.setVisible(false);
-
-                            jLabel3.setText(nama);
-                            jLabel4.setText("Username : " + username);
-                            setBadgeStatus(statusText);
-                            jLabel6.setText("Admin");
-
-                            tNamaGuru.setText(nama);
-                            tNIP.setText(username);
-                            tJeniskelamin.setText("-");
-                            tStatusGuru.setText(statusText);
-                            tTempatLahir.setText("-");
-                            tTanggalLahir.setText("-");
-                            tAlamat.setText("-");
-                            tEmail.setText(rs.getString("email") != null ? rs.getString("email") : "-");
-                            tNoHP.setText("-");
-
-                            tampilkanGambar(lFoto, Session.fotoProfil, 189, 238);
-                        }
-                    }
-                }
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat profil: " + e.getMessage());
         }
     }
 
-   private void tampilkanGambar(javax.swing.JLabel label, String path, int w, int h) {
-        if (path != null && !path.isBlank() && !"default.jpg".equalsIgnoreCase(path)) {
+    private void tampilkanGambar(javax.swing.JLabel label, String path, int w, int h) {
+        if (path != null && !path.isBlank() && !"default.jpg".equalsIgnoreCase(path) && new java.io.File(path).exists()) {
             foto.preview(label, path, w, h);
+        } else if (label == lFoto) {
+            pFoto.setOpaque(false);
+            pFoto.setBorder(null);
+            lFoto.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+            lFoto.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+                    Session.role, Session.namaPengguna, "", 175
+            ));
         } else {
             label.setIcon(null);
         }
@@ -216,7 +247,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
             jLabel2.setForeground(new Color(220, 38, 38));
         }
     }
-    
+
     private String mapStatusGuru(String kode) {
         if ("A".equals(kode)) {
             return "Aktif";
@@ -239,6 +270,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         }
         return "Keluar";
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -378,6 +410,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         jPanel3.setPreferredSize(new java.awt.Dimension(1054, 830));
 
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel4.setPreferredSize(new java.awt.Dimension(974, 260));
 
         pFoto.setPreferredSize(new java.awt.Dimension(189, 238));
         pFoto.setLayout(new java.awt.BorderLayout());
@@ -433,16 +466,16 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+            .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGap(214, 214, 214)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(31, 31, 31)
                 .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 337, Short.MAX_VALUE)
+                .addGap(130, 130, 130)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pTTD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(556, 556, 556))
+                    .addComponent(pTTD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel4Layout.createSequentialGroup()
                     .addContainerGap()
@@ -455,18 +488,19 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(69, 69, 69))
             .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addComponent(jLabel5)
-                .addGap(0, 0, 0)
-                .addComponent(pTTD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(63, Short.MAX_VALUE))
+                .addContainerGap(52, Short.MAX_VALUE)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(69, 69, 69))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(pTTD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(25, 25, 25))))
             .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel4Layout.createSequentialGroup()
                     .addContainerGap()
@@ -637,9 +671,7 @@ public class popUpProfilSaya extends javax.swing.JDialog {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel8)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(0, 0, 0)
-                        .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(panelForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
@@ -675,14 +707,15 @@ public class popUpProfilSaya extends javax.swing.JDialog {
         btnBatal.setMinimumSize(new java.awt.Dimension(138, 44));
         btnBatal.setPreferredSize(new java.awt.Dimension(138, 44));
         btnBatal.addActionListener(this::btnBatalActionPerformed);
-        panelBtn.add(btnBatal);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(896, Short.MAX_VALUE)
+                .addContainerGap(890, Short.MAX_VALUE)
+                .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24))
         );
@@ -690,7 +723,9 @@ public class popUpProfilSaya extends javax.swing.JDialog {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(panelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(29, Short.MAX_VALUE))
         );
 

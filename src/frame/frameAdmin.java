@@ -511,14 +511,16 @@ public class frameAdmin extends javax.swing.JFrame {
     }
 
     private void tampilProfil() {
-        if (models.Session.namaPengguna == null) return;
+    if (models.Session.namaPengguna == null) return;
 
-        lUsername.setText(models.Session.namaPengguna);
-
-        String path = (models.Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(models.Session.fotoProfil))
-                ? models.Session.fotoProfil : "";
-        lFotoProfil.setIcon(renderer.fotoRenderer.buatIcon(path, 56));
-    }
+    lUsername.setText(models.Session.namaPengguna);
+    lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+            models.Session.role,
+            models.Session.namaPengguna,
+            models.Session.fotoProfil,
+            56
+    ));
+}
 
     void inisiasiPanel() {
         cardLayout = (CardLayout) panelContainer.getLayout();

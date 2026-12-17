@@ -154,8 +154,7 @@ public class modelPengguna {
                     + "WHERE id_pengguna = ?";
         }
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, username);
             ps.setString(2, namaPengguna);
@@ -244,7 +243,13 @@ public class modelPengguna {
     }
 
     public boolean login() {
-        String sql = "SELECT p.*, COALESCE(g.foto_guru, s.foto_siswa, 'default.jpg') AS foto_profil "
+        String sql = "SELECT p.*, "
+                + "g.id_guru, s.id_siswa, s.id_kelas, "
+                + "CASE "
+                + "  WHEN p.role = 'G' THEN COALESCE(NULLIF(g.foto_guru, 'default.jpg'), '') "
+                + "  WHEN p.role = 'S' THEN COALESCE(NULLIF(s.foto_siswa, 'default.jpg'), '') "
+                + "  ELSE '' "
+                + "END AS foto_profil "
                 + "FROM pengguna p "
                 + "LEFT JOIN guru g ON p.id_pengguna = g.id_pengguna "
                 + "LEFT JOIN siswa s ON p.id_pengguna = s.id_pengguna "
@@ -264,6 +269,9 @@ public class modelPengguna {
                 Session.email = rs.getString("email");
                 Session.statusAktif = rs.getString("status_aktif");
                 Session.fotoProfil = rs.getString("foto_profil");
+                Session.idGuru = rs.getString("id_guru");
+                Session.idSiswa = rs.getString("id_siswa");
+                Session.idKelas = rs.getString("id_kelas");
                 return true;
             }
         } catch (SQLException e) {
@@ -281,8 +289,11 @@ public class modelPengguna {
         Session.email = null;
         Session.statusAktif = null;
         Session.fotoProfil = null;
+        Session.idGuru = null;
+        Session.idSiswa = null;
+        Session.idKelas = null;
     }
-
+    
     public List<modelPengguna> tampilFilter(String kata, String role, String status) {
         List<modelPengguna> daftar = new ArrayList<>();
 

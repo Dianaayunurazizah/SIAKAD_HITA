@@ -95,4 +95,50 @@ public class fotoRenderer extends DefaultTableCellRenderer {
     public void bersihkanCache() {
         cache.clear();
     }
+
+    public static Icon buatAvatarProfil(String role, String nama, String pathFoto, int ukuran) {
+        if ("A".equalsIgnoreCase(role)) {
+            String huruf = "?";
+            if (nama != null && !nama.trim().isEmpty()) {
+                huruf = nama.trim().substring(0, 1).toUpperCase();
+            }
+            return buatInisial(huruf, ukuran);
+        }
+        return buatIcon(pathFoto != null ? pathFoto : "", ukuran);
+    }
+
+    public static Icon buatInisial(String huruf, int ukuran) {
+        int big = ukuran * SKALA;
+        BufferedImage besar = new BufferedImage(big, big, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = besar.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        // Lingkaran biru serasi dengan tema SIAKAD-HITA
+        g.setColor(new Color(0x237FEA));
+        g.fill(new Ellipse2D.Float(0, 0, big, big));
+
+        // Huruf inisial putih tepat di tengah lingkaran
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Poppins SemiBold", Font.BOLD, (int) (big * 0.48)));
+        FontMetrics fm = g.getFontMetrics();
+        int x = (big - fm.stringWidth(huruf)) / 2;
+        int y = ((big - fm.getHeight()) / 2) + fm.getAscent();
+        g.drawString(huruf, x, y);
+        g.dispose();
+
+        // Perkecil bertahap ke ukuran akhir agar tetap tajam (HD)
+        BufferedImage hasil = besar;
+        int w = big;
+        while (w > ukuran) {
+            w = Math.max(ukuran, w / 2);
+            BufferedImage kecil = new BufferedImage(w, w, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = kecil.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.drawImage(hasil, 0, 0, w, w, null);
+            g2.dispose();
+            hasil = kecil;
+        }
+        return new ImageIcon(hasil);
+    }
 }

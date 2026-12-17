@@ -50,6 +50,8 @@ public class frameSiswa extends javax.swing.JFrame {
      */
     public frameSiswa() {
         initComponents();
+        setLocationRelativeTo(null);
+        tampilProfil();
 
         panelSidebar();
         setupGarisSidebar();
@@ -235,6 +237,18 @@ public class frameSiswa extends javax.swing.JFrame {
         });
         t.start();
     }
+    
+    private void tampilProfil() {
+    if (models.Session.namaPengguna == null) return;
+
+    lUsername.setText(models.Session.namaPengguna);
+    lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+            models.Session.role,
+            models.Session.namaPengguna,
+            models.Session.fotoProfil,
+            56
+    ));
+}
 
     void inisiasiPanel() {
         cardLayout = (CardLayout) panelContainer.getLayout();
@@ -267,6 +281,7 @@ public class frameSiswa extends javax.swing.JFrame {
         iconGaris = new javax.swing.JLabel();
         panelUser = new javax.swing.JPanel();
         pFotoProfil = new javax.swing.JPanel();
+        lFotoProfil = new javax.swing.JLabel();
         lUsername = new javax.swing.JLabel();
         btnArrowProfil = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
@@ -391,8 +406,14 @@ public class frameSiswa extends javax.swing.JFrame {
         panelUser.setLayout(new javax.swing.BoxLayout(panelUser, javax.swing.BoxLayout.X_AXIS));
 
         pFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
-        pFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
-        pFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.setOpaque(false);
+        pFotoProfil.setLayout(new java.awt.BorderLayout());
+
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.add(lFotoProfil, java.awt.BorderLayout.CENTER);
+
         panelUser.add(pFotoProfil);
 
         lUsername.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
@@ -480,6 +501,7 @@ public class frameSiswa extends javax.swing.JFrame {
     private javax.swing.JLabel iconLogoAplikasi;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JLabel lFotoProfil;
     private javax.swing.JLabel lUsername;
     private javax.swing.JPanel pFotoProfil;
     private javax.swing.JPanel panelContainer;

@@ -22,7 +22,7 @@ import models.modelPengguna;
  * @author ASUS
  */
 public class frameLogin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frameLogin.class.getName());
 
     /**
@@ -32,34 +32,43 @@ public class frameLogin extends javax.swing.JFrame {
         initComponents();
         gayaLogin();
     }
-    
-    private void gayaLogin(){
+
+    private void gayaLogin() {
         setLocationRelativeTo(null);
-        jPanel2.setBorder(new panelRound(28,10,24));
+        jPanel2.setBorder(new panelRound(28, 10, 24));
         tUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Username");
-        tUsername.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_orang.svg", 24,24),12));
+        tUsername.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_orang.svg", 24, 24), 12));
         tUsername.putClientProperty(FlatClientProperties.STYLE, "iconTextGap: 12");
         tPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Kata Sandi");
-        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_kunci.svg", 24,24),12));
+        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_kunci.svg", 24, 24), 12));
         tPassword.putClientProperty(FlatClientProperties.STYLE, "iconTextGap: 12");
-        
+
         pasangMata();
     }
-    
+
     private Icon berijarak(Icon ikon, int kiri) {
         return new Icon() {
-            @Override public int getIconWidth() { return ikon.getIconWidth() + kiri; }
-            @Override public int getIconHeight() { return ikon.getIconHeight(); }
-            @Override public void paintIcon(Component c, Graphics g, int x, int y) {
-                ikon.paintIcon(c,g,x+kiri,y);
+            @Override
+            public int getIconWidth() {
+                return ikon.getIconWidth() + kiri;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ikon.getIconHeight();
+            }
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                ikon.paintIcon(c, g, x + kiri, y);
             }
         };
     }
-    
+
     private void pasangMata() {
         javax.swing.JToggleButton bMata = new javax.swing.JToggleButton(
-        berijarakkanan(new FlatSVGIcon("iconPanel/mata_tertutup.svg", 24,24), 12));
-        bMata.setSelectedIcon(berijarakkanan(new FlatSVGIcon("iconPanel/mata_terbuka.svg",24,24), 12));
+                berijarakkanan(new FlatSVGIcon("iconPanel/mata_tertutup.svg", 24, 24), 12));
+        bMata.setSelectedIcon(berijarakkanan(new FlatSVGIcon("iconPanel/mata_terbuka.svg", 24, 24), 12));
         bMata.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
         bMata.setFocusable(false);
         bMata.setContentAreaFilled(false);
@@ -76,16 +85,25 @@ public class frameLogin extends javax.swing.JFrame {
 
         tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, bMata);
     }
-    
+
     private Icon berijarakkanan(Icon ikon, int kanan) {
-    return new Icon() {
-        @Override public int getIconWidth()  { return ikon.getIconWidth() + kanan; }
-        @Override public int getIconHeight() { return ikon.getIconHeight(); }
-        @Override public void paintIcon(Component c, Graphics g, int x, int y) {
-            ikon.paintIcon(c, g, x, y); 
-        }
-    };
-}
+        return new Icon() {
+            @Override
+            public int getIconWidth() {
+                return ikon.getIconWidth() + kanan;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ikon.getIconHeight();
+            }
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                ikon.paintIcon(c, g, x, y);
+            }
+        };
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -260,17 +278,54 @@ public class frameLogin extends javax.swing.JFrame {
 
     private void bLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLoginActionPerformed
         // TODO add your handling code here:
+        String user = tUsername.getText().trim();
+        String pass = new String(tPassword.getPassword()).trim();
+
+        if (user.isEmpty() || pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Username dan kata sandi wajib diisi!",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         modelPengguna pengguna = new modelPengguna();
-        pengguna.setUsername(tUsername.getText());
-        pengguna.setPassword(tPassword.getText());
-        
-        boolean login = pengguna.login();
-        if (login == true) {
-            new frameAdmin().setVisible(true);
-            dispose();
+        pengguna.setUsername(user);
+        pengguna.setPassword(pass);
+
+        if (pengguna.login()) {
+            // Cek status_aktif: jika 'N', tolak masuk & bersihkan Session
+            if (!"A".equalsIgnoreCase(models.Session.statusAktif)) {
+                pengguna.logout();
+                JOptionPane.showMessageDialog(this,
+                        "Akun Anda berstatus Nonaktif.\nSilakan hubungi Admin untuk mengaktifkan akun.",
+                        "Akses Ditolak",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Arahkan hanya ke frame sesuai role masing-masing
+            String role = models.Session.role;
+            if ("A".equalsIgnoreCase(role)) {
+                new frameAdmin().setVisible(true);
+                dispose();
+            } else if ("G".equalsIgnoreCase(role)) {
+                new frameGuru().setVisible(true);
+                dispose();
+            } else if ("S".equalsIgnoreCase(role)) {
+                new frameSiswa().setVisible(true);
+                dispose();
+            } else {
+                pengguna.logout();
+                JOptionPane.showMessageDialog(this,
+                        "Role akun tidak dikenali!",
+                        "Login Gagal",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         } else {
-            JOptionPane.showMessageDialog(null, "Maaf username atau password salah",
-                    "login gagal",
+            JOptionPane.showMessageDialog(this,
+                    "Maaf username atau password salah",
+                    "Login Gagal",
                     JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_bLoginActionPerformed
