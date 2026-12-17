@@ -50,21 +50,12 @@ public class panelKenaikan extends javax.swing.JPanel {
         // sorter buat fitur cari
         sorter = new TableRowSorter<>((DefaultTableModel) tKenaikan.getModel());
         tKenaikan.setRowSorter(sorter);
-
-        // listener search
-        tCari.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) {
-                filterTabel();
-            }
-
-            public void removeUpdate(DocumentEvent e) {
-                filterTabel();
-            }
-
-            public void changedUpdate(DocumentEvent e) {
-                filterTabel();
-            }
-        });
+        
+        jPanel5.setBackground(new Color(0xEFF6FF));
+        jPanel5.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
+                new Insets(0, 0, 0, 0), new Color(0xBFDBFE), 1, 12));
+        jLabel1.setForeground(new Color(0x1E3A8A));
+        jLabel2.setForeground(new Color(0x1E3A8A));
     }
 
     private void filterTabel() {
@@ -460,6 +451,11 @@ public class panelKenaikan extends javax.swing.JPanel {
         tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tCari.setBorder(null);
         tCari.setPreferredSize(new java.awt.Dimension(385, 41));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
         pCari.add(tCari, java.awt.BorderLayout.CENTER);
 
         pHeader.add(pCari, java.awt.BorderLayout.WEST);
@@ -678,6 +674,11 @@ public class panelKenaikan extends javax.swing.JPanel {
             tCari.setText("");
         }
     }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        filterTabel();
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
