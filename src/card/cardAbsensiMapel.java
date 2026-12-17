@@ -18,7 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import models.modelAbsJam;
 import popUp.popUpAbsensiMapel;
-
+import java.awt.Dimension;
 /**
  *
  * @author ASUS
@@ -113,6 +113,7 @@ public class cardAbsensiMapel extends javax.swing.JPanel {
         JPanel bawah = new JPanel(new BorderLayout());
         bawah.setOpaque(false);
         bawah.add(btnAbsensi, BorderLayout.CENTER);
+        setPreferredSize(new Dimension(335, 240));
 
         removeAll();
         setLayout(new BorderLayout());

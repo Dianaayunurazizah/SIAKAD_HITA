@@ -448,13 +448,11 @@ public class modelAbsJam {
         }
         return daftar;
     }
-    
+
     public List<String> tampilNamaMapel() {
         List<String> daftar = new ArrayList<>();
         String sql = "SELECT nama_mapel FROM mapel WHERE status_mapel = 'A' ORDER BY nama_mapel ASC";
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 daftar.add(rs.getString("nama_mapel"));
             }
@@ -468,9 +466,7 @@ public class modelAbsJam {
         List<String> daftar = new ArrayList<>();
         String sql = "SELECT CONCAT(COALESCE(ELT(tingkat - 6, 'VII', 'VIII', 'IX'), tingkat), ' ', nama_kelas) AS nama_kelas "
                 + "FROM kelas ORDER BY tingkat ASC, nama_kelas ASC";
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 daftar.add(rs.getString("nama_kelas"));
             }
@@ -483,9 +479,7 @@ public class modelAbsJam {
     public List<String[]> tampilTahunAjaran() {
         List<String[]> daftar = new ArrayList<>();
         String sql = "SELECT id_tahun, nama_tahun, semester FROM tahun_ajaran ORDER BY nama_tahun DESC";
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String semester = "Ga".equals(rs.getString("semester")) ? "Ganjil" : "Genap";
                 String label = rs.getString("nama_tahun") + " - " + semester;
@@ -498,6 +492,10 @@ public class modelAbsJam {
     }
 
     public List<modelAbsJam> tampilRekapFilter(String namaMapel, String namaKelas, String idTahun) {
+        return tampilRekapFilter(namaMapel, namaKelas, idTahun, false);
+    }
+
+    public List<modelAbsJam> tampilRekapFilter(String namaMapel, String namaKelas, String idTahun, boolean hanyaHariIni) {
         List<modelAbsJam> daftar = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT r.*, "
@@ -513,6 +511,9 @@ public class modelAbsJam {
         );
         List<Object> params = new ArrayList<>();
 
+        if (hanyaHariIni) {
+            sql.append("AND r.tanggal = CURDATE() ");
+        }
         if (namaMapel != null && !namaMapel.trim().isEmpty()) {
             sql.append("AND r.nama_mapel = ? ");
             params.add(namaMapel);
@@ -527,8 +528,7 @@ public class modelAbsJam {
         }
         sql.append("ORDER BY r.tanggal DESC, r.nama_kelas ASC, jm.jam_mulai ASC");
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             for (int i = 0; i < params.size(); i++) {
                 ps.setObject(i + 1, params.get(i));
             }
@@ -559,4 +559,3 @@ public class modelAbsJam {
         return daftar;
     }
 }
-
