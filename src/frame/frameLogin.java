@@ -179,6 +179,7 @@ public class frameLogin extends javax.swing.JFrame {
 
         tUsername.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tUsername.setPreferredSize(new java.awt.Dimension(48, 31));
+        tUsername.addActionListener(this::tUsernameActionPerformed);
 
         tPassword.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         tPassword.setDragEnabled(true);
@@ -343,13 +344,17 @@ public class frameLogin extends javax.swing.JFrame {
                     "Login Gagal",
                     JOptionPane.WARNING_MESSAGE);
         }
-        tPassword.requestFocus();
     }//GEN-LAST:event_bLoginActionPerformed
 
     private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
         // TODO add your handling code here:
         bLogin.doClick();
     }//GEN-LAST:event_tPasswordActionPerformed
+
+    private void tUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tUsernameActionPerformed
+        // TODO add your handling code here:
+        tPassword.requestFocus();
+    }//GEN-LAST:event_tUsernameActionPerformed
 
     /**
      * @param args the command line arguments
