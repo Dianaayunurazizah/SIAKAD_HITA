@@ -12,7 +12,6 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-import models.modelWaliKelas;
 /**
  *
  * @author Acer
