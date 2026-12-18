@@ -367,6 +367,7 @@ public class frameAdmin extends javax.swing.JFrame {
     }
 
     private void setupMenuUser() {
+        btnArrowProfil.setFocusable(false);
         menuUser = new javax.swing.JPopupMenu();
         menuUser.setBorder(javax.swing.BorderFactory.createLineBorder(new Color(0xE5E7EB)));
 

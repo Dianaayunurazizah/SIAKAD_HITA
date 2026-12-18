@@ -150,7 +150,7 @@ public class panelKelas extends javax.swing.JPanel {
                 java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
 
                 popUpKelas pop = new popUpKelas(parent, true, k);
-                pop.setVisible(true);
+                custom.dialogGelap.tampilkanDialog(this, pop);
 
                 loadTabel();
                 break;
@@ -365,7 +365,7 @@ public class panelKelas extends javax.swing.JPanel {
         // TODO add your handling code here:
         java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         popUpKelas popUp = new popUpKelas(parent, true);
-        popUp.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, popUp);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 

@@ -91,7 +91,6 @@ public class popUpMapel extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
-        setPreferredSize(new java.awt.Dimension(490, 490));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
@@ -229,7 +228,7 @@ public class popUpMapel extends javax.swing.JDialog {
         jPanel4.setPreferredSize(new java.awt.Dimension(425, 100));
 
         lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 28)); // NOI18N
-        lblJudul.setText("Tambah Data Mata Pelajaran");
+        lblJudul.setText("Tambah Data Mapel");
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);

@@ -215,6 +215,48 @@ public class modelTahunAjaran {
 
         return daftar;
     }
+    
+    public List<modelTahunAjaran> tampilFilter(String semester, String status) {
+        List<modelTahunAjaran> daftar = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT * FROM tahun_ajaran WHERE 1=1");
+        List<String> param = new ArrayList<>();
+
+        if (semester != null && !semester.equals("Semua") && !semester.equals("null")) {
+            sql.append(" AND semester = ?");
+            param.add(semester.equalsIgnoreCase("Ganjil") ? "Ga" : "Ge");
+        }
+
+        if (status != null && !status.equals("Semua") && !status.equals("null")) {
+            sql.append(" AND status = ?");
+            param.add(status.equalsIgnoreCase("Aktif") ? "A" : "N");
+        }
+
+        sql.append(" ORDER BY nama_tahun DESC");
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < param.size(); i++) {
+                ps.setString(i + 1, param.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    daftar.add(new modelTahunAjaran(
+                            rs.getString("id_tahun"),
+                            rs.getString("nama_tahun"),
+                            rs.getString("semester"),
+                            rs.getString("status")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Gagal memfilter tahun ajaran: " + e.getMessage());
+        }
+
+        return daftar;
+    }
 
     public static String tahunAktif(Connection conn) throws SQLException {
         String sql = "SELECT id_tahun FROM tahun_ajaran WHERE status = 'A' LIMIT 1";

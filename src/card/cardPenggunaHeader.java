@@ -35,6 +35,9 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
     }
 
     void modif() {
+        btnProfilSaya.setFocusable(false);
+        btnUbahSandi.setFocusable(false);
+        btnLogout.setFocusable(false);
         btnProfilSaya.setIcon(new FlatSVGIcon("iconPanel/profilSaya.svg", 24, 24));
         btnUbahSandi.setIcon(new FlatSVGIcon("iconPanel/ubahSandi.svg", 24, 24));
         btnLogout.setIcon(new FlatSVGIcon("iconPanel/logout.svg", 24, 24));

@@ -163,13 +163,16 @@ public class panelKenaikan extends javax.swing.JPanel {
         int no = 1;
         for (DataSiswa s : daftarSiswa) {
             listIdSiswaTabel.add(s.getIdSiswa());
+            String keputusanAwal = "Perlu Ditinjau".equalsIgnoreCase(s.getRekomendasi())
+                    ? "Tinggal" : "Naik";
+            
             tm.addRow(new Object[]{
                 no++,
                 s.getNisn(),
                 s.getNamaSiswa(),
                 s.getKehadiran(),
                 s.getRekomendasi(),
-                "Naik"
+                keputusanAwal
             });
         }
         setupTabel();

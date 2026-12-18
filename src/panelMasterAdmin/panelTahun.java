@@ -5,26 +5,25 @@
 package panelMasterAdmin;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
-import com.formdev.flatlaf.ui.FlatLineBorder;
+
 import custom.dialogGelap;
-import java.awt.Color;
+
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Insets;
+
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-import models.modelPengguna;
+
 import models.modelTahunAjaran;
-import popUp.popUpPengguna;
+
 import popUp.popUpTahun;
 import renderer.aksiRenderer;
 import renderer.headerRenderer;
 import renderer.statusRenderer;
 import renderer.teksRenderer;
-
 
 /**
  *
@@ -40,27 +39,35 @@ public class panelTahun extends javax.swing.JPanel {
     public panelTahun() {
         initComponents();
         iconPanel();
-        loadTabel();
         radiusPanel();
+        isiComboFilter();
+        loadTabel();
         pasangKlikAksi();
     }
 
     public void iconPanel() {
-        iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
-
-        tCari.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 10));
-        tCari.setOpaque(false);
-        tCari.putClientProperty("JTextField.placeholderText", "Cari");
-
-        pCari.setBackground(Color.WHITE);
-        pCari.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 20));
-
         btnTambah.setIcon(new FlatSVGIcon("iconPanel/icon_tambah.svg", 20, 20));
 
     }
 
     public void radiusPanel() {
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
+    }
+
+    private void isiComboFilter() {
+        cSemester.removeAllItems();
+        cSemester.addItem("Semua");
+        cSemester.addItem("Ganjil");
+        cSemester.addItem("Genap");
+
+        cStatus.removeAllItems();
+        cStatus.addItem("Semua");
+        cStatus.addItem("Aktif");
+        cStatus.addItem("Nonaktif");
+        cStatus.setSelectedItem("Aktif"); // default tampil yang Aktif
+
+        cSemester.addActionListener(e -> loadTabel());
+        cStatus.addActionListener(e -> loadTabel());
     }
 
     public void loadTabel() { //LETAK MANGGIL SQL DATA DAN NAMA HEADER TABLE
@@ -76,8 +83,17 @@ public class panelTahun extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
 
-        daftarTahun = new modelTahunAjaran().tampilsemua(tCari.getText().trim());
+        String semester = String.valueOf(cSemester.getSelectedItem());
+        if (semester.equals("Semua") || semester.equals("null")) {
+            semester = null;
+        }
 
+        String status = String.valueOf(cStatus.getSelectedItem());
+        if (status.equals("Semua") || status.equals("null")) {
+            status = null;
+        }
+
+        daftarTahun = new modelTahunAjaran().tampilFilter(semester, status);
         int no = 1;
         for (modelTahunAjaran p : daftarTahun) {
             tabel.addRow(new Object[]{
@@ -162,7 +178,7 @@ public class panelTahun extends javax.swing.JPanel {
     }
 
     private void ubahData(String id) {
-        for (modelTahunAjaran p : new modelTahunAjaran().tampilsemua()) {
+        for (modelTahunAjaran p : daftarTahun) {
             if (p.getIdTahun().equals(id)) {
                 java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
                 popUpTahun dialog = new popUpTahun(parent, true);
@@ -189,12 +205,9 @@ public class panelTahun extends javax.swing.JPanel {
         panelUtama = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         pHeader = new javax.swing.JPanel();
-        pCari = new javax.swing.JPanel();
-        iconCari = new javax.swing.JLabel();
-        tCari = new javax.swing.JTextField();
         btnTambah = new javax.swing.JButton();
         jPanel10 = new javax.swing.JPanel();
-        cKelas = new javax.swing.JComboBox<>();
+        cSemester = new javax.swing.JComboBox<>();
         cStatus = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tTahun = new javax.swing.JTable();
@@ -240,26 +253,6 @@ public class panelTahun extends javax.swing.JPanel {
         pHeader.setBackground(new java.awt.Color(255, 255, 255));
         pHeader.setLayout(new java.awt.BorderLayout());
 
-        pCari.setBackground(new java.awt.Color(255, 255, 255));
-        pCari.setMaximumSize(new java.awt.Dimension(353, 100));
-        pCari.setMinimumSize(new java.awt.Dimension(353, 100));
-        pCari.setPreferredSize(new java.awt.Dimension(353, 100));
-        pCari.setLayout(new java.awt.BorderLayout());
-
-        iconCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        iconCari.setMaximumSize(new java.awt.Dimension(44, 37));
-        iconCari.setMinimumSize(new java.awt.Dimension(37, 37));
-        iconCari.setPreferredSize(new java.awt.Dimension(44, 37));
-        pCari.add(iconCari, java.awt.BorderLayout.LINE_START);
-
-        tCari.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tCari.setBorder(null);
-        tCari.setPreferredSize(new java.awt.Dimension(385, 49));
-        tCari.addActionListener(this::tCariActionPerformed);
-        pCari.add(tCari, java.awt.BorderLayout.CENTER);
-
-        pHeader.add(pCari, java.awt.BorderLayout.WEST);
-
         btnTambah.setBackground(new java.awt.Color(35, 127, 234));
         btnTambah.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         btnTambah.setForeground(new java.awt.Color(255, 255, 255));
@@ -275,11 +268,11 @@ public class panelTahun extends javax.swing.JPanel {
         jPanel10.setPreferredSize(new java.awt.Dimension(370, 49));
         jPanel10.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 16, 0));
 
-        cKelas.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cKelas.setForeground(new java.awt.Color(141, 143, 155));
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ganjil ", "Genap", " " }));
-        cKelas.setPreferredSize(new java.awt.Dimension(180, 49));
-        jPanel10.add(cKelas);
+        cSemester.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cSemester.setForeground(new java.awt.Color(141, 143, 155));
+        cSemester.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ganjil ", "Genap", " " }));
+        cSemester.setPreferredSize(new java.awt.Dimension(180, 49));
+        jPanel10.add(cSemester);
 
         cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cStatus.setForeground(new java.awt.Color(141, 143, 155));
@@ -340,11 +333,6 @@ public class panelTahun extends javax.swing.JPanel {
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
-    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
-        // TODO add your handling code here:
-        loadTabel();
-    }//GEN-LAST:event_tCariActionPerformed
-
     private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
         // TODO add your handling code here:
         loadTabel();
@@ -353,18 +341,15 @@ public class panelTahun extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTambah;
-    private javax.swing.JComboBox<String> cKelas;
+    private javax.swing.JComboBox<String> cSemester;
     private javax.swing.JComboBox<String> cStatus;
-    private javax.swing.JLabel iconCari;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lSelamatNama;
-    private javax.swing.JPanel pCari;
     private javax.swing.JPanel pHeader;
     private javax.swing.JPanel panelUtama;
-    private javax.swing.JTextField tCari;
     private javax.swing.JTable tTahun;
     // End of variables declaration//GEN-END:variables
 }

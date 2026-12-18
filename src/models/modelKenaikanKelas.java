@@ -21,6 +21,7 @@ public class modelKenaikanKelas {
 
     private static final int TINGKAT_AKHIR = 9;
     private static final int BATAS_KEHADIRAN = 75;
+    private static final int TARGET_PERTEMUAN = 16;
 
     private static final String SQL_TAHUN_ASAL
             = "SELECT id_tahun, nama_tahun FROM tahun_ajaran "
@@ -45,18 +46,26 @@ public class modelKenaikanKelas {
     // join ke absensi_jam lewat jadwal -> penugasan_guru sesuai tahun ajaran asal
     private static final String SQL_SISWA_KELAS
             = "SELECT s.id_siswa, s.nisn, s.nama_siswa, "
-            + "COALESCE(a.total_absen, 0) AS total_absen, "
-            + "COALESCE(a.total_hadir, 0) AS total_hadir "
+            + "COALESCE(am.total_mapel, 0) AS total_mapel, "
+            + "COALESCE(am.hadir_mapel, 0) AS hadir_mapel, "
+            + "COALESCE(ap.total_pagi, 0) AS total_pagi, "
+            + "COALESCE(ap.hadir_pagi, 0) AS hadir_pagi "
             + "FROM siswa s "
             + "LEFT JOIN ( "
-            + "    SELECT aj.id_siswa, COUNT(*) AS total_absen, "
-            + "           SUM(CASE WHEN aj.status = 'H' THEN 1 ELSE 0 END) AS total_hadir "
+            + "    SELECT aj.id_siswa, COUNT(*) AS total_mapel, "
+            + "           SUM(CASE WHEN aj.status = 'H' THEN 1 ELSE 0 END) AS hadir_mapel "
             + "    FROM absensi_jam aj "
             + "    JOIN jadwal j ON aj.id_jadwal = j.id_jadwal "
             + "    JOIN penugasan_guru pg ON j.id_penugasan = pg.id_penugasan "
             + "    WHERE pg.id_tahun = ? "
             + "    GROUP BY aj.id_siswa "
-            + ") a ON a.id_siswa = s.id_siswa "
+            + ") am ON am.id_siswa = s.id_siswa "
+            + "LEFT JOIN ( "
+            + "    SELECT id_siswa, COUNT(*) AS total_pagi, "
+            + "           SUM(CASE WHEN status = 'H' THEN 1 ELSE 0 END) AS hadir_pagi "
+            + "    FROM absensi_pagi "
+            + "    GROUP BY id_siswa "
+            + ") ap ON ap.id_siswa = s.id_siswa "
             + "WHERE s.id_kelas = ? AND s.status_siswa = 'A' "
             + "AND NOT EXISTS (SELECT 1 FROM riwayat_kelas r "
             + "WHERE r.id_siswa = s.id_siswa AND r.id_tahun = ?) "
@@ -168,17 +177,22 @@ public class modelKenaikanKelas {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    int total = rs.getInt("total_absen");
-                    int hadir = rs.getInt("total_hadir");
+                    int hadirMapel = rs.getInt("hadir_mapel");
+                    int hadirPagi = rs.getInt("hadir_pagi");
+
+                    int hadirSemua = hadirMapel + hadirPagi;
 
                     String teksKehadiran;
                     String rekomendasi;
-                    if (total == 0) {
-                        teksKehadiran = "-";
+                    if (hadirSemua == 0) {
+                        teksKehadiran = "0% (0/" + TARGET_PERTEMUAN + ")";
                         rekomendasi = "Perlu Ditinjau";
                     } else {
-                        int persen = (hadir * 100) / total;
-                        teksKehadiran = persen + "% (" + hadir + "/" + total + ")";
+                        int persen = (hadirSemua * 100) / TARGET_PERTEMUAN;
+                        if (persen > 100) {
+                            persen = 100; // jaga-jaga kalau input lebih dari 16
+                        }
+                        teksKehadiran = persen + "% (" + hadirSemua + "/" + TARGET_PERTEMUAN + ")";
                         rekomendasi = (persen >= BATAS_KEHADIRAN) ? "Memenuhi syarat" : "Perlu Ditinjau";
                     }
 

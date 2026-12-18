@@ -196,7 +196,7 @@ public class panelPenugasan extends javax.swing.JPanel {
                 java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
                 popUpPenugasan dialog = new popUpPenugasan(parent, true, p);
                 dialog.setLocationRelativeTo(parent);
-                dialog.setVisible(true);
+                custom.dialogGelap.tampilkanDialog(this, dialog);
                 loadTabel();
                 break;
             }
@@ -371,7 +371,7 @@ public class panelPenugasan extends javax.swing.JPanel {
         java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
         popUpPenugasan dialog = new popUpPenugasan(parent, true);
         dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
