@@ -167,7 +167,7 @@ private List<modelPengguna> daftarPengguna;
                     java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
                     popUpPengguna dialog = new popUpPengguna(parent, true,p);
                     dialog.setLocationRelativeTo(parent);
-                    dialog.setVisible(true);
+                    custom.dialogGelap.tampilkanDialog(this, dialog);
                     loadTabel();
                     break;
                 }
@@ -336,7 +336,7 @@ private List<modelPengguna> daftarPengguna;
         java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
         popUpPengguna dialog = new popUpPengguna(parent, true);
         dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 

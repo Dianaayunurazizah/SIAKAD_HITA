@@ -191,7 +191,7 @@ public class panelJadwal extends javax.swing.JPanel {
                 java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
                 popUpJadwal dialog = new popUpJadwal(parent, true, j);
                 dialog.setLocationRelativeTo(parent);
-                dialog.setVisible(true);
+                custom.dialogGelap.tampilkanDialog(this, dialog);
                 loadTabel();
                 break;
             }
@@ -451,8 +451,7 @@ public class panelJadwal extends javax.swing.JPanel {
         popUpJadwal dialog = new popUpJadwal(parent, true);
 
         dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
-
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 

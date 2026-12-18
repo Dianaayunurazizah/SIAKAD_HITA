@@ -324,9 +324,9 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
-        popUpAbsensiGuru p = new popUpAbsensiGuru(
+        popUpAbsensiGuru dialog = new popUpAbsensiGuru(
         (java.awt.Frame)SwingUtilities.getWindowAncestor(this), true);
-        p.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
 
@@ -364,7 +364,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
             popUpAbsensiGuru p = new popUpAbsensiGuru(
                     (java.awt.Frame) SwingUtilities.getWindowAncestor(this), true);
             p.siapkanUbah(a);
-            p.setVisible(true);
+            custom.dialogGelap.tampilkanDialog(this, p);
             loadTabel();
         } else {
             int pilih = JOptionPane.showConfirmDialog(this,
