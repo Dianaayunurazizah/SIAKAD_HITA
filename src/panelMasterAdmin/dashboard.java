@@ -62,6 +62,9 @@ public class dashboard extends javax.swing.JPanel {
         panelGrafik.add(grafik, BorderLayout.CENTER);
         panelGrafik.revalidate();
         panelGrafik.repaint();
+        
+        p.setLayout(new javax.swing.BoxLayout(p, javax.swing.BoxLayout.Y_AXIS));
+        tblAktivitas.setBorder(null);
         loadDashboard();
 
         panelInfo.add(Box.createVerticalStrut(16), 1);
@@ -214,17 +217,22 @@ public class dashboard extends javax.swing.JPanel {
         lblTahunAjaran.setText("Tahun Ajaran " + t.tahun);
         lblSemester.setText("Semester " + t.semester);
 
-        DefaultTableModel tm = new DefaultTableModel(
-                new Object[]{"Waktu", "Nama", "Peran", "Status"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int col) {
-                return false;
+        p.removeAll();
+        List<modelDashboard.LogAktivitas> daftar = model.getLogAktivitasHariIni(10);
+        if (daftar.isEmpty()) {
+            javax.swing.JLabel kosong = new javax.swing.JLabel("Belum ada aktivitas hari ini");
+            kosong.setFont(new java.awt.Font("Poppins", 0, 13));
+            kosong.setForeground(new java.awt.Color(148, 163, 184));
+            p.add(kosong);
+        } else {
+            for (modelDashboard.LogAktivitas log : daftar) {
+                p.add(new card.cardAktivitasDAdmin(
+                        log.namaPengguna, log.aksi, log.keterangan, log.waktu));
+                p.add(Box.createVerticalStrut(8));
             }
-        };
-
-        for (modelDashboard.Aktivitas a : model.getAktivitasTerbaru(8)) {
-            tm.addRow(new Object[]{a.waktu, a.nama, a.peran, a.status});
         }
+        p.revalidate();
+        p.repaint();
         grafik.setData(model.getRekapKehadiranMingguan());
         kalender.muat();
     }

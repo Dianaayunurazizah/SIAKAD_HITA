@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+
 /**
  *
  * @author ASUS
@@ -55,7 +56,7 @@ public class cardAktivitasDAdmin extends javax.swing.JPanel {
                 999
         ));
     }
-    
+
     public void setData(String namaPengguna, String aksi, String keterangan, Timestamp waktu) {
         String namaTampil = (namaPengguna == null || namaPengguna.isBlank()) ? "Sistem" : namaPengguna.trim();
         String aksiTampil = (aksi == null) ? "" : aksi.trim();
@@ -73,7 +74,7 @@ public class cardAktivitasDAdmin extends javax.swing.JPanel {
         } else if (key.contains("UBAH") || key.contains("UPDATE") || key.contains("EDIT")) {
             setAksen(new Color(254, 243, 199), new Color(245, 158, 11));  // Amber
             lblIcon.setIcon(new FlatSVGIcon("iconPanel/pencilAktivitas.svg", 20, 20));
-        } else if (key.contains("TAMBAH") || key.contains("INSERT") || key.contains("SIMPAN")) {
+        } else if (key.contains("TAMBAH") || key.contains("MENAMBAH") || key.contains("INSERT") || key.contains("SIMPAN")) {
             setAksen(new Color(220, 252, 231), new Color(34, 197, 94));   // Hijau
             lblIcon.setIcon(new FlatSVGIcon("iconPanel/addUserAktivitas.svg", 20, 20));
         } else {
@@ -92,6 +93,7 @@ public class cardAktivitasDAdmin extends javax.swing.JPanel {
         }
         return ldt.format(DateTimeFormatter.ofPattern("dd MMM, HH:mm", Locale.forLanguageTag("id-ID")));
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

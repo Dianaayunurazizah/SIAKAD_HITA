@@ -243,6 +243,36 @@ private static String gabung(String pemisah, String... bagian) {
     return "";   
     } 
         
+    public static class LogAktivitas {
+        public String namaPengguna, aksi, keterangan;
+        public Timestamp waktu;
     }
+
+    public List<LogAktivitas> getLogAktivitasHariIni(int limit) {
+        List<LogAktivitas> list = new ArrayList<>();
+        String sql = "SELECT nama_pengguna, aksi, waktu, keterangan "
+                + "FROM log_aktivitas "
+                + "WHERE DATE(waktu) = CURDATE() "
+                + "ORDER BY waktu DESC LIMIT ?";
+
+        try (Connection c = koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    LogAktivitas log = new LogAktivitas();
+                    log.namaPengguna = rs.getString("nama_pengguna");
+                    log.aksi = rs.getString("aksi");
+                    log.waktu = rs.getTimestamp("waktu");
+                    log.keterangan = rs.getString("keterangan");
+                    list.add(log);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+  }
 
 
