@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package models;
+
 import java.util.UUID;
 import config.koneksi;
 import java.sql.Connection;
@@ -18,8 +19,9 @@ import java.util.Set;
  *
  * @author Acer
  */
-public class modelAbsGuru extends modelAbsensi{
-private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
+public class modelAbsGuru extends modelAbsensi {
+
+    private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
 
     public modelAbsGuru(String idAbsensiGuru, String idGuru, String tanggal, String jamMasuk, String jamPulang, String status, String keterangan) {
         super(tanggal, status, keterangan);
@@ -66,6 +68,26 @@ private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
 
     @Override
     public boolean tambah() {
+        // tolak hari Minggu
+        try {
+            if (java.time.LocalDate.parse(tanggal).getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+                System.out.println("Gagal Menambahkan Data! Tanggal libur (Minggu)");
+                return false;
+            }
+        } catch (java.time.format.DateTimeParseException e) {
+            // format tanggal salah, biarkan lanjut
+        }
+
+        // tolak tanggal merah dari tabel pengaturan
+        try (Connection c = koneksi.getConnection(); PreparedStatement p = c.prepareStatement(
+                "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); ResultSet r = p.executeQuery()) {
+            if (r.next() && r.getString("nilai").contains(tanggal)) {
+                System.out.println("Gagal Menambahkan Data! Tanggal libur");
+                return false;
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal cek hari libur: " + e.getMessage());
+        }
         String sql = "INSERT INTO absensi_guru (id_absensi_guru, id_guru, tanggal, jam_masuk, jam_pulang, status, keterangan) VALUES (?,?,?,?,?,?,?)";
 
         try {
@@ -86,17 +108,17 @@ private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
         }
         return false;
     }
-    
-       @Override
-       public boolean ubah(){
+
+    @Override
+    public boolean ubah() {
         String sql = "UPDATE absensi_guru SET id_guru = ?, tanggal = ?, jam_masuk = ?, "
                 + "jam_pulang = ?, status = ?, keterangan = ? "
                 + "WHERE id_absensi_guru = ?";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-           
+
             ps.setString(1, idGuru);
             ps.setString(2, tanggal);
             ps.setString(3, kosongJadiNull(jamMasuk));
@@ -104,57 +126,58 @@ private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
             ps.setString(5, status);
             ps.setString(6, keterangan);
             ps.setString(7, idAbsensiGuru);
-            
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal Mengubah Data!"+e.getMessage());
+            System.out.println("Gagal Mengubah Data!" + e.getMessage());
         }
         return false;
     }
-        @Override
-        public boolean hapus(){
+
+    @Override
+    public boolean hapus() {
         String sql = "DELETE FROM absensi_guru WHERE id_absensi_guru= ?  ";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
             ps.setString(1, idAbsensiGuru);
-            
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal Menghapus Data!"+e.getMessage());
+            System.out.println("Gagal Menghapus Data!" + e.getMessage());
         }
         return false;
     }
-    
-         public List<modelAbsGuru> tampilSemua(){
-             List< modelAbsGuru> daftar = new ArrayList<>();
-             
-             String sql = "SELECT * FROM absensi_guru ORDER BY tanggal DESC, jam_masuk ASC";
-             
-             try {
-                 Connection conn = koneksi.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery();
-                 
-                 while (rs.next()) {
-                     modelAbsGuru absGuru = new modelAbsGuru(
-                             rs.getString("id_absensi_guru"),
-                             rs.getString("id_guru"),
-                             rs.getString("tanggal"),
-                             rs.getString("jam_masuk"),
-                             rs.getString("jam_pulang"),
-                             rs.getString("status"),
-                             rs.getString("keterangan")
-                     );
-                     daftar.add(absGuru);
-                 }
-             } catch (SQLException e) {
-                 System.out.println("Gagal menampilkan absensi guru!"+e.getMessage());
-             }
-             return daftar;
-         }
-         
+
+    public List<modelAbsGuru> tampilSemua() {
+        List< modelAbsGuru> daftar = new ArrayList<>();
+
+        String sql = "SELECT * FROM absensi_guru ORDER BY tanggal DESC, jam_masuk ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelAbsGuru absGuru = new modelAbsGuru(
+                        rs.getString("id_absensi_guru"),
+                        rs.getString("id_guru"),
+                        rs.getString("tanggal"),
+                        rs.getString("jam_masuk"),
+                        rs.getString("jam_pulang"),
+                        rs.getString("status"),
+                        rs.getString("keterangan")
+                );
+                daftar.add(absGuru);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan absensi guru!" + e.getMessage());
+        }
+        return daftar;
+    }
+
     public boolean absensiSudahAda() {
         String sql = "SELECT COUNT(*) FROM absensi_guru "
                 + "WHERE id_guru = ? AND tanggal =? AND id_absensi_guru <> ?";
@@ -176,8 +199,8 @@ private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
             System.out.println("Gagal cek absensi guru: " + e.getMessage());
         }
         return false;
-    }    
-    
+    }
+
 // Atribut hanya untuk tampilan di panel, tidak disimpan ke tabel absensi_guru
     private String namaGuru;
 
@@ -193,7 +216,7 @@ private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
 //ALTER TABLE guru 
 //ADD FULLTEXT INDEX idx_ft_nama_guru (nama_guru);  
     // Data untuk panel: sudah digabung dengan nama guru & nip_niy dan bisa difilter
-public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String status) {
+    public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String status) {
         List<modelAbsGuru> daftar = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
@@ -221,8 +244,7 @@ public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String statu
         }
         sql.append(" ORDER BY a.tanggal DESC, a.jam_masuk ASC, g.nama_guru ASC");
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < param.size(); i++) {
                 ps.setString(i + 1, param.get(i));
@@ -253,8 +275,7 @@ public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String statu
         Set<String> hasil = new HashSet<>();
         String sql = "SELECT id_guru FROM absensi_guru WHERE tanggal = ?";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, tanggal);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -269,6 +290,27 @@ public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String statu
 
     // Simpan banyak baris sekaligus. Kalau satu baris gagal, semuanya dibatalkan.
     public static boolean tambahBanyak(List<modelAbsGuru> daftar) {
+        if (daftar == null || daftar.isEmpty()) {
+            return false;
+        }
+        String tgl = daftar.get(0).tanggal;
+
+        try {
+            if (java.time.LocalDate.parse(tgl).getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+                return false;
+            }
+        } catch (java.time.format.DateTimeParseException e) {
+        }
+
+        try (Connection c = koneksi.getConnection(); PreparedStatement p = c.prepareStatement(
+                "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); ResultSet r = p.executeQuery()) {
+            if (r.next() && r.getString("nilai").contains(tgl)) {
+                return false;
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal cek hari libur: " + e.getMessage());
+        }
+
         String sql = "INSERT INTO absensi_guru (id_absensi_guru, id_guru, tanggal, "
                 + "jam_masuk, jam_pulang, status, keterangan) VALUES (?,?,?,?,?,?,?)";
 
@@ -314,5 +356,5 @@ public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String statu
                 e.printStackTrace();
             }
         }
-    } 
+    }
 }

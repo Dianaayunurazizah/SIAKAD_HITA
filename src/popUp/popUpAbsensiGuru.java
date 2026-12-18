@@ -534,6 +534,28 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
         // TODO add your handling code here:
         if (evt.getPropertyName().equals("date") && !modeUbah) {
+            // peringatan libur (hanya saat form sudah tampil, bukan saat konstruktor)
+            if (tTanggal.getDate() != null && isShowing()) {
+                String tgl = fDb.format(tTanggal.getDate());
+                boolean libur = java.time.LocalDate.parse(tgl).getDayOfWeek()
+                        == java.time.DayOfWeek.SUNDAY;
+
+                if (!libur) {
+                    try (java.sql.Connection c = config.koneksi.getConnection(); java.sql.PreparedStatement p = c.prepareStatement(
+                            "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); java.sql.ResultSet r = p.executeQuery()) {
+                        libur = r.next() && r.getString("nilai").contains(tgl);
+                    } catch (java.sql.SQLException e) {
+                        System.out.println("Gagal cek hari libur: " + e.getMessage());
+                    }
+                }
+
+                if (libur) {
+                    JOptionPane.showMessageDialog(this,
+                            "Tanggal tersebut adalah hari libur. Absensi tidak bisa ditambahkan.");
+                    tTanggal.setDate(null);   // tabel jadi kosong, user pilih tanggal lain
+                    return;
+                }
+            }
             loadTabel();
         }
     }//GEN-LAST:event_tTanggalPropertyChange
