@@ -133,7 +133,7 @@
                                       <Component id="jLabel5" min="-2" pref="427" max="-2" attributes="0"/>
                                       <Group type="103" alignment="0" groupAlignment="1" max="-2" attributes="0">
                                           <Component id="bLogin" alignment="0" pref="413" max="32767" attributes="0"/>
-                                          <Component id="jLabel1" alignment="0" max="32767" attributes="0"/>
+                                          <Component id="lblLupa" alignment="0" max="32767" attributes="0"/>
                                           <Component id="tPassword" alignment="0" max="32767" attributes="0"/>
                                           <Component id="tUsername" alignment="0" max="32767" attributes="0"/>
                                       </Group>
@@ -149,7 +149,7 @@
                                   <EmptySpace min="12" pref="12" max="-2" attributes="0"/>
                                   <Component id="tPassword" min="-2" pref="48" max="-2" attributes="0"/>
                                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
-                                  <Component id="jLabel1" min="-2" pref="34" max="-2" attributes="0"/>
+                                  <Component id="lblLupa" min="-2" pref="34" max="-2" attributes="0"/>
                                   <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
                                   <Component id="bLogin" min="-2" pref="48" max="-2" attributes="0"/>
                                   <EmptySpace pref="44" max="32767" attributes="0"/>
@@ -187,7 +187,7 @@
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="tPasswordActionPerformed"/>
                           </Events>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel1">
+                        <Component class="javax.swing.JLabel" name="lblLupa">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Poppins" size="12" style="0"/>
@@ -202,6 +202,9 @@
                               <Dimension value="[48, 22]"/>
                             </Property>
                           </Properties>
+                          <Events>
+                            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="lblLupaMouseClicked"/>
+                          </Events>
                         </Component>
                         <Component class="javax.swing.JButton" name="bLogin">
                           <Properties>
