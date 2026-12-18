@@ -18,17 +18,15 @@ import java.util.Set;
  *
  * @author Acer
  */
-public class modelAbsGuru {
- private String idAbsensiGuru, idGuru, tanggal, jamMasuk, jamPulang, status, keterangan;
+public class modelAbsGuru extends modelAbsensi{
+private String idAbsensiGuru, idGuru, jamMasuk, jamPulang;
 
     public modelAbsGuru(String idAbsensiGuru, String idGuru, String tanggal, String jamMasuk, String jamPulang, String status, String keterangan) {
+        super(tanggal, status, keterangan);
         this.idAbsensiGuru = idAbsensiGuru;
         this.idGuru = idGuru;
-        this.tanggal = tanggal;
         this.jamMasuk = jamMasuk;
         this.jamPulang = jamPulang;
-        this.status = status;
-        this.keterangan = keterangan;
     }
 
     public modelAbsGuru() {
@@ -50,14 +48,6 @@ public class modelAbsGuru {
         this.idGuru = idGuru;
     }
 
-    public String getTanggal() {
-        return tanggal;
-    }
-
-    public void setTanggal(String tanggal) {
-        this.tanggal = tanggal;
-    }
-
     public String getJamMasuk() {
         return jamMasuk;
     }
@@ -74,33 +64,14 @@ public class modelAbsGuru {
         this.jamPulang = jamPulang;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getKeterangan() {
-        return keterangan;
-    }
-
-    public void setKeterangan(String keterangan) {
-        this.keterangan = keterangan;
-    }
- // String Kosong jadi null supaya kolom TIME tidak ERROR
- private String kosongJadiNull(String s){
-     return (s == null || s.trim().isEmpty()) ? null : s.trim();
- }
- 
- public boolean tambah(){
+    @Override
+    public boolean tambah() {
         String sql = "INSERT INTO absensi_guru (id_absensi_guru, id_guru, tanggal, jam_masuk, jam_pulang, status, keterangan) VALUES (?,?,?,?,?,?,?)";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
             ps.setString(1, idAbsensiGuru);
             ps.setString(2, idGuru);
             ps.setString(3, tanggal);
@@ -108,15 +79,15 @@ public class modelAbsGuru {
             ps.setString(5, kosongJadiNull(jamPulang));
             ps.setString(6, status);
             ps.setString(7, keterangan);
-           
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal Menambahkan Data!"+e.getMessage());
+            System.out.println("Gagal Menambahkan Data!" + e.getMessage());
         }
         return false;
     }
     
-    
+       @Override
        public boolean ubah(){
         String sql = "UPDATE absensi_guru SET id_guru = ?, tanggal = ?, jam_masuk = ?, "
                 + "jam_pulang = ?, status = ?, keterangan = ? "
@@ -140,8 +111,8 @@ public class modelAbsGuru {
         }
         return false;
     }
-       
-         public boolean hapus(){
+        @Override
+        public boolean hapus(){
         String sql = "DELETE FROM absensi_guru WHERE id_absensi_guru= ?  ";
         try {
             Connection conn = koneksi.getConnection();
@@ -275,44 +246,6 @@ public List<modelAbsGuru> tampilFilter(String kata, String tanggal, String statu
             System.out.println("Gagal menampilkan absensi guru! " + e.getMessage());
         }
         return daftar;
-    }
-    
-// teks di GUI menjadi kode di database
-    public static String kodeStatus(String label) {
-        if (label == null) {
-            return "H";
-        }
-        switch (label.trim()) {
-            case "Hadir":
-                return "H";
-            case "Izin":
-                return "I";
-            case "Sakit":
-                return "S";
-            case "Alpa":
-                return "A";
-            default:
-                return "H";
-        }
-    }
-
-// kode di database menjadi teks di GUI
-    public static String labelStatus(String kode) {
-        if (kode == null) {
-            return "";
-        }
-        switch (kode.trim()) {
-            case "H":
-                return "Hadir";
-            case "I":
-                return "Izin";
-            case "S":
-                return "Sakit";
-            case "A":
-                return "Alpa";
-            default:
-                return kode;
-        }
     }
 
     // id guru yang sudah punya absensi pada tanggal tertentu (yyyy-MM-dd)
