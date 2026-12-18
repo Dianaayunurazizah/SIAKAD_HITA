@@ -25,12 +25,12 @@ public class rekomendasiRenderer extends badgeRenderer{
     
     @Override
     protected Color latar(String teks) {
-        return perluDitinjau(teks) ?  new Color(0xFFF3C4) : new Color(0xd5f5e3);
+        return perluDitinjau(teks) ? new Color(0xFEF3C7) : new Color(0xDCFCE7);
     }
-    
+
     @Override
     protected Color huruf(String teks) {
-        return perluDitinjau(teks) ? new Color(0x9A6B00) : new Color(0x2E8B57);
+        return perluDitinjau(teks) ? new Color(0xB45309) : new Color(0x15803D);
     }
     
     @Override

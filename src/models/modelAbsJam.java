@@ -17,7 +17,7 @@ import java.util.UUID;
  *
  * @author Acer
  */
-public class modelAbsJam {
+public class modelAbsJam extends modelAbsensi{
 
     private boolean sudahDiabsen;
 
@@ -29,7 +29,7 @@ public class modelAbsJam {
         this.sudahDiabsen = sudahDiabsen;
     }
 
-    private String idAbsensiJam, tanggal, status, keterangan, idSiswa, idJadwal;
+    private String idAbsensiJam, idSiswa, idJadwal;
     private String nisn, namaSiswa, hari, idKelas, namaKelas, namaMapel, namaGuru;
     private String jamMulai, jamSelesai;
     private int totalSiswa, totalHadir, totalIzin, totalSakit, totalAlpa;
@@ -38,10 +38,8 @@ public class modelAbsJam {
     }
 
     public modelAbsJam(String idAbsensiJam, String tanggal, String status, String keterangan, String idSiswa, String idJadwal) {
+        super(tanggal, status, keterangan);
         this.idAbsensiJam = idAbsensiJam;
-        this.tanggal = tanggal;
-        this.status = status;
-        this.keterangan = keterangan;
         this.idSiswa = idSiswa;
         this.idJadwal = idJadwal;
     }
@@ -52,30 +50,6 @@ public class modelAbsJam {
 
     public void setIdAbsensiJam() {
         this.idAbsensiJam = UUID.randomUUID().toString();
-    }
-
-    public String getTanggal() {
-        return tanggal;
-    }
-
-    public void setTanggal(String tanggal) {
-        this.tanggal = tanggal;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getKeterangan() {
-        return keterangan;
-    }
-
-    public void setKeterangan(String keterangan) {
-        this.keterangan = keterangan;
     }
 
     public String getIdSiswa() {
@@ -206,6 +180,7 @@ public class modelAbsJam {
         this.totalAlpa = totalAlpa;
     }
 
+    @Override
     public boolean tambah() {
         String sql = "INSERT INTO absensi_jam "
                 + "(id_absensi_jam, tanggal, status, keterangan, id_siswa, id_jadwal) "
@@ -226,6 +201,7 @@ public class modelAbsJam {
         return false;
     }
 
+    @Override
     public boolean ubah() {
         String sql = "UPDATE absensi_jam SET tanggal = ?, status = ?, keterangan = ?, id_siswa = ?, id_jadwal = ? "
                 + "WHERE id_absensi_jam = ?";
@@ -248,6 +224,7 @@ public class modelAbsJam {
         return false;
     }
 
+    @Override
     public boolean hapus() {
         String sql = "DELETE FROM absensi_jam WHERE id_absensi_jam = ?  ";
         try {

@@ -21,17 +21,19 @@ import models.modelJadwal;
 import renderer.statusAbsensiCell;
 import renderer.statusAbsensi;
 import renderer.statusAbsensiMapel;
+
 /**
  *
  * @author ASUS
  */
 public class popUpAbsensiMapel extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpAbsensiMapel.class.getName());
     private List<modelJadwal> listJadwal;
     private List<modelAbsJam> listSiswa;
     private Mode modeAktif = Mode.TAMBAH;
     private boolean berhasil = false;
+
     /**
      * Creates new form popUpAbsensiMapel
      */
@@ -43,54 +45,61 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         setupTabel();
         loadJadwal();
         setMode(Mode.TAMBAH);
-        panelBtn.add(Box.createHorizontalStrut(12),1);
-        panelBtn.add(Box.createHorizontalStrut(12),3);
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
-    
+
     public void iconPanel() {
         tTanggal.setIcon(new FlatSVGIcon("iconPanel/icon_Tanggal.svg", 18, 18));
         lblIcon.setIcon(new FlatSVGIcon("iconPanel/icon_Informasi.svg", 20, 20));
     }
-    
+
     private void aturTanggal() {
-         tTanggal.setBorder(new FlatLineBorder(
-                  new java.awt.Insets(0, 12, 0, 8),
-                  new java.awt.Color(0xA0A0A0), 1, 20));
-         javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
-         editor.setOpaque(false);
-         editor.setBorder(null);
-         tTanggal.getCalendarButton().setBorder(null);
-         tTanggal.getCalendarButton().setContentAreaFilled(false);
-         tTanggal.getCalendarButton().setOpaque(false);
+        tTanggal.setBorder(new FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 8),
+                new java.awt.Color(0xA0A0A0), 1, 20));
+        javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+        editor.setOpaque(false);
+        editor.setBorder(null);
+        tTanggal.getCalendarButton().setBorder(null);
+        tTanggal.getCalendarButton().setContentAreaFilled(false);
+        tTanggal.getCalendarButton().setOpaque(false);
     }
-    
+
     public void setupTabel() {
         DefaultTableModel model = new DefaultTableModel(new Object[]{"Nama Siswa", "Status", "Keterangan"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            if (column == 1) return true;
-            if (column == 2) return perluKeterangan(getValueAt(row, 1));
-            return false;
-        }
-
-        @Override
-        public void setValueAt(Object nilai, int row, int column) {
-            super.setValueAt(nilai, row, column);
-            // status diganti ke Hadir/Alpa: keterangan dikosongkan
-            if (column == 1 && !perluKeterangan(nilai)) {
-                super.setValueAt("", row, 2);
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                if (column == 1) {
+                    return true;
+                }
+                if (column == 2) {
+                    return perluKeterangan(getValueAt(row, 1));
+                }
+                return false;
             }
-        }
-    };
-    tableAbsMapel.setModel(model);
 
-    tableAbsMapel.setRowHeight(52);
-    tableAbsMapel.setFont(new java.awt.Font("Poppins", java.awt.Font.PLAIN, 16));
-    tableAbsMapel.setFillsViewportHeight(true);
-    tableAbsMapel.setGridColor(new java.awt.Color(245, 247, 250));
-    tableAbsMapel.setIntercellSpacing(new java.awt.Dimension(0, 1));
-    tableAbsMapel.setShowHorizontalLines(true);
-    tableAbsMapel.setSelectionBackground(java.awt.Color.WHITE);
+            @Override
+            public void setValueAt(Object nilai, int row, int column) {
+                super.setValueAt(nilai, row, column);
+                // status diganti ke Hadir/Alpa: keterangan dikosongkan
+                if (column == 1 && !perluKeterangan(nilai)) {
+                    super.setValueAt("", row, 2);
+                }
+                if (column == 1) {
+                    tableAbsMapel.repaint(); //untuk berikan tulisan berikan keterangan disini
+                }
+            }
+        };
+        tableAbsMapel.setModel(model);
+
+        tableAbsMapel.setRowHeight(52);
+        tableAbsMapel.setFont(new java.awt.Font("Poppins", java.awt.Font.PLAIN, 16));
+        tableAbsMapel.setFillsViewportHeight(true);
+        tableAbsMapel.setGridColor(new java.awt.Color(245, 247, 250));
+        tableAbsMapel.setIntercellSpacing(new java.awt.Dimension(0, 1));
+        tableAbsMapel.setShowHorizontalLines(true);
+        tableAbsMapel.setSelectionBackground(java.awt.Color.WHITE);
 
         javax.swing.table.TableColumnModel kolom = tableAbsMapel.getColumnModel();
         kolom.getColumn(0).setPreferredWidth(300);
@@ -99,54 +108,66 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         kolom.getColumn(1).setMaxWidth(360);
         for (int i = 0; i < 3; i++) {
             kolom.getColumn(i).setResizable(false);
+        }
+
+        renderer.teksRenderer teks = new renderer.teksRenderer();
+        kolom.getColumn(0).setCellRenderer(teks);
+        kolom.getColumn(2).setCellRenderer(teks);
+        kolom.getColumn(1).setCellRenderer(new renderer.statusAbsensiMapel());
+        kolom.getColumn(1).setCellEditor(new renderer.statusAbsensiMapel());
+        kolom.getColumn(2).setCellRenderer(new renderer.KeteranganRenderer(1));
+        kolom.getColumn(2).setCellEditor(new renderer.KeteranganEditor());
+
+        tableAbsMapel.getTableHeader().setDefaultRenderer(new renderer.headerRenderer(-1));
+        tableAbsMapel.getTableHeader().setReorderingAllowed(false);
+        tableAbsMapel.getTableHeader().setResizingAllowed(false);
     }
 
-    renderer.teksRenderer teks = new renderer.teksRenderer();
-    kolom.getColumn(0).setCellRenderer(teks);
-    kolom.getColumn(2).setCellRenderer(teks);
-    kolom.getColumn(1).setCellRenderer(new renderer.statusAbsensiMapel());
-    kolom.getColumn(1).setCellEditor(new renderer.statusAbsensiMapel());
-
-    tableAbsMapel.getTableHeader().setDefaultRenderer(new renderer.headerRenderer(-1));
-    tableAbsMapel.getTableHeader().setReorderingAllowed(false);
-    tableAbsMapel.getTableHeader().setResizingAllowed(false);
-}
-    
     // keterangan hanya untuk Izin dan Sakit
     private boolean perluKeterangan(Object status) {
         return status == statusAbsensi.IZIN || status == statusAbsensi.SAKIT;
     }
-    
-    private void loadJadwal(){
+
+    private void loadJadwal() {
         cJadwal.removeAllItems();
         listJadwal = new modelJadwal().tampilSemua();
-        for (modelJadwal j :  listJadwal) {
-            cJadwal.addItem(j.getHari() + " | jam " + j.getNamaKelas() + " - " + j.getNamaMapel() );
+        for (modelJadwal j : listJadwal) {
+            cJadwal.addItem(j.getHari() + " | jam " + j.getNamaKelas() + " - " + j.getNamaMapel());
         }
     }
-    
+
     private statusAbsensi keEnumStatus(String kode) {
-        if (kode == null) return statusAbsensi.HADIR;
+        if (kode == null) {
+            return statusAbsensi.HADIR;
+        }
         switch (kode.toUpperCase()) {
-            case "I": return statusAbsensi.IZIN;
-            case "S": return statusAbsensi.SAKIT;
-            case "A": return statusAbsensi.ALPA;
-            default:  return statusAbsensi.HADIR;
+            case "I":
+                return statusAbsensi.IZIN;
+            case "S":
+                return statusAbsensi.SAKIT;
+            case "A":
+                return statusAbsensi.ALPA;
+            default:
+                return statusAbsensi.HADIR;
         }
     }
-    
+
     private String keKodeStatus(Object nilaiTabel) {
         if (nilaiTabel instanceof statusAbsensi) {
             switch ((statusAbsensi) nilaiTabel) {
-                case IZIN:  return "I";
-                case SAKIT: return "S";
-                case ALPA:  return "A";
-                default:    return "H";
+                case IZIN:
+                    return "I";
+                case SAKIT:
+                    return "S";
+                case ALPA:
+                    return "A";
+                default:
+                    return "H";
             }
         }
         return "H";
     }
-    
+
     private String keteranganBaris(int baris) {
         Object v = tableAbsMapel.getValueAt(baris, 2);
         return v == null ? "" : v.toString().trim();
@@ -155,7 +176,9 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
     private void isiTabelSiswa() {
         DefaultTableModel model = (DefaultTableModel) tableAbsMapel.getModel();
         model.setRowCount(0);
-        if (listSiswa == null) return;
+        if (listSiswa == null) {
+            return;
+        }
 
         for (modelAbsJam s : listSiswa) {
             model.addRow(new Object[]{
@@ -209,6 +232,7 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         }
         isiTabelSiswa();
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -484,7 +508,9 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, "Tanggal dan daftar siswa wajib diisi!");
             return;
         }
-        if (tableAbsMapel.isEditing()) tableAbsMapel.getCellEditor().stopCellEditing();
+        if (tableAbsMapel.isEditing()) {
+            tableAbsMapel.getCellEditor().stopCellEditing();
+        }
 
         String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
         String idJadwal = listJadwal.get(cJadwal.getSelectedIndex()).getIdJadwal();
@@ -499,8 +525,9 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
             aj.setIdSiswa(listSiswa.get(i).getIdSiswa());
             aj.setIdJadwal(idJadwal);
 
-            if (!aj.tambah())
+            if (!aj.tambah()) {
                 simpan = false;
+            }
         }
 
         if (simpan) {
@@ -514,8 +541,12 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-        if (listSiswa == null || listSiswa.isEmpty()) return;
-        if (tableAbsMapel.isEditing()) tableAbsMapel.getCellEditor().stopCellEditing();
+        if (listSiswa == null || listSiswa.isEmpty()) {
+            return;
+        }
+        if (tableAbsMapel.isEditing()) {
+            tableAbsMapel.getCellEditor().stopCellEditing();
+        }
 
         String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
         boolean simpan = true;

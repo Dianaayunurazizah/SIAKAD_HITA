@@ -48,17 +48,18 @@ public class SegmentToggle extends JPanel {
         Rectangle b = pill();
         Shape bentuk = new RoundRectangle2D.Float(b.x, b.y, b.width, b.height, R, R);
  
-        g2.setColor(Color.WHITE);
+        // Latar track non-aktif
+        g2.setColor(new Color(0xF1F5F9));
         g2.fill(bentuk);
 
         g2.setClip(bentuk);
         boolean naik = NAIK.equals(nilai);
-        g2.setColor(naik ? new Color(0x2E8B57) : new Color(0xE74C3C));
+        g2.setColor(naik ? new Color(0x16A34A) : new Color(0xE11D48));
         if (naik) g2.fillRect(b.x, b.y, W / 2, H);
         else g2.fillRect(b.x + W / 2, b.y, W / 2, H);
         g2.setClip(null);
 
-        g2.setColor(new Color(0xD1D5DB));
+        g2.setColor(new Color(0xCBD5E1));
         g2.draw(bentuk);
         g2.drawLine(b.x + W / 2, b.y, b.x + W / 2, b.y + H);
 
@@ -70,7 +71,7 @@ public class SegmentToggle extends JPanel {
     }
 
     private void gambarTeks(Graphics2D g2, FontMetrics fm, String s, int x0, int y, boolean aktif) {
-        g2.setColor(aktif ? Color.WHITE : new Color(0x6B7280));
+        g2.setColor(aktif ? Color.WHITE : new Color(0x64748B));
         g2.drawString(s, x0 + (W / 2 - fm.stringWidth(s)) / 2, y);
     }
 }    

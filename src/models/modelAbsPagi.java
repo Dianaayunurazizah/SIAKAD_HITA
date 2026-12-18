@@ -20,9 +20,9 @@ import javax.swing.JOptionPane;
  *
  * @author Acer
  */
-public class modelAbsPagi {
+public class modelAbsPagi extends modelAbsensi{
 
-    private String idAbsensiPagi, tanggal, jamAbsensi, status, metode, keterangan, idSiswa;
+    private String idAbsensiPagi, jamAbsensi, metode, idSiswa;
     private String namaSiswa, nisn, namaKelas;
 
     private static final String EXPR_TINGKAT_ROMAWI =
@@ -42,12 +42,10 @@ public class modelAbsPagi {
     }
 
     public modelAbsPagi(String idAbsensiPagi, String tanggal, String jamAbsensi, String status, String metode, String keterangan, String idSiswa, String namaSiswa, String nisn, String namaKelas) {
+        super(tanggal, status, keterangan);
         this.idAbsensiPagi = idAbsensiPagi;
-        this.tanggal = tanggal;
         this.jamAbsensi = jamAbsensi;
-        this.status = status;
         this.metode = metode;
-        this.keterangan = keterangan;
         this.idSiswa = idSiswa;
         this.namaSiswa = namaSiswa;
         this.nisn = nisn;
@@ -62,13 +60,6 @@ public class modelAbsPagi {
         this.idAbsensiPagi = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
-    public String getTanggal() {
-        return tanggal;
-    }
-
-    public void setTanggal(String tanggal) {
-        this.tanggal = tanggal;
-    }
 
     public String getJamAbsensi() {
         return jamAbsensi;
@@ -78,28 +69,12 @@ public class modelAbsPagi {
         this.jamAbsensi = jamAbsensi;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
     public String getMetode() {
         return metode;
     }
 
     public void setMetode(String metode) {
         this.metode = metode;
-    }
-
-    public String getKeterangan() {
-        return keterangan;
-    }
-
-    public void setKeterangan(String keterangan) {
-        this.keterangan = keterangan;
     }
 
     public String getIdSiswa() {
@@ -134,6 +109,7 @@ public class modelAbsPagi {
         this.namaKelas = namaKelas;
     }
 
+    @Override
     public boolean tambah() {
         String sql = "INSERT INTO absensi_pagi (id_absensi_pagi, id_siswa, tanggal, jam_absensi, status, metode, keterangan) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -159,6 +135,7 @@ public class modelAbsPagi {
         return false;
     }
 
+    @Override
     public boolean ubah() {
         String sql = "UPDATE absensi_pagi SET id_siswa = ?, tanggal = ?, jam_absensi = ?, status = ?, metode = ?, keterangan = ? "
                 + "WHERE id_absensi_pagi = ?";
@@ -182,6 +159,7 @@ public class modelAbsPagi {
         return false;
     }
 
+    @Override
     public boolean hapus() {
         String sql = "DELETE FROM absensi_pagi WHERE id_absensi_pagi = ?";
 

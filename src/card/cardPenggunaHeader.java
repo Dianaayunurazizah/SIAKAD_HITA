@@ -42,22 +42,22 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         btnProfilSaya.putClientProperty("FlatLaf.style", "arc: 15");
         btnUbahSandi.putClientProperty("FlatLaf.style", "arc: 15");
         btnLogout.putClientProperty("FlatLaf.style", "arc: 15");
-        pFotoProfil.putClientProperty("FlatLaf.style", "arc: 100");
+        pFotoProfil.putClientProperty("FlatLaf.style", "arc: 150");
     }
 
     void tampilProfil() {
-        if (Session.namaPengguna != null) {
-            lUsername.setText(Session.namaPengguna);
-            lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
+    if (Session.namaPengguna != null) {
+        lUsername.setText(Session.namaPengguna);
+        lRole.setText("A".equals(Session.role) ? "Admin" : "G".equals(Session.role) ? "Guru" : "Siswa");
 
-            if (Session.fotoProfil != null && !"default.jpg".equalsIgnoreCase(Session.fotoProfil)) {
-                helper.foto.previewBulat(lFotoProfil, Session.fotoProfil, 64);
-            } else {
-                lFotoProfil.setIcon(null);
-                lFotoProfil.setText("");
-            }
-        }
+        lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+                Session.role,
+                Session.namaPengguna,
+                Session.fotoProfil,
+                64
+        ));
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -98,26 +98,16 @@ public class cardPenggunaHeader extends javax.swing.JPanel {
         jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 1, 12, 1));
         jPanel4.setLayout(new java.awt.BorderLayout(16, 0));
 
-        pFotoProfil.setMaximumSize(new java.awt.Dimension(64, 64));
-        pFotoProfil.setMinimumSize(new java.awt.Dimension(64, 64));
-        pFotoProfil.setPreferredSize(new java.awt.Dimension(64, 64));
+        pFotoProfil.setMaximumSize(new java.awt.Dimension(64, 57));
+        pFotoProfil.setMinimumSize(new java.awt.Dimension(64, 57));
+        pFotoProfil.setOpaque(false);
+        pFotoProfil.setPreferredSize(new java.awt.Dimension(64, 57));
+        pFotoProfil.setLayout(new java.awt.BorderLayout());
 
-        lFotoProfil.setMaximumSize(new java.awt.Dimension(64, 64));
-        lFotoProfil.setMinimumSize(new java.awt.Dimension(64, 64));
-        lFotoProfil.setPreferredSize(new java.awt.Dimension(64, 64));
-
-        javax.swing.GroupLayout pFotoProfilLayout = new javax.swing.GroupLayout(pFotoProfil);
-        pFotoProfil.setLayout(pFotoProfilLayout);
-        pFotoProfilLayout.setHorizontalGroup(
-            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lFotoProfil, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-        );
-        pFotoProfilLayout.setVerticalGroup(
-            pFotoProfilLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pFotoProfilLayout.createSequentialGroup()
-                .addComponent(lFotoProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.add(lFotoProfil, java.awt.BorderLayout.CENTER);
 
         jPanel4.add(pFotoProfil, java.awt.BorderLayout.LINE_START);
 

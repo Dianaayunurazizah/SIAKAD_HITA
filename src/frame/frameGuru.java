@@ -46,6 +46,8 @@ public class frameGuru extends javax.swing.JFrame {
      */
     public frameGuru() {
         initComponents();
+        setLocationRelativeTo(null);
+        tampilProfil();
         
         panelSidebar();
         setupGarisSidebar();    
@@ -54,6 +56,7 @@ public class frameGuru extends javax.swing.JFrame {
         
         panelUser.add(Box.createHorizontalStrut(12), 1);
         panelUser.add(Box.createHorizontalStrut(8), 3);
+        
     }
 
     private void panelSidebar() {
@@ -250,6 +253,18 @@ public class frameGuru extends javax.swing.JFrame {
         t.start();
     }
     
+    private void tampilProfil() {
+    if (models.Session.namaPengguna == null) return;
+
+    lUsername.setText(models.Session.namaPengguna);
+    lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+            models.Session.role,
+            models.Session.namaPengguna,
+            models.Session.fotoProfil,
+            56
+    ));
+}
+    
     
     
     /**
@@ -287,12 +302,15 @@ public class frameGuru extends javax.swing.JFrame {
         iconGaris = new javax.swing.JLabel();
         panelUser = new javax.swing.JPanel();
         pFotoProfil = new javax.swing.JPanel();
+        lFotoProfil = new javax.swing.JLabel();
         lUsername = new javax.swing.JLabel();
         btnArrowProfil = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setMinimumSize(new java.awt.Dimension(1347, 765));
+        setPreferredSize(new java.awt.Dimension(1347, 765));
 
         scrollSidebar.setInheritsPopupMenu(true);
         scrollSidebar.setMaximumSize(new java.awt.Dimension(256, 32767));
@@ -483,9 +501,16 @@ public class frameGuru extends javax.swing.JFrame {
         panelUser.setLayout(new javax.swing.BoxLayout(panelUser, javax.swing.BoxLayout.X_AXIS));
 
         pFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
-        pFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
-        pFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.setOpaque(false);
+        pFotoProfil.setLayout(new java.awt.BorderLayout());
+
+        lFotoProfil.setMaximumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setMinimumSize(new java.awt.Dimension(56, 56));
+        lFotoProfil.setPreferredSize(new java.awt.Dimension(56, 56));
+        pFotoProfil.add(lFotoProfil, java.awt.BorderLayout.CENTER);
+
         panelUser.add(pFotoProfil);
+        pFotoProfil.getAccessibleContext().setAccessibleName("");
 
         lUsername.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
         lUsername.setText("nama yang login");
@@ -594,6 +619,7 @@ public class frameGuru extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JLabel lFotoProfil;
     private javax.swing.JLabel lUsername;
     private javax.swing.JPanel pFotoProfil;
     private javax.swing.JPanel panelHeader;

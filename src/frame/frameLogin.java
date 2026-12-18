@@ -22,7 +22,7 @@ import models.modelPengguna;
  * @author ASUS
  */
 public class frameLogin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frameLogin.class.getName());
 
     /**
@@ -32,60 +32,107 @@ public class frameLogin extends javax.swing.JFrame {
         initComponents();
         gayaLogin();
     }
-    
-    private void gayaLogin(){
-        setLocationRelativeTo(null);
-        jPanel2.setBorder(new panelRound(28,10,24));
-        tUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Username");
-        tUsername.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_orang.svg", 24,24),12));
-        tUsername.putClientProperty(FlatClientProperties.STYLE, "iconTextGap: 12");
+
+    private void gayaLogin() {
+        // FlatLaf styling (wajib di kode, tidak ada di Properties)
+        tUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Username / NIP");
+        tUsername.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+                berijarak(new FlatSVGIcon("iconPanel/icon_orang.svg", 18, 18), 10));
+        tUsername.putClientProperty(FlatClientProperties.STYLE,
+                "arc: 12; iconTextGap: 8; focusedBorderColor: #2C5ED7; focusWidth: 2; focusColor: #DFEAF9");
+
         tPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Kata Sandi");
-        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, berijarak(new FlatSVGIcon("iconPanel/icon_kunci.svg", 24,24),12));
-        tPassword.putClientProperty(FlatClientProperties.STYLE, "iconTextGap: 12");
-        
+        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+                berijarak(new FlatSVGIcon("iconPanel/icon_kunci.svg", 18, 18), 10));
+        tPassword.putClientProperty(FlatClientProperties.STYLE,
+                "arc: 12; iconTextGap: 8; focusedBorderColor: #2C5ED7; focusWidth: 2; focusColor: #DFEAF9");
         pasangMata();
+
+        bLogin.putClientProperty(FlatClientProperties.STYLE, "arc: 12; borderWidth: 0; focusWidth: 0");
+
+        // Transparan
+        jPanel1.setOpaque(false);
+        jPanel2.setOpaque(false);
+        jPanel2.setBorder(null);
+
+        // Bungkus kartu + latar
+        renderer.PanelKartuLogin kartu = new renderer.PanelKartuLogin();
+        kartu.add(jPanel1, BorderLayout.CENTER);
+
+        renderer.PanelLatarLogin latar = new renderer.PanelLatarLogin();
+        latar.add(kartu);
+
+        setContentPane(latar);
+//        setSize(1280, 720);
+        setLocationRelativeTo(null);
+        revalidate();
+        repaint();
     }
-    
-    private Icon berijarak(Icon ikon, int kiri) {
-        return new Icon() {
-            @Override public int getIconWidth() { return ikon.getIconWidth() + kiri; }
-            @Override public int getIconHeight() { return ikon.getIconHeight(); }
-            @Override public void paintIcon(Component c, Graphics g, int x, int y) {
-                ikon.paintIcon(c,g,x+kiri,y);
-            }
-        };
-    }
-    
+
     private void pasangMata() {
         javax.swing.JToggleButton bMata = new javax.swing.JToggleButton(
-        berijarakkanan(new FlatSVGIcon("iconPanel/mata_tertutup.svg", 24,24), 12));
-        bMata.setSelectedIcon(berijarakkanan(new FlatSVGIcon("iconPanel/mata_terbuka.svg",24,24), 12));
+                "Tampilkan", new FlatSVGIcon("iconPanel/mata_tertutup.svg", 17, 17));
+        bMata.setSelectedIcon(new FlatSVGIcon("iconPanel/mata_terbuka.svg", 17, 17));
+        bMata.setIconTextGap(6);
+        bMata.setFont(tPassword.getFont().deriveFont(12f));
+        bMata.setForeground(new Color(0x64748B));
         bMata.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
         bMata.setFocusable(false);
         bMata.setContentAreaFilled(false);
-        bMata.setBorderPainted(false);
-        bMata.putClientProperty(FlatClientProperties.STYLE,
-                "background: null; hoverBackground: null; pressedBackground: null; "
-                + "selectedBackground: null; toolbar.hoverBackground: null; "
-                + "toolbar.pressedBackground: null; toolbar.selectedBackground: null");
         bMata.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         char bawaan = tPassword.getEchoChar();
-        bMata.addActionListener(e
-                -> tPassword.setEchoChar(bMata.isSelected() ? (char) 0 : bawaan));
+        bMata.addActionListener(e -> {
+            tPassword.setEchoChar(bMata.isSelected() ? (char) 0 : bawaan);
+            bMata.setText(bMata.isSelected() ? "Sembunyikan" : "Tampilkan");
+        });
 
-        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, bMata);
+        // Pembungkus untuk jarak kanan, supaya border tombol tetap bawaan FlatLaf
+        javax.swing.JPanel pembungkus = new javax.swing.JPanel(new BorderLayout());
+        pembungkus.setOpaque(false);
+        pembungkus.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
+        pembungkus.add(bMata, BorderLayout.CENTER);
+
+        tPassword.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, pembungkus);
     }
-    
+
+    private Icon berijarak(Icon ikon, int kiri) {
+        return new Icon() {
+            @Override
+            public int getIconWidth() {
+                return ikon.getIconWidth() + kiri;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ikon.getIconHeight();
+            }
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                ikon.paintIcon(c, g, x + kiri, y);
+            }
+        };
+    }
+
     private Icon berijarakkanan(Icon ikon, int kanan) {
-    return new Icon() {
-        @Override public int getIconWidth()  { return ikon.getIconWidth() + kanan; }
-        @Override public int getIconHeight() { return ikon.getIconHeight(); }
-        @Override public void paintIcon(Component c, Graphics g, int x, int y) {
-            ikon.paintIcon(c, g, x, y); 
-        }
-    };
-}
+        return new Icon() {
+            @Override
+            public int getIconWidth() {
+                return ikon.getIconWidth() + kanan;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ikon.getIconHeight();
+            }
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                ikon.paintIcon(c, g, x, y);
+            }
+        };
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -95,6 +142,7 @@ public class frameLogin extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
 
         pUtama = new javax.swing.JPanel();
         pnlKiri = new javax.swing.JPanel();
@@ -105,69 +153,100 @@ public class frameLogin extends javax.swing.JFrame {
         tPassword = new javax.swing.JPasswordField();
         jLabel1 = new javax.swing.JLabel();
         bLogin = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        pnlKanan = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(1347, 765));
 
-        pUtama.setLayout(new java.awt.GridLayout(1, 2));
+        pUtama.setLayout(new java.awt.BorderLayout());
 
         pnlKiri.setLayout(new java.awt.BorderLayout());
 
         pTengahKiri.setBackground(new java.awt.Color(255, 255, 255));
+        pTengahKiri.setLayout(new java.awt.GridBagLayout());
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setPreferredSize(new java.awt.Dimension(500, 470));
+        jPanel1.setOpaque(false);
+        jPanel1.setPreferredSize(new java.awt.Dimension(460, 440));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setMinimumSize(new java.awt.Dimension(450, 280));
+        jPanel2.setMinimumSize(new java.awt.Dimension(300, 180));
         jPanel2.setOpaque(false);
-        jPanel2.setPreferredSize(new java.awt.Dimension(300, 200));
-        jPanel2.setLayout(new java.awt.GridLayout(4, 1, 0, 12));
+        jPanel2.setPreferredSize(new java.awt.Dimension(300, 180));
 
         tUsername.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jPanel2.add(tUsername);
+        tUsername.setPreferredSize(new java.awt.Dimension(48, 31));
+        tUsername.addActionListener(this::tUsernameActionPerformed);
 
         tPassword.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jPanel2.add(tPassword);
+        tPassword.setDragEnabled(true);
+        tPassword.setPreferredSize(new java.awt.Dimension(48, 31));
+        tPassword.addActionListener(this::tPasswordActionPerformed);
 
-        jLabel1.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(35, 127, 234));
+        jLabel1.setFont(new java.awt.Font("Poppins", 0, 12)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(44, 94, 215));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel1.setText("Lupa Sandi?");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        jPanel2.add(jLabel1);
+        jLabel1.setPreferredSize(new java.awt.Dimension(48, 22));
 
-        bLogin.setBackground(new java.awt.Color(35, 127, 234));
-        bLogin.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        bLogin.setBackground(new java.awt.Color(44, 94, 215));
+        bLogin.setFont(new java.awt.Font("Poppins", 1, 14)); // NOI18N
         bLogin.setForeground(new java.awt.Color(255, 255, 255));
         bLogin.setText("Login");
         bLogin.addActionListener(this::bLoginActionPerformed);
-        jPanel2.add(bLogin);
 
-        jLabel2.setFont(new java.awt.Font("Georgia", 0, 36)); // NOI18N
+        jLabel5.setFont(new java.awt.Font("Poppins", 0, 12)); // NOI18N
+        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel5.setText("Butuh Bantuan Hubungi Admin");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(21, 21, 21)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(bLogin, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 413, Short.MAX_VALUE)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(tPassword, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(tUsername, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGap(0, 0, 0))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addComponent(tUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(tPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(bLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 44, Short.MAX_VALUE)
+                .addComponent(jLabel5)
+                .addGap(14, 14, 14))
+        );
+
+        jLabel2.setFont(new java.awt.Font("Georgia", 0, 29)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Selamat Datang Kembali");
         jLabel2.setPreferredSize(new java.awt.Dimension(420, 45));
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
+        jLabel3.setFont(new java.awt.Font("Georgia", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(100, 116, 139));
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel3.setText("Sistem Informasi Akademik Terpadu");
 
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 16)); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Georgia", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(100, 116, 139));
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel4.setText("SMPI Hidayatut Tholibin");
-
-        jLabel5.setFont(new java.awt.Font("Poppins", 0, 14)); // NOI18N
-        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel5.setText("Butuh Bantuan Hubungi Admin");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -175,83 +254,38 @@ public class frameLogin extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addContainerGap())
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGap(0, 9, Short.MAX_VALUE)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(24, 24, 24))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap())))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                            .addContainerGap()
+                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 438, Short.MAX_VALUE)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, 0))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGap(15, 15, 15)
+                .addGap(35, 35, 35)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel3)
                 .addGap(0, 0, 0)
                 .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 125, Short.MAX_VALUE)
+                .addGap(24, 24, 24)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 289, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel5))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        javax.swing.GroupLayout pTengahKiriLayout = new javax.swing.GroupLayout(pTengahKiri);
-        pTengahKiri.setLayout(pTengahKiriLayout);
-        pTengahKiriLayout.setHorizontalGroup(
-            pTengahKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pTengahKiriLayout.createSequentialGroup()
-                .addContainerGap(103, Short.MAX_VALUE)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(70, 70, 70))
-        );
-        pTengahKiriLayout.setVerticalGroup(
-            pTengahKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pTengahKiriLayout.createSequentialGroup()
-                .addContainerGap(94, Short.MAX_VALUE)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 550, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(121, Short.MAX_VALUE))
-        );
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.insets = new java.awt.Insets(137, 400, 219, 400);
+        pTengahKiri.add(jPanel1, gridBagConstraints);
 
         pnlKiri.add(pTengahKiri, java.awt.BorderLayout.CENTER);
 
-        pUtama.add(pnlKiri);
-
-        pnlKanan.setBackground(new java.awt.Color(255, 255, 255));
-        pnlKanan.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 60, 16, 60));
-
-        jPanel3.setLayout(new java.awt.BorderLayout());
-
-        jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/Kegiatan Upacara Bendera Merah Putih dan Pembukaan MPLS 2.png"))); // NOI18N
-        jPanel3.add(jLabel6, java.awt.BorderLayout.CENTER);
-
-        javax.swing.GroupLayout pnlKananLayout = new javax.swing.GroupLayout(pnlKanan);
-        pnlKanan.setLayout(pnlKananLayout);
-        pnlKananLayout.setHorizontalGroup(
-            pnlKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKananLayout.createSequentialGroup()
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, 532, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 21, Short.MAX_VALUE))
-        );
-        pnlKananLayout.setVerticalGroup(
-            pnlKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlKananLayout.createSequentialGroup()
-                .addContainerGap(26, Short.MAX_VALUE)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, 679, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(28, Short.MAX_VALUE))
-        );
-
-        pUtama.add(pnlKanan);
+        pUtama.add(pnlKiri, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(pUtama, java.awt.BorderLayout.CENTER);
 
@@ -260,20 +294,67 @@ public class frameLogin extends javax.swing.JFrame {
 
     private void bLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLoginActionPerformed
         // TODO add your handling code here:
+        String user = tUsername.getText().trim();
+        String pass = new String(tPassword.getPassword()).trim();
+
+        if (user.isEmpty() || pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Username dan kata sandi wajib diisi!",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         modelPengguna pengguna = new modelPengguna();
-        pengguna.setUsername(tUsername.getText());
-        pengguna.setPassword(tPassword.getText());
-        
-        boolean login = pengguna.login();
-        if (login == true) {
-            new frameAdmin().setVisible(true);
-            dispose();
+        pengguna.setUsername(user);
+        pengguna.setPassword(pass);
+
+        if (pengguna.login()) {
+            // Cek status_aktif: jika 'N', tolak masuk & bersihkan Session
+            if (!"A".equalsIgnoreCase(models.Session.statusAktif)) {
+                pengguna.logout();
+                JOptionPane.showMessageDialog(this,
+                        "Akun Anda berstatus Nonaktif.\nSilakan hubungi Admin untuk mengaktifkan akun.",
+                        "Akses Ditolak",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Arahkan hanya ke frame sesuai role masing-masing
+            String role = models.Session.role;
+            if ("A".equalsIgnoreCase(role)) {
+                new frameAdmin().setVisible(true);
+                dispose();
+            } else if ("G".equalsIgnoreCase(role)) {
+                new frameGuru().setVisible(true);
+                dispose();
+            } else if ("S".equalsIgnoreCase(role)) {
+                new frameSiswa().setVisible(true);
+                dispose();
+            } else {
+                pengguna.logout();
+                JOptionPane.showMessageDialog(this,
+                        "Role akun tidak dikenali!",
+                        "Login Gagal",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         } else {
-            JOptionPane.showMessageDialog(null, "Maaf username atau password salah",
-                    "login gagal",
+            JOptionPane.showMessageDialog(this,
+                    "Maaf username atau password salah",
+                    "Login Gagal",
                     JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_bLoginActionPerformed
+
+    private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
+        // TODO add your handling code here:
+        bLogin.doClick();
+    }//GEN-LAST:event_tPasswordActionPerformed
+
+    private void tUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tUsernameActionPerformed
+        // TODO add your handling code here:
+        tPassword.requestFocus();
+    }//GEN-LAST:event_tUsernameActionPerformed
 
     /**
      * @param args the command line arguments
@@ -308,13 +389,10 @@ public class frameLogin extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel pTengahKiri;
     private javax.swing.JPanel pUtama;
-    private javax.swing.JPanel pnlKanan;
     private javax.swing.JPanel pnlKiri;
     private javax.swing.JPasswordField tPassword;
     private javax.swing.JTextField tUsername;
