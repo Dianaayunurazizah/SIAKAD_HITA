@@ -69,24 +69,9 @@ public class modelAbsGuru extends modelAbsensi {
     @Override
     public boolean tambah() {
         // tolak hari Minggu
-        try {
-            if (java.time.LocalDate.parse(tanggal).getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
-                System.out.println("Gagal Menambahkan Data! Tanggal libur (Minggu)");
-                return false;
-            }
-        } catch (java.time.format.DateTimeParseException e) {
-            // format tanggal salah, biarkan lanjut
-        }
-
-        // tolak tanggal merah dari tabel pengaturan
-        try (Connection c = koneksi.getConnection(); PreparedStatement p = c.prepareStatement(
-                "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); ResultSet r = p.executeQuery()) {
-            if (r.next() && r.getString("nilai").contains(tanggal)) {
-                System.out.println("Gagal Menambahkan Data! Tanggal libur");
-                return false;
-            }
-        } catch (SQLException e) {
-            System.out.println("Gagal cek hari libur: " + e.getMessage());
+        if (isTanggalLibur(tanggal)) {
+            System.out.println("Gagal Menambahkan Data! Tanggal libur");
+            return false;
         }
         String sql = "INSERT INTO absensi_guru (id_absensi_guru, id_guru, tanggal, jam_masuk, jam_pulang, status, keterangan) VALUES (?,?,?,?,?,?,?)";
 
@@ -293,22 +278,11 @@ public class modelAbsGuru extends modelAbsensi {
         if (daftar == null || daftar.isEmpty()) {
             return false;
         }
+
         String tgl = daftar.get(0).tanggal;
-
-        try {
-            if (java.time.LocalDate.parse(tgl).getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
-                return false;
-            }
-        } catch (java.time.format.DateTimeParseException e) {
-        }
-
-        try (Connection c = koneksi.getConnection(); PreparedStatement p = c.prepareStatement(
-                "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); ResultSet r = p.executeQuery()) {
-            if (r.next() && r.getString("nilai").contains(tgl)) {
-                return false;
-            }
-        } catch (SQLException e) {
-            System.out.println("Gagal cek hari libur: " + e.getMessage());
+        if (isTanggalLibur(tgl)) {
+            System.out.println("Gagal Menambahkan Data! Tanggal libur");
+            return false;
         }
 
         String sql = "INSERT INTO absensi_guru (id_absensi_guru, id_guru, tanggal, "
@@ -355,6 +329,60 @@ public class modelAbsGuru extends modelAbsensi {
             } catch (SQLException e) {
                 e.printStackTrace();
             }
+        }
+    }
+
+    public static boolean isTanggalLibur(String tanggal) {
+        if (tanggal == null || tanggal.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            java.time.LocalDate ld = java.time.LocalDate.parse(tanggal);
+            if (ld.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+                return true;
+            }
+            String efek = modelKegiatanAkademik.efekPadaTanggal(java.sql.Date.valueOf(ld), null);
+            return "libur_total".equals(efek);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static int isiAlpaOtomatis(String tanggal) {
+        if (tanggal == null || tanggal.trim().isEmpty()) {
+            return 0;
+        }
+        if (isTanggalLibur(tanggal)) {
+            return 0; // hari libur/Minggu tidak perlu diisi Alpa
+        }
+        try {
+            // jangan isi untuk tanggal yang belum lewat / masa depan
+            java.time.LocalDate ld = java.time.LocalDate.parse(tanggal);
+            if (ld.isAfter(java.time.LocalDate.now())) {
+                return 0;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+
+        // INSERT guru aktif yang belum punya absensi di tanggal itu
+        String sql = "INSERT INTO absensi_guru "
+                + "(id_absensi_guru, id_guru, tanggal, jam_masuk, jam_pulang, status, keterangan) "
+                + "SELECT LEFT(REPLACE(UUID(), '-', ''), 10), g.id_guru, ?, NULL, NULL, 'A', 'Tidak absen (otomatis)' "
+                + "FROM guru g "
+                + "WHERE g.status_guru = 'A' "
+                + "AND NOT EXISTS ("
+                + "    SELECT 1 FROM absensi_guru a "
+                + "    WHERE a.id_guru = g.id_guru AND a.tanggal = ?"
+                + ")";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tanggal);
+            ps.setString(2, tanggal);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Gagal mengisi Alpa otomatis: " + e.getMessage());
+            return 0;
         }
     }
 }

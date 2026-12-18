@@ -130,6 +130,7 @@ public class modelLaporanGuru {
     public List<modelLaporanGuru> tampilLaporan(String tglAwal, String tglAkhir,
             String idTahun, String idKelas, String idMapel) {
         List<modelLaporanGuru> data = new ArrayList<>();
+        isiAlpaRentang(tglAwal, tglAkhir);
         String sql = "SELECT g.nama_guru, g.nip_niy, "
                 + "COALESCE(SUM(a.status = 'H'), 0) AS h, "
                 + "COALESCE(SUM(a.status = 'S'), 0) AS s, "
@@ -157,6 +158,29 @@ public class modelLaporanGuru {
             System.out.println("Gagal ambil laporan guru: " + e.getMessage());
         }
         return data;
+    }
+
+    // isi Alpa otomatis untuk semua hari kerja dalam rentang tanggal (skip Minggu & libur)
+    private void isiAlpaRentang(String tglAwal, String tglAkhir) {
+        try {
+            java.time.LocalDate awal = java.time.LocalDate.parse(tglAwal);
+            java.time.LocalDate akhir = java.time.LocalDate.parse(tglAkhir);
+            java.time.LocalDate hariIni = java.time.LocalDate.now();
+
+            // jangan isi untuk tanggal masa depan
+            if (akhir.isAfter(hariIni)) {
+                akhir = hariIni;
+            }
+
+            for (java.time.LocalDate d = awal; !d.isAfter(akhir); d = d.plusDays(1)) {
+                if (d.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+                    continue; // Minggu libur, skip
+                }
+                modelAbsGuru.isiAlpaOtomatis(d.toString());
+            }
+        } catch (Exception e) {
+            System.out.println("Gagal isi alpa otomatis: " + e.getMessage());
+        }
     }
 
     // jumlah hari yang tercatat absensinya (untuk keterangan "xx Hari" di panel)

@@ -64,6 +64,9 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         if (status.equals("Semua") || status.equals("null")) {
             status = null;
         }
+        if (tanggal != null) {
+        modelAbsGuru.isiAlpaOtomatis(tanggal);
+    }
 
         dataAbsensi = new modelAbsGuru().tampilFilter(kata, tanggal, status);
 
@@ -325,6 +328,17 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        //pengechcekan tanggal
+        if (tTanggal.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih tanggal terlebih dahulu.");
+            return;
+        }
+        String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        if (modelAbsGuru.isTanggalLibur(tgl)) {
+            JOptionPane.showMessageDialog(this, "Tanggal tersebut adalah hari libur. Absensi tidak bisa ditambahkan.");
+            return;
+        }
+
         popUpAbsensiGuru dialog = new popUpAbsensiGuru(
                 (java.awt.Frame) SwingUtilities.getWindowAncestor(this), true);
         custom.dialogGelap.tampilkanDialog(this, dialog);
@@ -344,26 +358,14 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
         // TODO add your handling code here:
         if (evt.getPropertyName().equals("date")) {
-
-            // cek apakah tanggal yang dipilih hari libur
             String alasan = null;
             if (tTanggal.getDate() != null) {
                 String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
-                if (java.time.LocalDate.parse(tgl).getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
-                    alasan = "Hari Minggu";
-                } else {
-                    try (java.sql.Connection c = config.koneksi.getConnection(); java.sql.PreparedStatement p = c.prepareStatement(
-                            "SELECT nilai FROM pengaturan WHERE kunci = 'tanggal_libur'"); java.sql.ResultSet r = p.executeQuery()) {
-                        if (r.next() && r.getString("nilai").contains(tgl)) {
-                            alasan = "Tanggal merah";
-                        }
-                    } catch (java.sql.SQLException e) {
-                        System.out.println("Gagal cek hari libur: " + e.getMessage());
-                    }
+                if (modelAbsGuru.isTanggalLibur(tgl)) {
+                    alasan = "Tanggal libur / hari Minggu";
                 }
             }
 
-            // tandai merah + tooltip kalau libur
             javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
             String tip = alasan == null ? null : "Libur: " + alasan;
             editor.setForeground(alasan == null ? Color.BLACK : new Color(0xD32F2F));
