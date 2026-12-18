@@ -139,6 +139,18 @@ public class cardAbsensiMapel extends javax.swing.JPanel {
         jLabel3.setText("Kelas " + data.getNamaKelas() + " - " + data.getTotalSiswa() + " Siswa");
         jLabel4.setText(data.getNamaGuru() != null ? data.getNamaGuru() : "-");
 
+        btnAbsensi.setBackground(new Color(35, 128, 234));
+        btnAbsensi.setEnabled(true);
+        
+        if (data.isUjian()) {
+            jLabel5.setBackground(new Color(219, 234, 254));
+            jLabel5.setForeground(new Color(29, 78, 216));
+            jLabel5.setText("Ujian");
+            btnAbsensi.setText("Isi Absensi");
+            btnAbsensi.setBackground(new Color(35, 128, 234));
+            btnAbsensi.setEnabled(true);
+            lblNote.setText("Jadwal ujian hari ini");
+        }
         if (sudahDiabsen) {
             jLabel5.setBackground(new Color(211, 247, 233));
             jLabel5.setForeground(new Color(54, 133, 127));
@@ -152,8 +164,8 @@ public class cardAbsensiMapel extends javax.swing.JPanel {
             btnAbsensi.setText("Isi Absensi");
             lblNote.setText("Sedang berjalan, absensi belum diisi");
         }
+    
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
