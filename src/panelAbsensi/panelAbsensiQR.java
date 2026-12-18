@@ -29,6 +29,8 @@ import renderer.aksiRenderer;
 import renderer.headerRenderer;
 import renderer.statusAbsensiRenderer;
 import renderer.teksRenderer;
+import java.time.LocalDate;
+import models.modelHariLibur;
 
 /**
  *
@@ -165,12 +167,23 @@ public class panelAbsensiQR extends javax.swing.JPanel {
             );
             return;
         }
-
         Date sekarang = new Date();
         String tglSql = new SimpleDateFormat("yyyy-MM-dd").format(sekarang);
         String jamSql = new SimpleDateFormat("HH:mm:ss").format(sekarang);
         String jamTampil = new SimpleDateFormat("HH:mm").format(sekarang);
         String kelasTampil = siswa.getNamaKelas() != null ? siswa.getNamaKelas() : "-";
+
+        // Cek hari libur sebelum menyimpan
+        String alasanLibur = modelHariLibur.alasan(LocalDate.parse(tglSql), siswa.getTingkat());
+        if (alasanLibur != null) {
+            tampilkanNotif(
+                    new Color(0xFEE2E2),
+                    new Color(0xDC2626),
+                    "Hari libur: " + alasanLibur,
+                    "Absensi tidak dapat dicatat untuk " + siswa.getNamaSiswa() + " / " + kelasTampil
+            );
+            return;
+        }
 
         modelAbsPagi abs = new modelAbsPagi();
         abs.setIdAbsensiPagi();
@@ -200,11 +213,14 @@ public class panelAbsensiQR extends javax.swing.JPanel {
             );
             loadTabel();
         } else {
+            String pesan = abs.getPesanError() != null
+                    ? abs.getPesanError()
+                    : "Terjadi kesalahan saat menyimpan absensi " + siswa.getNamaSiswa();
             tampilkanNotif(
                     new Color(0xFEE2E2),
                     new Color(0xDC2626),
                     "Gagal mencatat",
-                    "Terjadi kesalahan saat menyimpan absensi " + siswa.getNamaSiswa()
+                    pesan
             );
         }
     }
@@ -441,10 +457,10 @@ public class panelAbsensiQR extends javax.swing.JPanel {
                 .addGap(14, 14, 14)
                 .addComponent(lblCentang, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3))
-                .addContainerGap(445, Short.MAX_VALUE))
+                .addGroup(panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 695, Short.MAX_VALUE))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
         panelNotifLayout.setVerticalGroup(
             panelNotifLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

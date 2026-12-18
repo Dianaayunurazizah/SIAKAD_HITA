@@ -15,26 +15,30 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import javax.swing.JOptionPane;
+import java.time.LocalDate;
 
 /**
  *
  * @author Acer
  */
-public class modelAbsPagi extends modelAbsensi{
+public class modelAbsPagi extends modelAbsensi {
 
     private String idAbsensiPagi, jamAbsensi, metode, idSiswa;
     private String namaSiswa, nisn, namaKelas;
 
-    private static final String EXPR_TINGKAT_ROMAWI =
-            "CASE k.tingkat "
+    private String pesanError;
+    private Integer tingkat;
+
+    private static final String EXPR_TINGKAT_ROMAWI
+            = "CASE k.tingkat "
             + "WHEN 1 THEN 'I' WHEN 2 THEN 'II' WHEN 3 THEN 'III' "
             + "WHEN 4 THEN 'IV' WHEN 5 THEN 'V' WHEN 6 THEN 'VI' "
             + "WHEN 7 THEN 'VII' WHEN 8 THEN 'VIII' WHEN 9 THEN 'IX' "
             + "WHEN 10 THEN 'X' WHEN 11 THEN 'XI' WHEN 12 THEN 'XII' "
             + "ELSE CAST(k.tingkat AS CHAR) END";
 
-    private static final String EXPR_KELAS_LENGKAP =
-            "CASE WHEN k.nama_kelas LIKE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' %') "
+    private static final String EXPR_KELAS_LENGKAP
+            = "CASE WHEN k.nama_kelas LIKE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' %') "
             + "THEN k.nama_kelas "
             + "ELSE CONCAT(" + EXPR_TINGKAT_ROMAWI + ", ' ', k.nama_kelas) END";
 
@@ -59,7 +63,6 @@ public class modelAbsPagi extends modelAbsensi{
     public void setIdAbsensiPagi() {
         this.idAbsensiPagi = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
-
 
     public String getJamAbsensi() {
         return jamAbsensi;
@@ -108,16 +111,59 @@ public class modelAbsPagi extends modelAbsensi{
     public void setNamaKelas(String namaKelas) {
         this.namaKelas = namaKelas;
     }
+    
+    public String getPesanError() {
+        return pesanError;
+    }
+
+    public void setPesanError(String pesanError) {
+        this.pesanError = pesanError;
+    }
+
+    public Integer getTingkat() {
+        return tingkat;
+    }
+
+    public void setTingkat(Integer tingkat) {
+        this.tingkat = tingkat;
+    }
+    
+    private Integer tingkatSiswa(Connection conn) throws SQLException {
+        String sql = "SELECT k.tingkat FROM siswa s "
+                + "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE s.id_siswa = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idSiswa);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getObject("tingkat") != null) {
+                    return rs.getInt("tingkat");
+                }
+            }
+        }
+        return null;
+    }
 
     @Override
     public boolean tambah() {
+        pesanError =  null;
         String sql = "INSERT INTO absensi_pagi (id_absensi_pagi, id_siswa, tanggal, jam_absensi, status, metode, keterangan) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+            if (conn == null) {
+                pesanError = "Tidak bisa terhubung ke database.";
+                return false;
+            }
 
+            // cek hari libur berdasarkan tanggal & tingkat kelas siswa
+            String alasan = modelHariLibur.alasan(LocalDate.parse(tanggal), tingkatSiswa(conn));
+            if (alasan != null) {
+                pesanError = "Hari libur: " + alasan;
+                return false;
+            }
+
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idAbsensiPagi);
             ps.setString(2, idSiswa);
             ps.setString(3, tanggal);
@@ -129,6 +175,7 @@ public class modelAbsPagi extends modelAbsensi{
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
+            pesanError = "Gagal menyimpan absensi pagi: " + e.getMessage();
             JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
             System.out.println("Gagal Menambahkan Data Absensi Pagi! " + e.getMessage());
         }
@@ -290,7 +337,7 @@ public class modelAbsPagi extends modelAbsensi{
 
     // tambahan code untuk proses AbsensiQR
     public modelAbsPagi cariSiswaById(String idSiswaScan) {
-        String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, "
+        String sql = "SELECT s.id_siswa, s.nama_siswa, s.nisn, k.tingkat, "
                 + "(" + EXPR_KELAS_LENGKAP + ") AS nama_kelas_lengkap "
                 + "FROM siswa s LEFT JOIN kelas k ON s.id_kelas = k.id_kelas "
                 + "WHERE s.id_siswa = ? LIMIT 1";
@@ -303,6 +350,7 @@ public class modelAbsPagi extends modelAbsensi{
                     m.setNamaSiswa(rs.getString("nama_siswa"));
                     m.setNisn(rs.getString("nisn"));
                     m.setNamaKelas(rs.getString("nama_kelas_lengkap"));
+                    m.setTingkat(rs.getObject("tingkat") == null ? null : rs.getInt("tingkat"));
                     return m;
                 }
             }

@@ -25,6 +25,9 @@ import renderer.headerRenderer;
 import renderer.teksRenderer;
 import renderer.statusAbsensiRenderer;
 import models.modelAbsPagi;
+import java.time.LocalDate;
+import models.modelHariLibur;
+import java.text.SimpleDateFormat;
 
 /**
  *
@@ -33,6 +36,7 @@ import models.modelAbsPagi;
 public class panelAbsensiManual extends javax.swing.JPanel {
 
     private List<modelAbsPagi> daftarAbsensi = new ArrayList<>();
+
     /**
      * Creates new form panelKenaikan
      */
@@ -96,7 +100,21 @@ public class panelAbsensiManual extends javax.swing.JPanel {
             }
         });
 
-        tTanggal.addPropertyChangeListener("date", evt -> loadTabel());
+        tTanggal.addPropertyChangeListener("date", evt -> {
+            loadTabel();
+            if (tTanggal.getDate() != null) {
+                String tglCek = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+                String alasan = modelHariLibur.alasan(LocalDate.parse(tglCek), null);
+                if (alasan != null) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Hari libur: " + alasan,
+                            "Informasi",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+        });
         cStatus1.addActionListener(e -> loadTabel());
     }
 
@@ -225,7 +243,7 @@ public class panelAbsensiManual extends javax.swing.JPanel {
         }
     }
 
-   private void ubahData(String id) {
+    private void ubahData(String id) {
         for (modelAbsPagi m : new modelAbsPagi().tampilSemua()) {
             if (m.getIdAbsensiPagi().equals(id)) {
                 java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);

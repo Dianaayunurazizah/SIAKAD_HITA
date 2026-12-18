@@ -17,6 +17,8 @@ import javax.swing.JOptionPane;
 import javax.swing.Box;
 import models.modelSiswa;
 import models.modelAbsPagi;
+import java.time.LocalDate;
+import models.modelHariLibur;
 
 /**
  *
@@ -41,6 +43,15 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         radiusPanel();
         loadKelas();
         tKelas.addActionListener(e -> loadSiswaBerdasarkanKelas());
+        tTanggal.addPropertyChangeListener("date", evt -> {
+            if (tTanggal.getDate() != null) {
+                String tglCek = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+                String alasan = modelHariLibur.alasan(LocalDate.parse(tglCek), null);
+                if (alasan != null) {
+                    JOptionPane.showMessageDialog(this, "Hari libur: " + alasan, "Peringatan", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
 
         if (isUndecorated()) {
             setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
@@ -599,13 +610,14 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
             return;
         }
 
-        boolean simpan = m.tambah();
+       boolean simpan = m.tambah();
         if (simpan == true) {
             JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan");
             berhasil = true;
             dispose();
         } else {
-            JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
+            String pesan = m.getPesanError() != null ? m.getPesanError() : "Data Gagal Disimpan";
+            JOptionPane.showMessageDialog(this, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
