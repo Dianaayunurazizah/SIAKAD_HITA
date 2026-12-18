@@ -151,7 +151,7 @@ public class frameLogin extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         tUsername = new javax.swing.JTextField();
         tPassword = new javax.swing.JPasswordField();
-        jLabel1 = new javax.swing.JLabel();
+        lblLupa = new javax.swing.JLabel();
         bLogin = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -186,12 +186,17 @@ public class frameLogin extends javax.swing.JFrame {
         tPassword.setPreferredSize(new java.awt.Dimension(48, 31));
         tPassword.addActionListener(this::tPasswordActionPerformed);
 
-        jLabel1.setFont(new java.awt.Font("Poppins", 0, 12)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(44, 94, 215));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel1.setText("Lupa Sandi?");
-        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        jLabel1.setPreferredSize(new java.awt.Dimension(48, 22));
+        lblLupa.setFont(new java.awt.Font("Poppins", 0, 12)); // NOI18N
+        lblLupa.setForeground(new java.awt.Color(44, 94, 215));
+        lblLupa.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblLupa.setText("Lupa Sandi?");
+        lblLupa.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        lblLupa.setPreferredSize(new java.awt.Dimension(48, 22));
+        lblLupa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblLupaMouseClicked(evt);
+            }
+        });
 
         bLogin.setBackground(new java.awt.Color(44, 94, 215));
         bLogin.setFont(new java.awt.Font("Poppins", 1, 14)); // NOI18N
@@ -213,7 +218,7 @@ public class frameLogin extends javax.swing.JFrame {
                     .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                         .addComponent(bLogin, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 413, Short.MAX_VALUE)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblLupa, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(tPassword, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(tUsername, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addGap(0, 0, 0))
@@ -225,7 +230,7 @@ public class frameLogin extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(tPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblLupa, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(10, 10, 10)
                 .addComponent(bLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 44, Short.MAX_VALUE)
@@ -356,6 +361,21 @@ public class frameLogin extends javax.swing.JFrame {
         tPassword.requestFocus();
     }//GEN-LAST:event_tUsernameActionPerformed
 
+    private void lblLupaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLupaMouseClicked
+        // TODO add your handling code here:
+        String userInput = tUsername.getText().trim();
+        if (userInput.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Masukkan Username  terlebih dahulu sebelum klik Lupa Sandi!",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
+            tUsername.requestFocus();
+            return;
+        }
+        popUp.LupaPassword dialog = new popUp.LupaPassword(this, true, userInput);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
+    }//GEN-LAST:event_lblLupaMouseClicked
+
     /**
      * @param args the command line arguments
      */
@@ -384,13 +404,13 @@ public class frameLogin extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bLogin;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JLabel lblLupa;
     private javax.swing.JPanel pTengahKiri;
     private javax.swing.JPanel pUtama;
     private javax.swing.JPanel pnlKiri;

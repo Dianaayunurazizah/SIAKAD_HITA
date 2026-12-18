@@ -10,6 +10,7 @@ import com.formdev.flatlaf.ui.FlatButtonBorder;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import custom.WrapLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Insets;
 import java.util.HashMap;
@@ -39,6 +40,9 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
         aturGrid();
         isiCombo();
         loadLaporan();
+
+        isiCombo();
+        tambahTombolEkspor();
     }
 
     public void iconPanel() {
@@ -91,6 +95,57 @@ public class panelLapMapelSiswa extends javax.swing.JPanel {
             }
         } finally {
             sedangIsiCombo = false;
+        }
+    }
+
+    // ===== Ekspor PDF / Excel (tombol dibuat lewat kode, tanpa mengubah Form Editor) =====
+    private javax.swing.JButton btnPdf;
+    private javax.swing.JButton btnExcel;
+
+    private void tambahTombolEkspor() {
+        btnPdf = new javax.swing.JButton("Ekspor PDF");
+        btnPdf.setFont(new java.awt.Font("Poppins Medium", 0, 14));
+        btnPdf.setForeground(new Color(35, 127, 234));
+        btnPdf.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
+        btnPdf.setPreferredSize(new Dimension(150, 44));
+        btnPdf.addActionListener(e -> ekspor(false));
+
+        btnExcel = new javax.swing.JButton("Ekspor Excel");
+        btnExcel.setFont(new java.awt.Font("Poppins Medium", 0, 14));
+        btnExcel.setBackground(new Color(35, 127, 234));
+        btnExcel.setForeground(Color.WHITE);
+        btnExcel.setBorder(new FlatButtonBorder());
+        btnExcel.putClientProperty("FlatLaf.style", "arc: 15; borderWidth: 0; focusWidth: 0");
+        btnExcel.setPreferredSize(new Dimension(150, 44));
+        btnExcel.addActionListener(e -> ekspor(true));
+
+        jPanel10.add(btnPdf);
+        jPanel10.add(btnExcel);
+        jPanel10.setPreferredSize(new Dimension(650, 64));   // muat 4 tombol
+    }
+
+    // Memakai pilihan filter yang sama dengan card yang sedang tampil
+    private void ekspor(boolean excel) {
+        String mapel = (String) cMapel.getSelectedItem();
+        String kelas = (String) cKelas.getSelectedItem();
+        String semester = (String) cSemester.getSelectedItem();
+
+        if (mapel == null || mapel.equals("Semua Mata Pelajaran")) {
+            mapel = null;
+        }
+        if (kelas == null || kelas.equals("Semua Kelas")) {
+            kelas = null;
+        }
+        String idTahun = (semester == null || semester.equals("Semua Semester")) ? null : mapTahun.get(semester);
+
+        String tahunInfo = "Tahun Ajaran : " + (idTahun == null ? "Semua Tahun Ajaran" : semester);
+        String filter = "Kelas: " + (kelas == null ? "Semua Kelas" : kelas)
+                + "  |  Mata Pelajaran: " + (mapel == null ? "Semua Mata Pelajaran" : mapel);
+
+        if (excel) {
+            helper.ExportLaporan.exportMapelExcel(this, idTahun, kelas, mapel, tahunInfo, filter);
+        } else {
+            helper.ExportLaporan.exportMapelPdf(this, idTahun, kelas, mapel, tahunInfo, filter);
         }
     }
 

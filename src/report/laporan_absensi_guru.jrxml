@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.6.final using JasperReports Library version 6.20.6-5c96b6aa8a39ac1dc6b6bea4b81168e16dd39231  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_absensi_guru" pageWidth="612" pageHeight="936" whenNoDataType="AllSectionsNoDetail" columnWidth="498" leftMargin="57" rightMargin="57" topMargin="24" bottomMargin="36" uuid="3d9c937b-72fb-47ef-930c-b75f3e7dd729">
+	<parameter name="PERIODE_INFO" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Tahun Ajaran 2026/2027 Ganjil  |  Periode 01-07-2026 s.d 31-12-2026"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="FILTER_INFO" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Kelas: Semua  |  Mata Pelajaran: Semua"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="TGL_AWAL" class="java.lang.String">
+		<defaultValueExpression><![CDATA["2026-07-01"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="TGL_AKHIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["2026-12-31"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_TAHUN" class="java.lang.String"/>
+	<parameter name="ID_KELAS" class="java.lang.String"/>
+	<parameter name="ID_MAPEL" class="java.lang.String"/>
+	<parameter name="TTD_KOTA_TANGGAL" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Nganjuk, 16 Desember 2026"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KEPALA_SEKOLAH" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Jeon Jungkook, S.Pd"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="NIP_KEPALA" class="java.lang.String">
+		<defaultValueExpression><![CDATA["NIP/NIY. 12345637755417"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_KOP" class="java.lang.Object">
+		<defaultValueExpression><![CDATA["kop_surat.jasper"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT g.nama_guru, g.nip_niy,
+  CAST(COALESCE(SUM(a.status = 'H'), 0) AS SIGNED) AS hadir,
+  CAST(COALESCE(SUM(a.status = 'S'), 0) AS SIGNED) AS sakit,
+  CAST(COALESCE(SUM(a.status = 'I'), 0) AS SIGNED) AS izin,
+  CAST(COALESCE(SUM(a.status = 'A'), 0) AS SIGNED) AS alpa,
+  IFNULL(SUM(a.status = 'H') / COUNT(a.id_absensi_guru), 0) AS kehadiran
+FROM guru g
+LEFT JOIN absensi_guru a ON a.id_guru = g.id_guru
+  AND a.tanggal BETWEEN $P{TGL_AWAL} AND $P{TGL_AKHIR}
+WHERE (g.status_guru = 'A' OR a.id_absensi_guru IS NOT NULL)
+  AND ( (IFNULL($P{ID_KELAS}, '') = '' AND IFNULL($P{ID_MAPEL}, '') = '')
+        OR EXISTS (SELECT 1 FROM penugasan_guru p
+                   WHERE p.id_guru = g.id_guru
+                     AND p.id_tahun = $P{ID_TAHUN}
+                     AND (IFNULL($P{ID_KELAS}, '') = '' OR p.id_kelas = $P{ID_KELAS})
+                     AND (IFNULL($P{ID_MAPEL}, '') = '' OR p.id_mapel = $P{ID_MAPEL})) )
+GROUP BY g.id_guru, g.nama_guru, g.nip_niy
+ORDER BY g.nama_guru]]>
+	</queryString>
+	<field name="nama_guru" class="java.lang.String"/>
+	<field name="nip_niy" class="java.lang.String"/>
+	<field name="hadir" class="java.lang.Long"/>
+	<field name="sakit" class="java.lang.Long"/>
+	<field name="izin" class="java.lang.Long"/>
+	<field name="alpa" class="java.lang.Long"/>
+	<field name="kehadiran" class="java.math.BigDecimal"/>
+	<variable name="TOT_HADIR" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{hadir}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="TOT_SAKIT" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{sakit}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="TOT_IZIN" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{izin}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="TOT_ALPA" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{alpa}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="TOT_SEMUA" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{hadir}+$F{sakit}+$F{izin}+$F{alpa}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<title>
+		<band height="156">
+			<subreport>
+				<reportElement x="0" y="0" width="498" height="86" uuid="0f557703-d865-449b-a2ca-587e087d964b"/>
+				<parametersMapExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}]]></parametersMapExpression>
+				<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource()]]></dataSourceExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_KOP}]]></subreportExpression>
+			</subreport>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="98" width="498" height="20" forecolor="#1A1A1A" uuid="ee56909b-c6e6-4a07-8b64-c10fc509f85a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="13" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["LAPORAN ABSENSI GURU"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="119" width="498" height="14" forecolor="#1A1A1A" uuid="031a6a58-4a00-464c-ba3b-f136f09918d5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERIODE_INFO}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="133" width="498" height="14" forecolor="#555555" uuid="e29c6bb2-8002-4d5d-8921-b6f21c2ed277"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{FILTER_INFO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="28">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="0" width="30" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="1d0c23dc-b962-4f4f-bc47-4bfb6084be89"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="30" y="0" width="160" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="ba4cb103-d54c-4ac7-b5ca-4598e1f052b1"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nama Guru"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="190" y="0" width="98" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="01767db9-3167-4158-b7b2-853978312516"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["NIP / NIY"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="288" y="0" width="40" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="4657d21f-3409-4471-89a7-2393fbe8a81c"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Hadir"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="328" y="0" width="40" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="154b44ed-aabb-4c1b-8174-281dc6885862"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Sakit"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="368" y="0" width="40" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="d520099d-2863-42c2-9f8d-a642f7943e67"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Izin"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="408" y="0" width="40" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="47f14f4e-2131-4009-b0ab-d7c53c9d844d"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Alpa"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="448" y="0" width="50" height="28" forecolor="#FFFFFF" backcolor="#009444" uuid="e5dea2e8-849f-4422-a780-581a1410bde8"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#007A38"/>
+					<topPen lineWidth="0.5" lineColor="#007A38"/>
+					<leftPen lineWidth="0.5" lineColor="#007A38"/>
+					<bottomPen lineWidth="0.5" lineColor="#007A38"/>
+					<rightPen lineWidth="0.5" lineColor="#007A38"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Kehadiran"]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="30" height="20" forecolor="#1A1A1A" uuid="82219b40-197e-438b-88e9-bc60c515c634"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="30" y="0" width="160" height="20" forecolor="#1A1A1A" uuid="a2b31589-9cae-4300-8ce7-6e5c61725402"/>
+				<box leftPadding="4" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_guru}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="190" y="0" width="98" height="20" forecolor="#1A1A1A" uuid="b9b56e3a-26c8-435d-8394-92aa4386c991"/>
+				<box leftPadding="4" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nip_niy}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="288" y="0" width="40" height="20" forecolor="#1A1A1A" uuid="6a442a6a-a971-4590-95b8-292f41359e35"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hadir}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="328" y="0" width="40" height="20" forecolor="#1A1A1A" uuid="aa352772-c034-4946-ae67-06f1f9d00423"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{sakit}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="368" y="0" width="40" height="20" forecolor="#1A1A1A" uuid="f2ec25bb-db21-4479-b879-c7874f3b0593"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{izin}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="408" y="0" width="40" height="20" forecolor="#1A1A1A" uuid="61f58f93-cf9a-4e58-a14c-c52d8c834118"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{alpa}]]></textFieldExpression>
+			</textField>
+			<textField pattern="0.0%" isBlankWhenNull="true">
+				<reportElement x="448" y="0" width="50" height="20" forecolor="#1A1A1A" uuid="2ebb1f31-68fa-497c-8cb9-9305dbecbc4b"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{kehadiran}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="24">
+			<printWhenExpression><![CDATA[!Boolean.TRUE.equals($P{IS_IGNORE_PAGINATION})]]></printWhenExpression>
+			<line>
+				<reportElement x="0" y="2" width="498" height="1" forecolor="#BFBFBF" uuid="5a85f48a-917e-455a-b8e3-17b3c234ef6d"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="6" width="250" height="12" forecolor="#666666" uuid="1991b346-9755-40bc-928d-d3006f96d1aa"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Dicetak: " + new java.text.SimpleDateFormat("dd-MM-yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="348" y="6" width="100" height="12" forecolor="#666666" uuid="8e34e388-4767-4341-9445-b0028c18f045"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="true">
+				<reportElement x="448" y="6" width="50" height="12" forecolor="#666666" uuid="6b48a5ab-e8dc-490e-9a66-9268c7ff1769"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" dari " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="140">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="0" width="288" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="387a15f8-2b2e-435f-92a4-303af523576c"/>
+				<box leftPadding="6" rightPadding="6">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["JUMLAH"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="288" y="0" width="40" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="ce124e71-7342-4df7-b1ee-2ea0a93d95db"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOT_HADIR}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="328" y="0" width="40" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="0f44a3e8-0662-4300-a114-8caba6d5a54a"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOT_SAKIT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="368" y="0" width="40" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="ce45f073-361e-4444-9562-f564133d8e68"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOT_IZIN}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="408" y="0" width="40" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="512b5985-8ce1-48f8-8efb-41e6245145f2"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOT_ALPA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="0.0%" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="448" y="0" width="50" height="20" forecolor="#1A1A1A" backcolor="#E8F5EC" uuid="a24d69b8-73c7-4550-aa8c-595030c3d860"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<topPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<leftPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<bottomPen lineWidth="0.5" lineColor="#BFBFBF"/>
+					<rightPen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOT_SEMUA} == 0 ? 0d : $V{TOT_HADIR}.doubleValue() / $V{TOT_SEMUA}.doubleValue()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="34" width="198" height="14" forecolor="#1A1A1A" uuid="a4b25f82-66da-4624-b458-6b54cb679b9e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{TTD_KOTA_TANGGAL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="48" width="198" height="14" forecolor="#1A1A1A" uuid="028e462a-247f-4cce-a214-90e67ccff3a3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Kepala Sekolah"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="108" width="198" height="14" forecolor="#1A1A1A" uuid="b9c75d42-afaf-4d81-b463-7be1c19d1eef"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{KEPALA_SEKOLAH}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="122" width="198" height="14" forecolor="#1A1A1A" uuid="168c7e24-93a4-46a0-aacd-b9e1ab9d8ace"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{NIP_KEPALA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

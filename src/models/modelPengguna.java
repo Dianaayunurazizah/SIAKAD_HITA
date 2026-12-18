@@ -373,5 +373,33 @@ public class modelPengguna {
             return false;
         }
     }
+    
+    public boolean cekUsernameAda(String username) {
+        String sql = "SELECT id_pengguna FROM pengguna WHERE username = ?";
+        try (java.sql.Connection conn = koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean resetPasswordByUsername(String username, String passwordBaru) {
+        String sql = "UPDATE pengguna SET password = MD5(?) WHERE username = ?";
+        try (java.sql.Connection conn = koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            // Catatan: kalau ubahPassword() kamu pakai hash (MD5/BCrypt/SHA), pakai cara hash yang sama di sini
+            ps.setString(1, passwordBaru);
+            ps.setString(2, username);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
 }

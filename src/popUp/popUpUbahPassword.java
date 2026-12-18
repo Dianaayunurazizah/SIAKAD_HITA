@@ -166,7 +166,6 @@ public class popUpUbahPassword extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModal(true);
-        setPreferredSize(new java.awt.Dimension(485, 540));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
@@ -221,16 +220,10 @@ public class popUpUbahPassword extends javax.swing.JDialog {
         jLabel11.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
 
         tPBaru.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tPBaru.setMinimumSize(new java.awt.Dimension(64, 31));
-        tPBaru.setPreferredSize(new java.awt.Dimension(64, 31));
 
         tPKonfirmasi.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tPKonfirmasi.setMinimumSize(new java.awt.Dimension(64, 31));
-        tPKonfirmasi.setPreferredSize(new java.awt.Dimension(64, 31));
 
         tPLama.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        tPLama.setMinimumSize(new java.awt.Dimension(64, 31));
-        tPLama.setPreferredSize(new java.awt.Dimension(64, 31));
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -238,12 +231,12 @@ public class popUpUbahPassword extends javax.swing.JDialog {
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(tPKonfirmasi, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(tPKonfirmasi, javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel12, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 381, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel11, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 381, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 388, Short.MAX_VALUE)
-                    .addComponent(tPBaru, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(tPLama, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(tPBaru, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(tPLama, javax.swing.GroupLayout.Alignment.LEADING))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(

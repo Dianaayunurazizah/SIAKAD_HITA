@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="kop_surat" pageWidth="498" pageHeight="87" columnWidth="498" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+<parameter name="NAMA_YAYASAN" class="java.lang.String"><defaultValueExpression><![CDATA["Yayasan Hidayatut Tholibin Nganjuk"]]></defaultValueExpression></parameter>
+<parameter name="NAMA_SEKOLAH" class="java.lang.String"><defaultValueExpression><![CDATA["SMP Islam Hidayatut Tholibin"]]></defaultValueExpression></parameter>
+<parameter name="SK_NPSN" class="java.lang.String"><defaultValueExpression><![CDATA["SK IZIN OPERASIONAL : 420/1263.1/411.301/2024 / NPSN : 70049392"]]></defaultValueExpression></parameter>
+<parameter name="ALAMAT_KOP" class="java.lang.String"><defaultValueExpression><![CDATA["Jl. Mawar III RT.001 /RW. 002 Desa Gejagan Kec Loceret Kab Nganjuk Prov. Jawa Timur"]]></defaultValueExpression></parameter>
+<parameter name="KONTAK_KOP" class="java.lang.String"><defaultValueExpression><![CDATA["smpihidayatutholibin23@gmail.com   |   WA 0878-5532-8199"]]></defaultValueExpression></parameter>
+<parameter name="LOGO_SEKOLAH" class="java.lang.String"></parameter>
+<detail><band height="86">
+<image scaleImage="RetainShape" hAlign="Center" vAlign="Middle" onErrorType="Blank">
+<reportElement x="0" y="0" width="79" height="73"/>
+<imageExpression><![CDATA[$P{LOGO_SEKOLAH}]]></imageExpression></image>
+<textField isBlankWhenNull="true">
+<reportElement x="80" y="4" width="380" height="17" forecolor="#1A1A1A"/>
+<textElement textAlignment="Center" verticalAlignment="Bottom"><font fontName="Arial" size="13.5" isBold="true"/></textElement>
+<textFieldExpression><![CDATA[$P{NAMA_YAYASAN}.toUpperCase()]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true">
+<reportElement x="80" y="21" width="380" height="24" forecolor="#009444"/>
+<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Times New Roman" size="20.5" isBold="true"/></textElement>
+<textFieldExpression><![CDATA[$P{NAMA_SEKOLAH}.toUpperCase()]]></textFieldExpression></textField>
+<rectangle radius="6"><reportElement x="95" y="45" width="351" height="13" forecolor="#009444" backcolor="#009444"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+<textField isBlankWhenNull="true">
+<reportElement x="101" y="45" width="339" height="13" forecolor="#FFFFFF" mode="Opaque" backcolor="#009444"/>
+<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10" isBold="true"/></textElement>
+<textFieldExpression><![CDATA[$P{SK_NPSN}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true">
+<reportElement x="80" y="58" width="380" height="12" forecolor="#1A1A1A"/>
+<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="8.5"/></textElement>
+<textFieldExpression><![CDATA[$P{ALAMAT_KOP}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true">
+<reportElement x="80" y="70" width="380" height="12" forecolor="#1A1A1A"/>
+<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9.5"/></textElement>
+<textFieldExpression><![CDATA[$P{KONTAK_KOP}]]></textFieldExpression></textField>
+<line><reportElement x="3" y="82" width="495" height="1" forecolor="#009444"/><graphicElement><pen lineWidth="2.0" lineColor="#009444"/></graphicElement></line>
+<line><reportElement x="3" y="85" width="495" height="1" forecolor="#009444"/><graphicElement><pen lineWidth="0.75" lineColor="#009444"/></graphicElement></line>
+</band></detail>
+</jasperReport>
