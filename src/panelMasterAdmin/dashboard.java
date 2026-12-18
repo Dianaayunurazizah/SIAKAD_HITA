@@ -17,6 +17,7 @@ import javax.swing.table.DefaultTableModel;
 import models.modelDashboard;
 import java.awt.BorderLayout;
 import custom.PanelGrafikKehadiran1;
+import custom.PanelKalenderDashboard;
 
 /**
  *
@@ -29,6 +30,7 @@ public class dashboard extends javax.swing.JPanel {
 
     private final modelDashboard model = new modelDashboard();
     private final PanelGrafikKehadiran1 grafik = new PanelGrafikKehadiran1();
+    private final PanelKalenderDashboard kalender = new PanelKalenderDashboard();
 
     /**
      * Creates new form dashboard
@@ -46,6 +48,13 @@ public class dashboard extends javax.swing.JPanel {
         setupPanelKanan();
 
         muatRingkasan();
+
+        panelKalender.removeAll();
+        panelKalender.setLayout(new BorderLayout());
+        panelKalender.add(kalender, BorderLayout.CENTER);
+        kalender.setOnLihatSemua(() -> pindah("kalender akademik")); // samakan dengan nama di frameAdmin.bukaPanel()
+        panelKalender.revalidate();
+        panelKalender.repaint();
 
         panelGrafik.removeAll();
         panelGrafik.setLayout(new BorderLayout());
@@ -217,6 +226,7 @@ public class dashboard extends javax.swing.JPanel {
             tm.addRow(new Object[]{a.waktu, a.nama, a.peran, a.status});
         }
         grafik.setData(model.getRekapKehadiranMingguan());
+        kalender.muat();
     }
 
     /**
@@ -277,7 +287,7 @@ public class dashboard extends javax.swing.JPanel {
         jPanel20 = new javax.swing.JPanel();
         lblTahunAjaran = new javax.swing.JLabel();
         lblSemester = new javax.swing.JLabel();
-        jPanel4 = new javax.swing.JPanel();
+        panelKalender = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         panelGrafik = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -610,21 +620,21 @@ public class dashboard extends javax.swing.JPanel {
 
         panelKanan.add(panelInfo, java.awt.BorderLayout.PAGE_END);
 
-        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 16, 1));
+        panelKalender.setBackground(new java.awt.Color(255, 255, 255));
+        panelKalender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 16, 1));
 
-        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        javax.swing.GroupLayout panelKalenderLayout = new javax.swing.GroupLayout(panelKalender);
+        panelKalender.setLayout(panelKalenderLayout);
+        panelKalenderLayout.setHorizontalGroup(
+            panelKalenderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 554, Short.MAX_VALUE)
         );
-        jPanel4Layout.setVerticalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        panelKalenderLayout.setVerticalGroup(
+            panelKalenderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 78, Short.MAX_VALUE)
         );
 
-        panelKanan.add(jPanel4, java.awt.BorderLayout.CENTER);
+        panelKanan.add(panelKalender, java.awt.BorderLayout.CENTER);
 
         jPanel8.add(panelKanan, java.awt.BorderLayout.LINE_END);
 
@@ -812,7 +822,6 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel20;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
@@ -843,6 +852,7 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JPanel pTotalSiswa;
     private javax.swing.JPanel panelGrafik;
     private javax.swing.JPanel panelInfo;
+    private javax.swing.JPanel panelKalender;
     private javax.swing.JPanel panelKanan;
     private javax.swing.JScrollPane tblAktivitas;
     // End of variables declaration//GEN-END:variables

@@ -251,7 +251,7 @@ public class panelLapPagi extends javax.swing.JPanel {
                 sakit += s.getSakit();
                 izin += s.getIzin();
                 alpa += s.getAlpa();
-                model.addRow(new Object[]{model.getRowCount() + 1, s.getNamaSiswa(),
+                model.addRow(new Object[]{model.getRowCount() + 1, s.getNama_siswa(),
                     (int) s.getHadir(), (int) s.getSakit(), (int) s.getIzin(), (int) s.getAlpa(),
                     s.getKehadiran() * 100});
             }

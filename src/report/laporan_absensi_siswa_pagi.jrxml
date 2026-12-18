@@ -28,53 +28,7 @@
 		<defaultValueExpression><![CDATA["kop_surat.jasper"]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[SELECT COALESCE(CONCAT('Kelas ', k.tingkat, ' ', k.nama_kelas), 'Tanpa Kelas') AS label_kelas,
-  s.nama_siswa, s.nisn,
-  MAX(CASE WHEN DAY(a.tanggal) = 1 THEN a.status END) AS d1,
-  MAX(CASE WHEN DAY(a.tanggal) = 2 THEN a.status END) AS d2,
-  MAX(CASE WHEN DAY(a.tanggal) = 3 THEN a.status END) AS d3,
-  MAX(CASE WHEN DAY(a.tanggal) = 4 THEN a.status END) AS d4,
-  MAX(CASE WHEN DAY(a.tanggal) = 5 THEN a.status END) AS d5,
-  MAX(CASE WHEN DAY(a.tanggal) = 6 THEN a.status END) AS d6,
-  MAX(CASE WHEN DAY(a.tanggal) = 7 THEN a.status END) AS d7,
-  MAX(CASE WHEN DAY(a.tanggal) = 8 THEN a.status END) AS d8,
-  MAX(CASE WHEN DAY(a.tanggal) = 9 THEN a.status END) AS d9,
-  MAX(CASE WHEN DAY(a.tanggal) = 10 THEN a.status END) AS d10,
-  MAX(CASE WHEN DAY(a.tanggal) = 11 THEN a.status END) AS d11,
-  MAX(CASE WHEN DAY(a.tanggal) = 12 THEN a.status END) AS d12,
-  MAX(CASE WHEN DAY(a.tanggal) = 13 THEN a.status END) AS d13,
-  MAX(CASE WHEN DAY(a.tanggal) = 14 THEN a.status END) AS d14,
-  MAX(CASE WHEN DAY(a.tanggal) = 15 THEN a.status END) AS d15,
-  MAX(CASE WHEN DAY(a.tanggal) = 16 THEN a.status END) AS d16,
-  MAX(CASE WHEN DAY(a.tanggal) = 17 THEN a.status END) AS d17,
-  MAX(CASE WHEN DAY(a.tanggal) = 18 THEN a.status END) AS d18,
-  MAX(CASE WHEN DAY(a.tanggal) = 19 THEN a.status END) AS d19,
-  MAX(CASE WHEN DAY(a.tanggal) = 20 THEN a.status END) AS d20,
-  MAX(CASE WHEN DAY(a.tanggal) = 21 THEN a.status END) AS d21,
-  MAX(CASE WHEN DAY(a.tanggal) = 22 THEN a.status END) AS d22,
-  MAX(CASE WHEN DAY(a.tanggal) = 23 THEN a.status END) AS d23,
-  MAX(CASE WHEN DAY(a.tanggal) = 24 THEN a.status END) AS d24,
-  MAX(CASE WHEN DAY(a.tanggal) = 25 THEN a.status END) AS d25,
-  MAX(CASE WHEN DAY(a.tanggal) = 26 THEN a.status END) AS d26,
-  MAX(CASE WHEN DAY(a.tanggal) = 27 THEN a.status END) AS d27,
-  MAX(CASE WHEN DAY(a.tanggal) = 28 THEN a.status END) AS d28,
-  MAX(CASE WHEN DAY(a.tanggal) = 29 THEN a.status END) AS d29,
-  MAX(CASE WHEN DAY(a.tanggal) = 30 THEN a.status END) AS d30,
-  MAX(CASE WHEN DAY(a.tanggal) = 31 THEN a.status END) AS d31,
-  CAST(COALESCE(SUM(a.status = 'H'), 0) AS SIGNED) AS hadir,
-  CAST(COALESCE(SUM(a.status = 'S'), 0) AS SIGNED) AS sakit,
-  CAST(COALESCE(SUM(a.status = 'I'), 0) AS SIGNED) AS izin,
-  CAST(COALESCE(SUM(a.status = 'A'), 0) AS SIGNED) AS alpa,
-  IFNULL(SUM(a.status = 'H') / COUNT(a.id_absensi_pagi), 0) AS kehadiran
-FROM siswa s
-LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa AND rk.id_tahun = $P{ID_TAHUN}
-LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas
-LEFT JOIN absensi_pagi a ON a.id_siswa = s.id_siswa
-  AND a.tanggal BETWEEN $P{TGL_AWAL} AND $P{TGL_AKHIR}
-WHERE (s.status_siswa = 'A' OR a.id_siswa IS NOT NULL)
-  AND (IFNULL($P{ID_KELAS}, '') = '' OR rk.id_kelas = $P{ID_KELAS})
-GROUP BY s.id_siswa, s.nama_siswa, s.nisn, k.id_kelas, k.tingkat, k.nama_kelas
-ORDER BY COALESCE(k.tingkat, 99), k.nama_kelas, s.nama_siswa]]>
+		
 	</queryString>
 	<field name="label_kelas" class="java.lang.String"/>
 	<field name="nama_siswa" class="java.lang.String"/>
@@ -114,7 +68,7 @@ ORDER BY COALESCE(k.tingkat, 99), k.nama_kelas, s.nama_siswa]]>
 	<field name="sakit" class="java.lang.Long"/>
 	<field name="izin" class="java.lang.Long"/>
 	<field name="alpa" class="java.lang.Long"/>
-	<field name="kehadiran" class="java.math.BigDecimal"/>
+	<field name="kehadiran" class="java.lang.Double"/>
 	<variable name="TOTK_HADIR" class="java.lang.Long" resetType="Group" resetGroup="KELAS" calculation="Sum">
 		<variableExpression><![CDATA[$F{hadir}]]></variableExpression>
 		<initialValueExpression><![CDATA[0L]]></initialValueExpression>

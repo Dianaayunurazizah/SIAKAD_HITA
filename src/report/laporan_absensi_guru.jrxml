@@ -29,24 +29,7 @@
 		<defaultValueExpression><![CDATA["kop_surat.jasper"]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[SELECT g.nama_guru, g.nip_niy,
-  CAST(COALESCE(SUM(a.status = 'H'), 0) AS SIGNED) AS hadir,
-  CAST(COALESCE(SUM(a.status = 'S'), 0) AS SIGNED) AS sakit,
-  CAST(COALESCE(SUM(a.status = 'I'), 0) AS SIGNED) AS izin,
-  CAST(COALESCE(SUM(a.status = 'A'), 0) AS SIGNED) AS alpa,
-  IFNULL(SUM(a.status = 'H') / COUNT(a.id_absensi_guru), 0) AS kehadiran
-FROM guru g
-LEFT JOIN absensi_guru a ON a.id_guru = g.id_guru
-  AND a.tanggal BETWEEN $P{TGL_AWAL} AND $P{TGL_AKHIR}
-WHERE (g.status_guru = 'A' OR a.id_absensi_guru IS NOT NULL)
-  AND ( (IFNULL($P{ID_KELAS}, '') = '' AND IFNULL($P{ID_MAPEL}, '') = '')
-        OR EXISTS (SELECT 1 FROM penugasan_guru p
-                   WHERE p.id_guru = g.id_guru
-                     AND p.id_tahun = $P{ID_TAHUN}
-                     AND (IFNULL($P{ID_KELAS}, '') = '' OR p.id_kelas = $P{ID_KELAS})
-                     AND (IFNULL($P{ID_MAPEL}, '') = '' OR p.id_mapel = $P{ID_MAPEL})) )
-GROUP BY g.id_guru, g.nama_guru, g.nip_niy
-ORDER BY g.nama_guru]]>
+		
 	</queryString>
 	<field name="nama_guru" class="java.lang.String"/>
 	<field name="nip_niy" class="java.lang.String"/>
@@ -54,7 +37,7 @@ ORDER BY g.nama_guru]]>
 	<field name="sakit" class="java.lang.Long"/>
 	<field name="izin" class="java.lang.Long"/>
 	<field name="alpa" class="java.lang.Long"/>
-	<field name="kehadiran" class="java.math.BigDecimal"/>
+	<field name="kehadiran" class="java.lang.Double"/>
 	<variable name="TOT_HADIR" class="java.lang.Long" calculation="Sum">
 		<variableExpression><![CDATA[$F{hadir}]]></variableExpression>
 		<initialValueExpression><![CDATA[0L]]></initialValueExpression>

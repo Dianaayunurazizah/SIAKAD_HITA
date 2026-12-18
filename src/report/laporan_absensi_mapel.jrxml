@@ -9,31 +9,9 @@
 <parameter name="KEPALA_SEKOLAH" class="java.lang.String"><defaultValueExpression><![CDATA["Jeon Jungkook, S.Pd"]]></defaultValueExpression></parameter>
 <parameter name="NIP_KEPALA" class="java.lang.String"><defaultValueExpression><![CDATA["NIP/NIY. 12345637755417"]]></defaultValueExpression></parameter>
 <parameter name="SUBREPORT_KOP" class="java.lang.Object"><defaultValueExpression><![CDATA["kop_surat.jasper"]]></defaultValueExpression></parameter>
-<queryString><![CDATA[SELECT aj.id_jadwal, DATE_FORMAT(aj.tanggal, '%Y-%m-%d') AS tanggal,
-  m.nama_mapel, CONVERT(CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), CAST(k.tingkat AS CHAR)), ' ', k.nama_kelas) USING utf8mb4) AS nama_kelas, g.nama_guru, j.hari,
-  DATE_FORMAT(aj.tanggal, '%d-%m-%Y') AS tanggal_fmt,
-  CONCAT('Jam ke-', jm.jam_ke, IF(jm.jam_ke <> js.jam_ke, CONCAT(' s.d ', js.jam_ke), ''),
-         '  (', TIME_FORMAT(jm.jam_mulai, '%H:%i'), ' - ', TIME_FORMAT(js.jam_selesai, '%H:%i'), ')') AS jam_info,
-  s.nisn, s.nama_siswa,
-  CASE WHEN aj.status IN ('H', 'Hadir') THEN 'Hadir'
-       WHEN aj.status IN ('S', 'Sakit') THEN 'Sakit'
-       WHEN aj.status IN ('I', 'Izin')  THEN 'Izin'
-       WHEN aj.status IN ('A', 'Alpa')  THEN 'Alpa'
-       ELSE aj.status END AS status_label,
-  aj.keterangan
-FROM absensi_jam aj
-JOIN siswa s ON s.id_siswa = aj.id_siswa
-JOIN jadwal j ON j.id_jadwal = aj.id_jadwal
-JOIN penugasan_guru pen ON pen.id_penugasan = j.id_penugasan
-JOIN kelas k ON k.id_kelas = pen.id_kelas
-JOIN mapel m ON m.id_mapel = pen.id_mapel
-JOIN guru g ON g.id_guru = pen.id_guru
-JOIN jam_pelajaran jm ON jm.id_jam = j.id_jam_mulai
-JOIN jam_pelajaran js ON js.id_jam = j.id_jam_selesai
-WHERE (IFNULL($P{ID_TAHUN}, '') = '' OR pen.id_tahun = $P{ID_TAHUN})
-  AND (IFNULL($P{NAMA_KELAS}, '') = '' OR CONVERT(CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), CAST(k.tingkat AS CHAR)), ' ', k.nama_kelas) USING utf8mb4) = $P{NAMA_KELAS})
-  AND (IFNULL($P{NAMA_MAPEL}, '') = '' OR m.nama_mapel = $P{NAMA_MAPEL})
-ORDER BY m.nama_mapel, k.tingkat, k.nama_kelas, aj.tanggal, jm.jam_mulai, aj.id_jadwal, s.nama_siswa]]></queryString>
+<queryString>
+    
+</queryString>
 <field name="id_jadwal" class="java.lang.String"/>
 <field name="tanggal" class="java.lang.String"/>
 <field name="nama_mapel" class="java.lang.String"/>

@@ -157,6 +157,15 @@ public class modelJadwalUjian {
         return null;
     }
 
+    private Integer tingkatKelas(Connection conn) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT tingkat FROM kelas WHERE id_kelas = ?")) {
+            ps.setString(1, idKelas);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
+        }
+    }
+
     public boolean tambah() {
         String sql = "INSERT INTO jadwal_ujian (id_jdwl_ujian, id_kegiatan, tanggal, jam_mulai, jam_selesai, "
                 + "id_kelas, id_mapel, id_pengawas, ruang) VALUES (?,?,?,?,?,?,?,?,?)";
@@ -174,6 +183,11 @@ public class modelJadwalUjian {
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
                 pesanError = "Tidak bisa terhubung ke database.";
+                return false;
+            }
+            String alasan = modelHariLibur.alasan(tanggal.toLocalDate(), tingkatKelas(conn));
+            if (alasan != null) {
+                pesanError = "Ujian tidak bisa dijadwalkan di tanggal ini karena " + alasan + ".";
                 return false;
             }
             pesanError = cekBentrok(conn);

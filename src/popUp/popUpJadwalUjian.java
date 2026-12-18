@@ -19,6 +19,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerDateModel;
 import models.modelGuru;
+import models.modelHariLibur;
 import models.modelJadwalUjian;
 import models.modelKegiatanAkademik;
 import models.modelKelas;
@@ -31,6 +32,8 @@ import models.modelMapel;
 public class popUpJadwalUjian extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpJadwalUjian.class.getName());
+
+    private final java.util.Set<java.time.LocalDate> hariLibur = new java.util.HashSet<>();
 
     /**
      * Creates new form popUpJadwalUjian
@@ -78,6 +81,62 @@ public class popUpJadwalUjian extends javax.swing.JDialog {
         }
         setResizable(false);
         setLocationRelativeTo(getParent());
+    }
+
+    private void siapkanHariLibur() {
+        java.time.LocalDate d = kegiatan.getTanggalMulai().toLocalDate();
+        java.time.LocalDate akhir = kegiatan.getTanggalSelesai().toLocalDate();
+        for (; !d.isAfter(akhir); d = d.plusDays(1)) {
+            if (modelHariLibur.libur(d, kegiatan.getTingkat())) {
+                hariLibur.add(d);
+            }
+        }
+        tTanggal.getJCalendar().getDayChooser().addDateEvaluator(new com.toedter.calendar.IDateEvaluator() {
+            private boolean libur(java.util.Date x) {
+                return hariLibur.contains(new java.sql.Date(x.getTime()).toLocalDate());
+            }
+
+            public boolean isSpecial(java.util.Date x) {
+                return false;
+            }
+
+            public java.awt.Color getSpecialForegroundColor() {
+                return null;
+            }
+
+            public java.awt.Color getSpecialBackroundColor() {
+                return null;
+            }
+
+            public String getSpecialTooltip() {
+                return null;
+            }
+
+            public boolean isInvalid(java.util.Date x) {
+                return libur(x);
+            }
+
+            public java.awt.Color getInvalidForegroundColor() {
+                return new java.awt.Color(0xD64545);
+            }
+
+            public java.awt.Color getInvalidBackroundColor() {
+                return new java.awt.Color(0xFDF1F1);
+            }
+
+            public String getInvalidTooltip() {
+                return "Hari libur";
+            }
+        });
+    }
+
+    private java.sql.Date hariMasukPertama() {
+        java.time.LocalDate d = kegiatan.getTanggalMulai().toLocalDate();
+        java.time.LocalDate akhir = kegiatan.getTanggalSelesai().toLocalDate();
+        while (hariLibur.contains(d) && d.isBefore(akhir)) {
+            d = d.plusDays(1);
+        }
+        return java.sql.Date.valueOf(d);
     }
 
     private void muatPilihan() {
