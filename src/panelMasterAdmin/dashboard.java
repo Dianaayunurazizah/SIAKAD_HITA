@@ -12,6 +12,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import java.sql.CallableStatement;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import models.modelDashboard;
+import java.awt.BorderLayout;
 
 /**
  *
@@ -21,7 +25,9 @@ public class dashboard extends javax.swing.JPanel {
 
     private static final int min_kalender = 300;
     private int tinggiInfo;
-
+    
+    private final modelDashboard model = new modelDashboard();
+    private final PanelGrafikKehadiran grafik = new PanelGrafikKehadiran();
     /**
      * Creates new form dashboard
      */
@@ -38,6 +44,10 @@ public class dashboard extends javax.swing.JPanel {
         setupPanelKanan();
 
         muatRingkasan();
+        
+        panelGrafik.setLayout(new BorderLayout());
+        panelGrafik.add(grafik, BorderLayout.CENTER);
+        loadDashboard();
 
         panelInfo.add(Box.createVerticalStrut(16), 1);
 
@@ -74,7 +84,7 @@ public class dashboard extends javax.swing.JPanel {
         pTotalGuru.putClientProperty("FlatLaf.style", "arc: 15");
         pTotalKelas.putClientProperty("FlatLaf.style", "arc: 15");
         pTotalMapel.putClientProperty("FlatLaf.style", "arc: 15");
-        pGrafik.putClientProperty("FlatLaf.style", "arc: 15");
+        panelGrafik.putClientProperty("FlatLaf.style", "arc: 15");
         pAktivitas.putClientProperty("FlatLaf.style", "arc: 15");
         pSekolah.putClientProperty("FlatLaf.style", "arc: 15");
         pSemester.putClientProperty("FlatLaf.style", "arc: 15");
@@ -171,6 +181,43 @@ public class dashboard extends javax.swing.JPanel {
             }
         }
     }
+    
+    
+    void loadDashboard(){
+        if (models.Session.namaPengguna != null){
+          lblSapaan.setText(modelDashboard.getSalam() + ", " + models.Session.namaPengguna); 
+        }
+        
+        
+        lblTotalSiswa.setText(String.valueOf(model.getTotalSiswa()));
+        lblTotalGuru.setText(String.valueOf(model.getTotalGuru())); 
+        lblTotalKelas.setText(String.valueOf(model.getTotalKelas()));
+        lblTotalMapel.setText(String.valueOf(model.getTotalMapel()));
+        
+        
+        modelDashboard.SekolahInfo s = model.getInfoSekolah();
+        lblNamaSekolah.setText(s.nama);
+        lblAlamatSekolah.setText(s.alamat);
+        lblSosmedSekolah.setText(s.kontak);
+        
+        modelDashboard.TahunAjaranAktif t = model.getTahunAjaranAktif();
+        lblTahunAjaran.setText("Tahun Ajaran " + t.tahun);
+        lblSemester.setText("Semester "+t.semester);
+        
+     DefaultTableModel tm = new DefaultTableModel(
+            new Object[]{"Waktu", "Nama", "Peran", "Status"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int col) {
+            return false;
+        }
+    };
+    
+     for (modelDashboard.Aktivitas a : model.getAktivitasTerbaru(8)) {
+        tm.addRow(new Object[]{a.waktu, a.nama, a.peran, a.status});
+    }
+//    tblAktivitas.setModel(tm);
+    grafik.setData(model.getRekapKehadiranMingguan());
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -217,9 +264,9 @@ public class dashboard extends javax.swing.JPanel {
         pProfilSekolah = new javax.swing.JPanel();
         lLogoSekolah = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
-        lNamaSekolah = new javax.swing.JLabel();
-        lEmailSekolah = new javax.swing.JLabel();
-        lAlamatSekolah = new javax.swing.JLabel();
+        lblNamaSekolah = new javax.swing.JLabel();
+        lblSosmedSekolah = new javax.swing.JLabel();
+        lblAlamatSekolah = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
         bSekolah = new javax.swing.JButton();
         iconProfilSekolah = new javax.swing.JLabel();
@@ -228,11 +275,11 @@ public class dashboard extends javax.swing.JPanel {
         bTahun = new javax.swing.JButton();
         iconTahunAjaran = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
-        lTahun = new javax.swing.JLabel();
-        lSemester = new javax.swing.JLabel();
+        lblTahunAjaran = new javax.swing.JLabel();
+        lblSemester = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
-        pGrafik = new javax.swing.JPanel();
+        panelGrafik = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
@@ -245,10 +292,15 @@ public class dashboard extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         iconAktivitas = new javax.swing.JLabel();
         bLog = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jPanel14 = new javax.swing.JPanel();
+        tblAktivitas = new javax.swing.JScrollPane();
+        p = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -453,25 +505,25 @@ public class dashboard extends javax.swing.JPanel {
         jPanel3.setBackground(new java.awt.Color(243, 246, 251));
         jPanel3.setLayout(new java.awt.BorderLayout(8, 0));
 
-        lNamaSekolah.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
-        lNamaSekolah.setText("Nama Sekolah");
-        lNamaSekolah.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        lNamaSekolah.setMaximumSize(new java.awt.Dimension(37, 37));
-        lNamaSekolah.setMinimumSize(new java.awt.Dimension(37, 37));
-        lNamaSekolah.setPreferredSize(new java.awt.Dimension(37, 37));
-        jPanel3.add(lNamaSekolah, java.awt.BorderLayout.PAGE_START);
+        lblNamaSekolah.setFont(new java.awt.Font("Poppins SemiBold", 0, 18)); // NOI18N
+        lblNamaSekolah.setText("Nama Sekolah");
+        lblNamaSekolah.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        lblNamaSekolah.setMaximumSize(new java.awt.Dimension(37, 37));
+        lblNamaSekolah.setMinimumSize(new java.awt.Dimension(37, 37));
+        lblNamaSekolah.setPreferredSize(new java.awt.Dimension(37, 37));
+        jPanel3.add(lblNamaSekolah, java.awt.BorderLayout.PAGE_START);
 
-        lEmailSekolah.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        lEmailSekolah.setForeground(new java.awt.Color(130, 130, 130));
-        lEmailSekolah.setText("sosmet sekolah");
-        lEmailSekolah.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        lEmailSekolah.setPreferredSize(new java.awt.Dimension(37, 34));
-        jPanel3.add(lEmailSekolah, java.awt.BorderLayout.PAGE_END);
+        lblSosmedSekolah.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lblSosmedSekolah.setForeground(new java.awt.Color(130, 130, 130));
+        lblSosmedSekolah.setText("sosmet sekolah");
+        lblSosmedSekolah.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        lblSosmedSekolah.setPreferredSize(new java.awt.Dimension(37, 34));
+        jPanel3.add(lblSosmedSekolah, java.awt.BorderLayout.PAGE_END);
 
-        lAlamatSekolah.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        lAlamatSekolah.setForeground(new java.awt.Color(130, 130, 130));
-        lAlamatSekolah.setText("alamat sekolah");
-        jPanel3.add(lAlamatSekolah, java.awt.BorderLayout.CENTER);
+        lblAlamatSekolah.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        lblAlamatSekolah.setForeground(new java.awt.Color(130, 130, 130));
+        lblAlamatSekolah.setText("alamat sekolah");
+        jPanel3.add(lblAlamatSekolah, java.awt.BorderLayout.CENTER);
 
         pProfilSekolah.add(jPanel3, java.awt.BorderLayout.CENTER);
 
@@ -541,16 +593,16 @@ public class dashboard extends javax.swing.JPanel {
         jPanel20.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 47, 18, 47));
         jPanel20.setLayout(new java.awt.BorderLayout());
 
-        lTahun.setFont(new java.awt.Font("Poppins SemiBold", 0, 26)); // NOI18N
-        lTahun.setText("Tahun Ajaran");
-        lTahun.setMaximumSize(new java.awt.Dimension(43, 24));
-        lTahun.setMinimumSize(new java.awt.Dimension(43, 24));
-        lTahun.setPreferredSize(new java.awt.Dimension(43, 24));
-        jPanel20.add(lTahun, java.awt.BorderLayout.CENTER);
+        lblTahunAjaran.setFont(new java.awt.Font("Poppins SemiBold", 0, 26)); // NOI18N
+        lblTahunAjaran.setText("Tahun Ajaran");
+        lblTahunAjaran.setMaximumSize(new java.awt.Dimension(43, 24));
+        lblTahunAjaran.setMinimumSize(new java.awt.Dimension(43, 24));
+        lblTahunAjaran.setPreferredSize(new java.awt.Dimension(43, 24));
+        jPanel20.add(lblTahunAjaran, java.awt.BorderLayout.CENTER);
 
-        lSemester.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
-        lSemester.setText("Semester");
-        jPanel20.add(lSemester, java.awt.BorderLayout.PAGE_END);
+        lblSemester.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        lblSemester.setText("Semester");
+        jPanel20.add(lblSemester, java.awt.BorderLayout.PAGE_END);
 
         pSemester.add(jPanel20, java.awt.BorderLayout.CENTER);
 
@@ -579,16 +631,16 @@ public class dashboard extends javax.swing.JPanel {
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 16));
         jPanel10.setLayout(new java.awt.GridLayout(2, 1, 0, 16));
 
-        pGrafik.setBackground(new java.awt.Color(255, 255, 255));
-        pGrafik.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        pGrafik.setLayout(new java.awt.BorderLayout());
+        panelGrafik.setBackground(new java.awt.Color(255, 255, 255));
+        panelGrafik.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panelGrafik.setLayout(new java.awt.BorderLayout());
 
         jLabel1.setBackground(new java.awt.Color(255, 255, 255));
         jLabel1.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         jLabel1.setText("Rekap Kehadiran Mingguan");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 25));
-        pGrafik.add(jLabel1, java.awt.BorderLayout.PAGE_START);
+        panelGrafik.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
         jPanel15.setBackground(new java.awt.Color(255, 255, 255));
         jPanel15.setPreferredSize(new java.awt.Dimension(476, 18));
@@ -604,7 +656,7 @@ public class dashboard extends javax.swing.JPanel {
             .addGap(0, 18, Short.MAX_VALUE)
         );
 
-        pGrafik.add(jPanel15, java.awt.BorderLayout.PAGE_END);
+        panelGrafik.add(jPanel15, java.awt.BorderLayout.PAGE_END);
 
         jPanel16.setBackground(new java.awt.Color(255, 255, 255));
         jPanel16.setLayout(new java.awt.GridLayout(1, 6));
@@ -619,9 +671,9 @@ public class dashboard extends javax.swing.JPanel {
 
         jPanel16.add(jPanel17);
 
-        pGrafik.add(jPanel16, java.awt.BorderLayout.CENTER);
+        panelGrafik.add(jPanel16, java.awt.BorderLayout.CENTER);
 
-        jPanel10.add(pGrafik);
+        jPanel10.add(panelGrafik);
 
         pAktivitas.setBackground(new java.awt.Color(255, 255, 255));
         pAktivitas.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -670,11 +722,11 @@ public class dashboard extends javax.swing.JPanel {
 
         pAktivitas.add(jPanel13, java.awt.BorderLayout.PAGE_START);
 
-        jPanel14.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel14.setLayout(new javax.swing.BoxLayout(jPanel14, javax.swing.BoxLayout.LINE_AXIS));
-        jScrollPane1.setViewportView(jPanel14);
+        p.setBackground(new java.awt.Color(255, 255, 255));
+        p.setLayout(new javax.swing.BoxLayout(p, javax.swing.BoxLayout.LINE_AXIS));
+        tblAktivitas.setViewportView(p);
 
-        pAktivitas.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        pAktivitas.add(tblAktivitas, java.awt.BorderLayout.CENTER);
 
         jPanel10.add(pAktivitas);
 
@@ -720,6 +772,11 @@ public class dashboard extends javax.swing.JPanel {
         pindah("log");
     }//GEN-LAST:event_bLogActionPerformed
 
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        loadDashboard();
+    }//GEN-LAST:event_formComponentShown
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bGuru;
@@ -747,7 +804,6 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel13;
-    private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel16;
     private javax.swing.JPanel jPanel17;
@@ -765,20 +821,19 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JProgressBar jProgressBar2;
     private javax.swing.JProgressBar jProgressBar3;
     private javax.swing.JProgressBar jProgressBar4;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JLabel lAlamatSekolah;
-    private javax.swing.JLabel lEmailSekolah;
     private javax.swing.JLabel lLogoSekolah;
-    private javax.swing.JLabel lNamaSekolah;
-    private javax.swing.JLabel lSemester;
-    private javax.swing.JLabel lTahun;
+    private javax.swing.JLabel lblAlamatSekolah;
+    private javax.swing.JLabel lblNamaSekolah;
     private javax.swing.JLabel lblSapaan;
+    private javax.swing.JLabel lblSemester;
+    private javax.swing.JLabel lblSosmedSekolah;
+    private javax.swing.JLabel lblTahunAjaran;
     private javax.swing.JLabel lblTotalGuru;
     private javax.swing.JLabel lblTotalKelas;
     private javax.swing.JLabel lblTotalMapel;
     private javax.swing.JLabel lblTotalSiswa;
+    private javax.swing.JPanel p;
     private javax.swing.JPanel pAktivitas;
-    private javax.swing.JPanel pGrafik;
     private javax.swing.JPanel pProfilSekolah;
     private javax.swing.JPanel pSekolah;
     private javax.swing.JPanel pSemester;
@@ -786,7 +841,9 @@ public class dashboard extends javax.swing.JPanel {
     private javax.swing.JPanel pTotalKelas;
     private javax.swing.JPanel pTotalMapel;
     private javax.swing.JPanel pTotalSiswa;
+    private javax.swing.JPanel panelGrafik;
     private javax.swing.JPanel panelInfo;
     private javax.swing.JPanel panelKanan;
+    private javax.swing.JScrollPane tblAktivitas;
     // End of variables declaration//GEN-END:variables
 }
