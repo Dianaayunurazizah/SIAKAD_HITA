@@ -30,11 +30,11 @@ public class modelLaporanPagi {
         }
     }
 
-    public String getLabelKelas() {
+    public String getLabel_kelas() {
         return labelKelas;
     }
 
-    public String getNamaSiswa() {
+    public String getNama_siswa() {
         return namaSiswa;
     }
 

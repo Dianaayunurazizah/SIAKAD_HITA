@@ -74,6 +74,14 @@ public class modelLaporanGuru {
         return hadir + sakit + izin + alpa;
     }
 
+    public String getNama_guru() {
+        return namaGuru;
+    }
+
+    public String getNip_niy() {
+        return nipNiy;
+    }
+
     // pecahan 0..1 (laporan memformatnya "0.0%")
     public double getKehadiran() {
         long t = getTotal();

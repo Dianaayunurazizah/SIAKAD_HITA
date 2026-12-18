@@ -32,6 +32,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
+import models.modelHariLibur;
 import models.modelKegiatanAkademik;
 import models.modelTahunAjaran;
 import popUp.popUpKegiatan;
@@ -58,16 +59,16 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
     private final JPanel gridHari = new JPanel(new GridLayout(0, 7, 1, 1));
     private final JPanel daftarPanel = new JPanel();
     private final JScrollPane scrollDaftar = new JScrollPane(daftarPanel);
-    
+
     /**
      * Creates new form panelKalenderBulanan
      */
     public panelKalenderBulanan() {
         initComponents();
-        
+
         siapkan();
     }
-    
+
     private final cardAgenda.Aksi aksi = new cardAgenda.Aksi() {
         @Override
         public void ubah(modelKegiatanAkademik k) {
@@ -92,7 +93,6 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
     }
 
     // ---------------------------------------------------------------- persiapan
-
     private void siapkan() {
         panelKartuKalender.putClientProperty("FlatLaf.style", "arc: 20");
         panelKartuAgenda.putClientProperty("FlatLaf.style", "arc: 20");
@@ -216,7 +216,6 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
     }
 
     // ------------------------------------------------------------------- data
-
     // muat ulang daftar tahun ajaran dan agenda (dipanggil saat menu dibuka)
     public void segarkan() {
         String pilihan = idTahun;
@@ -292,7 +291,6 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
     }
 
     // -------------------------------------------------------------- menggambar
-
     private void gambar() {
         String nama = bulan.getMonth().getDisplayName(TextStyle.FULL, ID);
         lBulan.setText(Character.toUpperCase(nama.charAt(0)) + nama.substring(1) + " " + bulan.getYear());
@@ -313,9 +311,17 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
             LocalDate tgl = mulaiGrid.plusDays(i);
             boolean bulanIni = YearMonth.from(tgl).equals(bulan);
 
+            List<modelKegiatanAkademik> hari = agendaDiHari(tgl);
+            boolean libur = modelHariLibur.mingguan(tgl)
+                    || hari.stream().anyMatch(k -> "libur_total".equals(k.getEfek()) && k.getTingkat() == null);
+            if (libur) {
+                hari.removeIf(k -> "ujian".equals(k.getEfek()));   // ujian tidak mengisi hari libur
+            }
+
             JPanel sel = new JPanel();
             sel.setLayout(new BoxLayout(sel, BoxLayout.Y_AXIS));
-            sel.setBackground(bulanIni ? Color.WHITE : new Color(0xF7F8FA));
+            sel.setBackground(libur && bulanIni ? new Color(0xFDF1F1)
+                    : (bulanIni ? Color.WHITE : new Color(0xF7F8FA)));
             sel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
             sel.setPreferredSize(new Dimension(90, 78));
 
@@ -330,13 +336,13 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
                 angka.putClientProperty("FlatLaf.style", "arc: 999");
                 angka.setMaximumSize(angka.getPreferredSize());
             } else {
-                angka.setForeground(bulanIni ? new Color(0x333333) : new Color(0xB0B0B0));
+                angka.setForeground(!bulanIni ? new Color(0xB0B0B0)
+                        : libur ? new Color(0xD64545) : new Color(0x333333));
                 angka.setBorder(BorderFactory.createEmptyBorder(2, 3, 2, 0));
             }
             sel.add(angka);
             sel.add(javax.swing.Box.createVerticalStrut(2));
 
-            List<modelKegiatanAkademik> hari = agendaDiHari(tgl);
             for (int c = 0; c < hari.size() && c < MAKS_CHIP; c++) {
                 sel.add(chip(hari.get(c)));
                 sel.add(javax.swing.Box.createVerticalStrut(2));
@@ -421,7 +427,6 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
     }
 
     // ------------------------------------------------------------------- aksi
-
     private Frame jendela() {
         return (Frame) SwingUtilities.getWindowAncestor(this);
     }
@@ -535,6 +540,7 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
         lSelamatNama = new javax.swing.JLabel();
         btnTambah = new javax.swing.JButton();
         btnSalin = new javax.swing.JButton();
+        btnHariLibur = new javax.swing.JButton();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setLayout(new java.awt.BorderLayout());
@@ -703,14 +709,20 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
         btnSalin.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
         btnSalin.setText("Salin dari tahun lalu");
 
+        btnHariLibur.setFont(new java.awt.Font("Poppins Medium", 0, 16)); // NOI18N
+        btnHariLibur.setText("Hari Libur Mingguan");
+        btnHariLibur.addActionListener(this::btnHariLiburActionPerformed);
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addComponent(lSelamatNama)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 262, Short.MAX_VALUE)
-                .addComponent(btnSalin, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 92, Short.MAX_VALUE)
+                .addComponent(btnHariLibur, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(27, 27, 27)
+                .addComponent(btnSalin, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(29, 29, 29)
                 .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -724,7 +736,8 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSalin, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnSalin, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHariLibur, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16))
         );
 
@@ -737,10 +750,39 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnTambahActionPerformed
 
+    private void btnHariLiburActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHariLiburActionPerformed
+        // TODO add your handling code here:
+        JPanel p = new JPanel(new GridLayout(0, 1));
+        p.add(new JLabel("Pilih hari libur mingguan:"));
+        javax.swing.JCheckBox[] cb = new javax.swing.JCheckBox[7];
+        for (java.time.DayOfWeek d : java.time.DayOfWeek.values()) {
+            cb[d.getValue() - 1] = new javax.swing.JCheckBox(modelHariLibur.namaHari(d),
+                    modelHariLibur.hariMingguan().contains(d));
+            p.add(cb[d.getValue() - 1]);
+        }
+        int ok = JOptionPane.showConfirmDialog(this, p, "Hari Libur Mingguan",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (ok != JOptionPane.OK_OPTION) {
+            return;
+        }
+        java.util.Set<java.time.DayOfWeek> pilih = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        for (java.time.DayOfWeek d : java.time.DayOfWeek.values()) {
+            if (cb[d.getValue() - 1].isSelected()) {
+                pilih.add(d);
+            }
+        }
+        if (modelHariLibur.simpanHariMingguan(pilih)) {
+            gambar();
+        } else {
+            JOptionPane.showMessageDialog(this, "Pengaturan belum tersimpan.");
+        }
+    }//GEN-LAST:event_btnHariLiburActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton bBulanan;
     private javax.swing.JToggleButton bDaftar;
+    private javax.swing.JButton btnHariLibur;
     private javax.swing.JButton btnNext;
     private javax.swing.JButton btnPrev;
     private javax.swing.JButton btnSalin;
