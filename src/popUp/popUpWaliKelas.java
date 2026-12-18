@@ -119,6 +119,7 @@ public class popUpWaliKelas extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new java.awt.Dimension(845, 190));
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(845, 520));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));

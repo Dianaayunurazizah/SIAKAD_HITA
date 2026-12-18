@@ -52,6 +52,7 @@ public class popUpJamPelajaran extends javax.swing.JDialog {
         jLabel13 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(855, 520));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));

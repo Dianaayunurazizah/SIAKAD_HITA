@@ -439,7 +439,7 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
             return;
         }
         popUpKegiatan dialog = new popUpKegiatan(jendela(), true, idTahun, null, tanggalAwal);
-        dialog.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         if (dialog.isBerhasil()) {
             muat();
         }
@@ -452,7 +452,7 @@ public class panelKalenderBulanan extends javax.swing.JPanel {
                 bukaUjian.accept(k);
             }
         });
-        dialog.setVisible(true);
+        custom.dialogGelap.tampilkanDialog(this, dialog);
         muat();     // selalu muat ulang, supaya data kembali sama dengan database
     }
 

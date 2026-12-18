@@ -13,12 +13,13 @@ import models.modelGuru;
 import models.modelKelas;
 import models.modelMapel;
 import models.modelTahunAjaran;
+
 /**
  *
  * @author ASUS
  */
 public class popUpPenugasan extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpPenugasan.class.getName());
 
     /**
@@ -29,16 +30,18 @@ public class popUpPenugasan extends javax.swing.JDialog {
     private List<modelMapel> listMapel;
     private List<modelKelas> listKelas;
     private List<modelTahunAjaran> listTahun;
-    
+
     public popUpPenugasan(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
         loadComboBox();
         btnUbah1.setVisible(false);
-        panelBtn.add(Box.createHorizontalStrut(12),1);
-        panelBtn.add(Box.createHorizontalStrut(12),3);
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
-    
+
     public popUpPenugasan(java.awt.Frame parent, boolean modal, modelPenugasanGuru p) {
         this(parent, modal);
         idEdit = p.getIdPenugasan();
@@ -50,23 +53,32 @@ public class popUpPenugasan extends javax.swing.JDialog {
         btnSimpan1.setVisible(false);
         btnUbah1.setVisible(true);
     }
+
     //buat manggil combo box dari databse
     private void loadComboBox() {
         cNama.removeAllItems();
         listGuru = new modelGuru().tampil();
-        for (modelGuru g : listGuru) cNama.addItem(g.getNamaGuru());
+        for (modelGuru g : listGuru) {
+            cNama.addItem(g.getNamaGuru());
+        }
 
         cMapel.removeAllItems();
         listMapel = new modelMapel().tampilSemua();
-        for (modelMapel m : listMapel) cMapel.addItem(m.getNamaMapel());
+        for (modelMapel m : listMapel) {
+            cMapel.addItem(m.getNamaMapel());
+        }
 
         cKelas.removeAllItems();
         listKelas = new modelKelas().tampilSemua();
-        for (modelKelas k : listKelas) cKelas.addItem(k.getNamaKelas());
+        for (modelKelas k : listKelas) {
+            cKelas.addItem(k.getNamaKelas());
+        }
 
         cTahun.removeAllItems();
         listTahun = new modelTahunAjaran().tampilsemua();
-        for (modelTahunAjaran t : listTahun) cTahun.addItem(t.getNamaTahun());
+        for (modelTahunAjaran t : listTahun) {
+            cTahun.addItem(t.getNamaTahun());
+        }
     }
 
     /**
@@ -105,6 +117,7 @@ public class popUpPenugasan extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(900, 500));
         setMinimumSize(new java.awt.Dimension(900, 500));
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(900, 500));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
