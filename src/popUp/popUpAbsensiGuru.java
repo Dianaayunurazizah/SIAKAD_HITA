@@ -255,6 +255,23 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         loadTabel();
     }
 
+    @Override
+    public void setVisible(boolean b) {
+        boolean libur = false;
+        if (b && !modeUbah && tTanggal.getDate() != null) {
+            String tgl = fDb.format(tTanggal.getDate());
+            if (modelAbsGuru.isTanggalLibur(tgl)) {
+                tTanggal.setDate(null);
+                libur = true;
+            }
+        }
+        super.setVisible(b);
+        if (libur) {
+            JOptionPane.showMessageDialog(this,
+                    "Hari ini adalah hari libur. Pilih tanggal lain.");
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -484,6 +501,11 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         }
 
         String tanggal = fDb.format(tTanggal.getDate());
+        if (modelAbsGuru.isTanggalLibur(tanggal)) {
+            JOptionPane.showMessageDialog(this, "Tanggal tersebut hari libur. Absensi tidak bisa disimpan.");
+            return;
+        }
+
         List<modelAbsGuru> daftar = new ArrayList<>();
 
         for (int i = 0; i < tabel.getRowCount(); i++) {
@@ -512,6 +534,10 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         }
         String tanggal = fDb.format(tTanggal.getDate());
 
+        if (modelAbsGuru.isTanggalLibur(tanggal)) {
+            JOptionPane.showMessageDialog(this, "Tanggal tersebut hari libur. Absensi tidak bisa diubah.");
+            return;
+        }
         modelAbsGuru a = bacaBaris(0, dataUbah.getIdGuru(), dataUbah.getIdAbsensiGuru(), tanggal);
         if (a == null) {
             return;
@@ -534,6 +560,15 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
         // TODO add your handling code here:
         if (evt.getPropertyName().equals("date") && !modeUbah) {
+            if (tTanggal.getDate() != null && isShowing()) {
+                String tgl = fDb.format(tTanggal.getDate());
+                if (modelAbsGuru.isTanggalLibur(tgl)) {
+                    JOptionPane.showMessageDialog(this,
+                            "Tanggal tersebut adalah hari libur. Absensi tidak bisa ditambahkan.");
+                    tTanggal.setDate(null);
+                    return;
+                }
+            }
             loadTabel();
         }
     }//GEN-LAST:event_tTanggalPropertyChange

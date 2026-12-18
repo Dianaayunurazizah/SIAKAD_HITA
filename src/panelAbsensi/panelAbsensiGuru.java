@@ -29,6 +29,7 @@ import renderer.*;
 public class panelAbsensiGuru extends javax.swing.JPanel {
 
     private List<modelAbsGuru> dataAbsensi = new ArrayList<>();
+
     /**
      * Creates new form panelAbsensiGuru
      */
@@ -39,7 +40,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         radiusPanel();
         aturTanggal();
     }
-    
+
     public void iconPanel() {
         iconCari.setIcon(new FlatSVGIcon("iconPanel/icon_cari.svg", 28, 28));
 
@@ -63,10 +64,12 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         if (status.equals("Semua") || status.equals("null")) {
             status = null;
         }
+        if (tanggal != null) {
+        modelAbsGuru.isiAlpaOtomatis(tanggal);
+    }
 
         dataAbsensi = new modelAbsGuru().tampilFilter(kata, tanggal, status);
 
-        
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -80,7 +83,7 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         tabel.addColumn("Jam Pulang");
         tabel.addColumn("Status");
         tabel.addColumn("Aksi");
-        
+
         int no = 1;
         for (modelAbsGuru a : dataAbsensi) {
             tabel.addRow(new Object[]{
@@ -94,25 +97,25 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
             });
         }
 
-        
         tAbsensiGuru.setModel(tabel);
         setupTabel();   // pasang lagi lebar kolom dan renderer, karena setModel menghapusnya
     }
-    
-     private void aturTanggal() {
-         tTanggal.setBorder(new FlatLineBorder(
-                  new java.awt.Insets(0, 12, 0, 8),
-                  new java.awt.Color(0xA0A0A0), 1, 20));
-         javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
-         editor.setOpaque(false);
-         editor.setBorder(null);
-         tTanggal.getCalendarButton().setBorder(null);
-         tTanggal.getCalendarButton().setContentAreaFilled(false);
-         tTanggal.getCalendarButton().setOpaque(false);
-     }
-    private void setupTabel(){
+
+    private void aturTanggal() {
+        tTanggal.setBorder(new FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 8),
+                new java.awt.Color(0xA0A0A0), 1, 20));
+        javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+        editor.setOpaque(false);
+        editor.setBorder(null);
+        tTanggal.getCalendarButton().setBorder(null);
+        tTanggal.getCalendarButton().setContentAreaFilled(false);
+        tTanggal.getCalendarButton().setOpaque(false);
+    }
+
+    private void setupTabel() {
         TableColumnModel kolom = tAbsensiGuru.getColumnModel();
-        
+
         // font isi baris disamakan dengan header
         tAbsensiGuru.setFont(new Font("Poppins", Font.PLAIN, 16));
 
@@ -124,26 +127,27 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
         }
 
         // kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,3,4,5,6}) {
+        for (int i : new int[]{0, 3, 4, 5, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
-        
+
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3,4})
+        for (int i : new int[]{0, 1, 2, 3, 4}) {
             kolom.getColumn(i).setCellRenderer(teks);
+        }
         absensiGuruRenderer jam = new absensiGuruRenderer();
         kolom.getColumn(3).setCellRenderer(jam);
         kolom.getColumn(4).setCellRenderer(jam);
         kolom.getColumn(5).setCellRenderer(new statusAbsensiRenderer());
-        aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg" );
+        aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT, "iconPanel/icon_Pensil.svg", "iconPanel/icon_hapus.svg");
         kolom.getColumn(6).setCellRenderer(aksi);
-        
+
         tAbsensiGuru.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tAbsensiGuru.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tAbsensiGuru.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
-    } 
-    
+    }
+
     // "2026-10-22" menjadi "22/10/2026"
     private String tampilTanggal(String t) {
         if (t == null || t.length() < 10) {
@@ -324,8 +328,19 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        //pengechcekan tanggal
+        if (tTanggal.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih tanggal terlebih dahulu.");
+            return;
+        }
+        String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        if (modelAbsGuru.isTanggalLibur(tgl)) {
+            JOptionPane.showMessageDialog(this, "Tanggal tersebut adalah hari libur. Absensi tidak bisa ditambahkan.");
+            return;
+        }
+
         popUpAbsensiGuru dialog = new popUpAbsensiGuru(
-        (java.awt.Frame)SwingUtilities.getWindowAncestor(this), true);
+                (java.awt.Frame) SwingUtilities.getWindowAncestor(this), true);
         custom.dialogGelap.tampilkanDialog(this, dialog);
         loadTabel();
     }//GEN-LAST:event_btnTambahActionPerformed
@@ -343,6 +358,21 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tTanggalPropertyChange
         // TODO add your handling code here:
         if (evt.getPropertyName().equals("date")) {
+            String alasan = null;
+            if (tTanggal.getDate() != null) {
+                String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+                if (modelAbsGuru.isTanggalLibur(tgl)) {
+                    alasan = "Tanggal libur / hari Minggu";
+                }
+            }
+
+            javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+            String tip = alasan == null ? null : "Libur: " + alasan;
+            editor.setForeground(alasan == null ? Color.BLACK : new Color(0xD32F2F));
+            editor.setToolTipText(tip);
+            tTanggal.getCalendarButton().setToolTipText(tip);
+            tTanggal.setToolTipText(tip);
+
             loadTabel();
         }
     }//GEN-LAST:event_tTanggalPropertyChange
@@ -376,8 +406,8 @@ public class panelAbsensiGuru extends javax.swing.JPanel {
                 } else {
                     JOptionPane.showMessageDialog(this, "Absensi guru gagal dihapus.");
                 }
+            }
         }
-    }
     }//GEN-LAST:event_tAbsensiGuruMouseClicked
 
 
