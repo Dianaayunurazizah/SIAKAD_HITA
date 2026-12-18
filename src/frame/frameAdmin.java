@@ -763,8 +763,6 @@ public class frameAdmin extends javax.swing.JFrame {
         lUsername.setFont(new java.awt.Font("Poppins Medium", 0, 18)); // NOI18N
         lUsername.setText("nama yang login");
         lUsername.setMaximumSize(new java.awt.Dimension(400, 30));
-        lUsername.setMinimumSize(null);
-        lUsername.setPreferredSize(null);
         panelUser.add(lUsername);
 
         btnArrowProfil.setBorder(null);

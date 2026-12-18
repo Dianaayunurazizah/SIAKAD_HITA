@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.sql.Types; 
 
 /**
  *
@@ -33,6 +34,8 @@ public class modelAbsJam extends modelAbsensi{
     private String nisn, namaSiswa, hari, idKelas, namaKelas, namaMapel, namaGuru;
     private String jamMulai, jamSelesai;
     private int totalSiswa, totalHadir, totalIzin, totalSakit, totalAlpa;
+    private String idJdwlUjian;
+    private String jenis;
 
     public modelAbsJam() {
     }
@@ -66,6 +69,22 @@ public class modelAbsJam extends modelAbsensi{
 
     public void setIdJadwal(String idJadwal) {
         this.idJadwal = idJadwal;
+    }
+
+    public String getIdJdwlUjian() {
+        return idJdwlUjian;
+    }
+
+    public void setIdJdwlUjian(String idJdwlUjian) {
+        this.idJdwlUjian = idJdwlUjian;
+    }
+
+    public String getJenis() {
+        return jenis;
+    }
+
+    public void setJenis(String jenis) {
+        this.jenis = jenis;
     }
 
     public String getNamaSiswa() {
@@ -182,9 +201,15 @@ public class modelAbsJam extends modelAbsensi{
 
     @Override
     public boolean tambah() {
+        boolean adaJadwal = idJadwal != null && !idJadwal.isEmpty();
+        boolean adaUjian = idJdwlUjian != null && !idJdwlUjian.isEmpty();
+        if (adaJadwal == adaUjian || isHariLibur()) {
+            return false;
+        }
+
         String sql = "INSERT INTO absensi_jam "
-                + "(id_absensi_jam, tanggal, status, keterangan, id_siswa, id_jadwal) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+                + "(id_absensi_jam, tanggal, status, keterangan, id_siswa, id_jadwal, id_jdwl_ujian) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -193,12 +218,40 @@ public class modelAbsJam extends modelAbsensi{
             ps.setString(3, status);
             ps.setString(4, keterangan);
             ps.setString(5, idSiswa);
-            ps.setString(6, idJadwal);
+            if (adaJadwal) {
+                ps.setString(6, idJadwal);
+            } else {
+                ps.setNull(6, Types.VARCHAR);
+            }
+            if (adaUjian) {
+                ps.setString(7, idJdwlUjian);
+            } else {
+                ps.setNull(7, Types.VARCHAR);
+            }
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Gagal Menambah Data Absensi Siswa per mapel! " + e.getMessage());
         }
         return false;
+    }
+
+    public boolean isHariLibur() {
+        String sql = "SELECT 1 FROM siswa s "
+                + "JOIN kelas k ON k.id_kelas = s.id_kelas "
+                + "JOIN kalender_akademik ka ON ? BETWEEN ka.tanggal_mulai AND ka.tanggal_selesai "
+                + "WHERE s.id_siswa = ? AND ka.jenis = 'LIBUR' "
+                + "AND (ka.tingkat IS NULL OR ka.tingkat = k.tingkat) LIMIT 1";
+
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tanggal);
+            ps.setString(2, idSiswa);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal Mengecek Hari Libur! " + e.getMessage());
+        }
+        return true;
     }
 
     @Override
@@ -342,9 +395,18 @@ public class modelAbsJam extends modelAbsensi{
 
     public List<modelAbsJam> tampilJadwalBelumDiabsenHariIni() {
         List<modelAbsJam> daftar = new ArrayList<>();
-        String sql = "SELECT j.id_jadwal, CURDATE() AS tanggal, j.hari, k.id_kelas, "
-                + "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas) AS nama_kelas, "
-                + "m.nama_mapel, g.nama_guru, COUNT(s.id_siswa) AS total_siswa, "
+        String libur = "EXISTS (SELECT 1 FROM kalender_akademik ka "
+                + "WHERE CURDATE() BETWEEN ka.tanggal_mulai AND ka.tanggal_selesai "
+                + "AND ka.jenis = 'LIBUR' AND (ka.tingkat IS NULL OR ka.tingkat = k.tingkat)) ";
+        String ujian = "EXISTS (SELECT 1 FROM kalender_akademik ka "
+                + "WHERE CURDATE() BETWEEN ka.tanggal_mulai AND ka.tanggal_selesai "
+                + "AND ka.jenis = 'UJIAN' AND (ka.tingkat IS NULL OR ka.tingkat = k.tingkat)) ";
+        String namaKelas = "CONCAT(COALESCE(ELT(k.tingkat - 6, 'VII', 'VIII', 'IX'), k.tingkat), ' ', k.nama_kelas)";
+
+        String sql = "SELECT 'REGULER' AS jenis, j.id_jadwal AS id_jadwal, NULL AS id_jdwl_ujian, "
+                + "CURDATE() AS tanggal, j.hari AS hari, k.id_kelas AS id_kelas, k.tingkat AS tingkat, "
+                + namaKelas + " AS nama_kelas, m.nama_mapel AS nama_mapel, g.nama_guru AS nama_guru, "
+                + "COUNT(s.id_siswa) AS total_siswa, "
                 + "TIME_FORMAT(jm.jam_mulai, '%H:%i') AS jam_mulai, "
                 + "TIME_FORMAT(js.jam_selesai, '%H:%i') AS jam_selesai "
                 + "FROM jadwal j "
@@ -356,27 +418,49 @@ public class modelAbsJam extends modelAbsensi{
                 + "JOIN jam_pelajaran js ON j.id_jam_selesai = js.id_jam "
                 + "LEFT JOIN siswa s ON s.id_kelas = k.id_kelas AND s.status_siswa = 'A' "
                 + "WHERE j.hari = ELT(DAYOFWEEK(CURDATE()), 'Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu') "
-                + "AND j.id_jadwal NOT IN (SELECT id_jadwal FROM absensi_jam WHERE tanggal = CURDATE()) "
+                + "AND NOT " + libur
+                + "AND NOT " + ujian
+                + "AND NOT EXISTS (SELECT 1 FROM absensi_jam a WHERE a.id_jadwal = j.id_jadwal AND a.tanggal = CURDATE()) "
                 + "GROUP BY j.id_jadwal, j.hari, k.id_kelas, k.tingkat, k.nama_kelas, m.nama_mapel, g.nama_guru, jm.jam_mulai, js.jam_selesai "
-                + "ORDER BY jm.jam_mulai ASC, k.tingkat ASC, k.nama_kelas ASC";
+                + "UNION ALL "
+                + "SELECT 'UJIAN' AS jenis, NULL AS id_jadwal, ju.id_jdwl_ujian AS id_jdwl_ujian, "
+                + "CURDATE() AS tanggal, ELT(DAYOFWEEK(CURDATE()), 'Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu') AS hari, "
+                + "k.id_kelas AS id_kelas, k.tingkat AS tingkat, "
+                + namaKelas + " AS nama_kelas, m.nama_mapel AS nama_mapel, g.nama_guru AS nama_guru, "
+                + "COUNT(s.id_siswa) AS total_siswa, "
+                + "TIME_FORMAT(ju.jam_mulai, '%H:%i') AS jam_mulai, "
+                + "TIME_FORMAT(ju.jam_selesai, '%H:%i') AS jam_selesai "
+                + "FROM jadwal_ujian ju "
+                + "JOIN kelas k ON ju.id_kelas = k.id_kelas "
+                + "JOIN mapel m ON ju.id_mapel = m.id_mapel "
+                + "JOIN guru g ON ju.id_pengawas = g.id_guru "
+                + "LEFT JOIN siswa s ON s.id_kelas = k.id_kelas AND s.status_siswa = 'A' "
+                + "WHERE ju.tanggal = CURDATE() "
+                + "AND " + ujian
+                + "AND NOT " + libur
+                + "AND NOT EXISTS (SELECT 1 FROM absensi_jam a WHERE a.id_jdwl_ujian = ju.id_jdwl_ujian AND a.tanggal = CURDATE()) "
+                + "GROUP BY ju.id_jdwl_ujian, k.id_kelas, k.tingkat, k.nama_kelas, m.nama_mapel, g.nama_guru, ju.jam_mulai, ju.jam_selesai "
+                + "ORDER BY jam_mulai ASC, tingkat ASC, nama_kelas ASC";
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelAbsJam m = new modelAbsJam();
+                m.setJenis(rs.getString("jenis"));
                 m.setIdJadwal(rs.getString("id_jadwal"));
+                m.setIdJdwlUjian(rs.getString("id_jdwl_ujian"));
                 m.setTanggal(rs.getString("tanggal"));
                 m.setHari(rs.getString("hari"));
                 m.setIdKelas(rs.getString("id_kelas"));
                 m.setNamaKelas(rs.getString("nama_kelas"));
                 m.setNamaMapel(rs.getString("nama_mapel"));
                 m.setNamaGuru(rs.getString("nama_guru"));
+                m.setTotalSiswa(rs.getInt("total_siswa"));
                 m.setJamMulai(rs.getString("jam_mulai"));
                 m.setJamSelesai(rs.getString("jam_selesai"));
-                m.setTotalSiswa(rs.getInt("total_siswa"));
                 daftar.add(m);
             }
         } catch (SQLException e) {
-            System.out.println("Gagal memuat jadwal belum diabsen: " + e.getMessage());
+            System.out.println("Gagal Menampilkan Jadwal Belum Diabsen Hari Ini! " + e.getMessage());
         }
         return daftar;
     }
