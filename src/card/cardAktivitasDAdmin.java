@@ -4,6 +4,15 @@
  */
 package card;
 
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 /**
  *
  * @author ASUS
@@ -15,8 +24,74 @@ public class cardAktivitasDAdmin extends javax.swing.JPanel {
      */
     public cardAktivitasDAdmin() {
         initComponents();
+        modif();
     }
 
+    public cardAktivitasDAdmin(String namaPengguna, String aksi, String keterangan, Timestamp waktu) {
+        initComponents();
+        modif();
+        setData(namaPengguna, aksi, keterangan, waktu);
+    }
+
+    private void modif() {
+        putClientProperty("FlatLaf.style", "arc: 12");
+        setBorder(new FlatLineBorder(
+                new Insets(12, 14, 12, 14),
+                new Color(226, 232, 240), // #E2E8F0
+                1f,
+                12
+        ));
+
+        pIcon.putClientProperty("FlatLaf.style", "arc: 999");
+        setAksen(new Color(220, 252, 231), new Color(34, 197, 94)); // default hijau (Tambah)
+    }
+
+    private void setAksen(Color warnaIsi, Color warnaTepi) {
+        pIcon.setBackground(warnaIsi);
+        pIcon.setBorder(new FlatLineBorder(
+                new Insets(0, 0, 0, 0),
+                warnaTepi,
+                1.5f,
+                999
+        ));
+    }
+    
+    public void setData(String namaPengguna, String aksi, String keterangan, Timestamp waktu) {
+        String namaTampil = (namaPengguna == null || namaPengguna.isBlank()) ? "Sistem" : namaPengguna.trim();
+        String aksiTampil = (aksi == null) ? "" : aksi.trim();
+        String ketTampil = (keterangan == null || keterangan.isBlank()) ? "-" : keterangan.trim();
+
+        lblJudul.setText(aksiTampil.isEmpty() ? namaTampil : namaTampil + " • " + aksiTampil);
+        lblKeterangan.setText(ketTampil);
+        lblWaktu.setText(formatWaktu(waktu));
+        setToolTipText(lblJudul.getText() + " — " + ketTampil);
+
+        String key = aksiTampil.toUpperCase(Locale.ROOT);
+        if (key.contains("HAPUS") || key.contains("DELETE")) {
+            setAksen(new Color(254, 226, 226), new Color(239, 68, 68));   // Merah
+            lblIcon.setIcon(new FlatSVGIcon("iconPanel/trashAktivitas.svg", 20, 20));
+        } else if (key.contains("UBAH") || key.contains("UPDATE") || key.contains("EDIT")) {
+            setAksen(new Color(254, 243, 199), new Color(245, 158, 11));  // Amber
+            lblIcon.setIcon(new FlatSVGIcon("iconPanel/pencilAktivitas.svg", 20, 20));
+        } else if (key.contains("TAMBAH") || key.contains("INSERT") || key.contains("SIMPAN")) {
+            setAksen(new Color(220, 252, 231), new Color(34, 197, 94));   // Hijau
+            lblIcon.setIcon(new FlatSVGIcon("iconPanel/addUserAktivitas.svg", 20, 20));
+        } else {
+            setAksen(new Color(219, 234, 254), new Color(37, 99, 235));   // Biru (Login / lainnya)
+            lblIcon.setIcon(new FlatSVGIcon("iconPanel/keyAktivitas.svg", 20, 20));
+        }
+    }
+
+    private String formatWaktu(Timestamp waktu) {
+        if (waktu == null) {
+            return "-";
+        }
+        LocalDateTime ldt = waktu.toLocalDateTime();
+        if (ldt.toLocalDate().equals(LocalDate.now())) {
+            return ldt.format(DateTimeFormatter.ofPattern("HH:mm")) + " WIB";
+        }
+        return ldt.format(DateTimeFormatter.ofPattern("dd MMM, HH:mm", Locale.forLanguageTag("id-ID")));
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -26,19 +101,71 @@ public class cardAktivitasDAdmin extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        pIcon = new javax.swing.JPanel();
+        lblIcon = new javax.swing.JLabel();
+        pTeks = new javax.swing.JPanel();
+        pAtas = new javax.swing.JPanel();
+        lblJudul = new javax.swing.JLabel();
+        lblWaktu = new javax.swing.JLabel();
+        lblKeterangan = new javax.swing.JLabel();
+
+        setBackground(new java.awt.Color(255, 255, 255));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setMaximumSize(new java.awt.Dimension(32767, 68));
+        setMinimumSize(new java.awt.Dimension(0, 68));
+        setPreferredSize(new java.awt.Dimension(520, 68));
+        setLayout(new java.awt.BorderLayout(14, 0));
+
+        pIcon.setBackground(new java.awt.Color(220, 252, 231));
+        pIcon.setMaximumSize(new java.awt.Dimension(44, 44));
+        pIcon.setMinimumSize(new java.awt.Dimension(44, 44));
+        pIcon.setPreferredSize(new java.awt.Dimension(44, 44));
+        pIcon.setLayout(new java.awt.BorderLayout());
+
+        lblIcon.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        pIcon.add(lblIcon, java.awt.BorderLayout.CENTER);
+
+        add(pIcon, java.awt.BorderLayout.WEST);
+
+        pTeks.setOpaque(false);
+        pTeks.setLayout(new java.awt.BorderLayout(0, 2));
+
+        pAtas.setOpaque(false);
+        pAtas.setPreferredSize(new java.awt.Dimension(100, 22));
+        pAtas.setLayout(new java.awt.BorderLayout(8, 0));
+
+        lblJudul.setFont(new java.awt.Font("Poppins SemiBold", 0, 13)); // NOI18N
+        lblJudul.setForeground(new java.awt.Color(30, 41, 59));
+        lblJudul.setText("Admin • Tambah Data");
+        lblJudul.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        pAtas.add(lblJudul, java.awt.BorderLayout.CENTER);
+
+        lblWaktu.setFont(new java.awt.Font("Poppins", 0, 11)); // NOI18N
+        lblWaktu.setForeground(new java.awt.Color(100, 116, 139));
+        lblWaktu.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblWaktu.setText("09 : 42 WIB");
+        lblWaktu.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        pAtas.add(lblWaktu, java.awt.BorderLayout.EAST);
+
+        pTeks.add(pAtas, java.awt.BorderLayout.NORTH);
+
+        lblKeterangan.setFont(new java.awt.Font("Poppins", 0, 12)); // NOI18N
+        lblKeterangan.setForeground(new java.awt.Color(100, 116, 139));
+        lblKeterangan.setText("Menambahkan data siswa baru: Muhammad Farhan (Kelas VII-A)");
+        lblKeterangan.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        pTeks.add(lblKeterangan, java.awt.BorderLayout.CENTER);
+
+        add(pTeks, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel lblIcon;
+    private javax.swing.JLabel lblJudul;
+    private javax.swing.JLabel lblKeterangan;
+    private javax.swing.JLabel lblWaktu;
+    private javax.swing.JPanel pAtas;
+    private javax.swing.JPanel pIcon;
+    private javax.swing.JPanel pTeks;
     // End of variables declaration//GEN-END:variables
 }
