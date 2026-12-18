@@ -45,9 +45,7 @@ public class panelLapPagi extends javax.swing.JPanel {
         iconPanel();
         isiTahun();
         isiKelas();
-        isiMapel();
         isiPeriode();
-        cMapel.setVisible(false); // Absensi pagi itu tidaak perm mata pelajaran
         memuat = false;
         cTahun.addActionListener(e -> {
             if (memuat) {
@@ -64,11 +62,7 @@ public class panelLapPagi extends javax.swing.JPanel {
                 tampilLaporan();
             }
         });
-        cMapel.addActionListener(e -> {
-            if (!memuat) {
-                tampilLaporan();
-            }
-        });
+
         cPeriode.addActionListener(e -> {
             if (!memuat) {
                 tampilLaporan();
@@ -144,23 +138,23 @@ public class panelLapPagi extends javax.swing.JPanel {
 
     void isiTahun() {
         javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
-        int aktif = 0;
-        String sql = "SELECT id_tahun, nama_tahun, semester, status FROM tahun_ajaran "
-                + "ORDER BY nama_tahun DESC, semester";
+        idTahun.clear();
+        namaTahun.clear();
+        semester.clear();
 
-        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                if (rs.getString("status").equals("A")) {
-                    aktif = idTahun.size();
-                }
-                idTahun.add(rs.getString("id_tahun"));
-                namaTahun.add(rs.getString("nama_tahun"));
-                semester.add(rs.getString("semester"));
-                m.addElement(rs.getString("nama_tahun")
-                        + (rs.getString("semester").equals("Ga") ? " - Ganjil" : " - Genap "));
+        int aktif = 0;
+        java.util.List<models.modelLaporanPagi.TahunItem> daftar =
+                models.modelLaporanPagi.ambilTahunAjaran();
+        for (int i = 0; i < daftar.size(); i++) {
+            models.modelLaporanPagi.TahunItem item = daftar.get(i);
+            if (item.aktif) {
+                aktif = i;
             }
-        } catch (java.sql.SQLException e) {
-            System.out.println("Gagal ambil tahun ajaran:" + e.getMessage());
+            idTahun.add(item.idTahun);
+            namaTahun.add(item.namaTahun);
+            semester.add(item.semester);
+            m.addElement(item.namaTahun
+                    + ("Ga".equals(item.semester) ? " - Ganjil" : " - Genap "));
         }
         cTahun.setModel(m);
         if (m.getSize() > 0) {
@@ -170,34 +164,15 @@ public class panelLapPagi extends javax.swing.JPanel {
 
     void isiKelas() {
         javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
+        idKelas.clear();
         m.addElement("Semua Kelas");
         idKelas.add(null);
-        String sql = "SELECT id_kelas, nama_kelas FROM kelas ORDER BY tingkat, nama_kelas";
-        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                idKelas.add(rs.getString("id_kelas"));
-                m.addElement(rs.getString("nama_kelas"));
-            }
-        } catch (java.sql.SQLException e) {
-            System.out.println("Gagal ambil kelas:" + e.getMessage());
+
+        for (models.modelLaporanPagi.KelasItem item : models.modelLaporanPagi.ambilKelas()) {
+            idKelas.add(item.idKelas);
+            m.addElement(item.namaKelas);
         }
         cKelas.setModel(m);
-    }
-
-    void isiMapel() {
-        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
-        m.addElement("Semua Mata Pelajaran");
-        idMapel.add(null);
-        String sql = "SELECT id_mapel, nama_mapel FROM mapel ORDER BY nama_mapel";
-        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                idMapel.add(rs.getString("id_mapel"));
-                m.addElement(rs.getString("nama_mapel"));
-            }
-        } catch (java.sql.SQLException e) {
-            System.out.println("Gagal ambil mapel:" + e.getMessage());
-        }
-        cMapel.setModel(m);
     }
 
     void isiPeriode() {
@@ -336,7 +311,6 @@ public class panelLapPagi extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         cTahun = new javax.swing.JComboBox<>();
         cKelas = new javax.swing.JComboBox<>();
-        cMapel = new javax.swing.JComboBox<>();
         cPeriode = new javax.swing.JComboBox<>();
         jPanel3 = new javax.swing.JPanel();
         panelBox = new javax.swing.JPanel();
@@ -398,10 +372,6 @@ public class panelLapPagi extends javax.swing.JPanel {
         cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kelas", "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelas.setPreferredSize(new java.awt.Dimension(230, 44));
         jPanel12.add(cKelas);
-
-        cMapel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Mata Pelajaran", "Item 1", "Item 2", "Item 3", "Item 4" }));
-        cMapel.setPreferredSize(new java.awt.Dimension(230, 44));
-        jPanel12.add(cMapel);
 
         cPeriode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Periode", "Item 1", "Item 2", "Item 3", "Item 4" }));
         cPeriode.setPreferredSize(new java.awt.Dimension(230, 44));
@@ -818,7 +788,6 @@ public class panelLapPagi extends javax.swing.JPanel {
     private javax.swing.JPanel boxPersen;
     private javax.swing.JPanel boxSakit;
     private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cMapel;
     private javax.swing.JComboBox<String> cPeriode;
     private javax.swing.JComboBox<String> cTahun;
     private javax.swing.JLabel jLabel1;

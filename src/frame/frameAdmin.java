@@ -512,16 +512,18 @@ public class frameAdmin extends javax.swing.JFrame {
     }
 
     private void tampilProfil() {
-    if (models.Session.namaPengguna == null) return;
+        if (models.Session.namaPengguna == null) {
+            return;
+        }
 
-    lUsername.setText(models.Session.namaPengguna);
-    lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
-            models.Session.role,
-            models.Session.namaPengguna,
-            models.Session.fotoProfil,
-            56
-    ));
-}
+        lUsername.setText(models.Session.namaPengguna);
+        lFotoProfil.setIcon(renderer.fotoRenderer.buatAvatarProfil(
+                models.Session.role,
+                models.Session.namaPengguna,
+                models.Session.fotoProfil,
+                56
+        ));
+    }
 
     void inisiasiPanel() {
         cardLayout = (CardLayout) panelContainer.getLayout();
@@ -553,8 +555,7 @@ public class frameAdmin extends javax.swing.JFrame {
 
         panelContainer.add(new panelLogAktivitas(), "log");
     }
-    
-    
+
     public void bukaPanel(String namaPanel) {
         switch (namaPanel) {
             case "siswa":
@@ -589,6 +590,14 @@ public class frameAdmin extends javax.swing.JFrame {
                 break;
             case "log":
                 aktifkanMenu(log);
+                break;
+            case "kalender":
+                tutupSemuaSub();
+                if (sidebarMelebar) {
+                    pPengaturan.setVisible(true);
+                }
+                aktifkanSubMenu("kalender");
+                refreshSidebar();
                 break;
         }
         cardLayout.show(panelContainer, namaPanel);
