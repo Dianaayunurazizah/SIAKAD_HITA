@@ -61,8 +61,17 @@
 				</reportElement>
 				<imageExpression><![CDATA[$P{BG_DEPAN}]]></imageExpression>
 			</image>
+			<rectangle radius="10">
+				<reportElement x="18" y="5" width="25" height="25" uuid="3b0e5b63-eb1f-4ab3-8e88-f37741e2947d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
 			<image onErrorType="Blank">
-				<reportElement x="20" y="5" width="20" height="20" uuid="a21eb5cf-4213-41b7-8148-76fa55bd9c02">
+				<reportElement x="20" y="7" width="20" height="20" uuid="a21eb5cf-4213-41b7-8148-76fa55bd9c02">
 					<property name="com.jaspersoft.studio.unit.y" value="px"/>
 				</reportElement>
 				<imageExpression><![CDATA[$P{LOGO_SEKOLAH}]]></imageExpression>
