@@ -187,23 +187,24 @@ public class modelWaliKelas {
         }
     }
 
+//    CREATE VIEW v_wali_perkelas AS
+//    SELECT k.id_kelas, k.tingkat, k.nama_kelas, ta.id_tahun, wk.id_wali, wk.id_guru,
+//           fn_nama_wali(k.id_kelas, ta.id_tahun)    AS nama_guru,
+//           fn_jumlah_siswa(k.id_kelas, ta.id_tahun) AS jumlah_siswa
+//    FROM kelas k
+//    CROSS JOIN tahun_ajaran ta
+//    LEFT JOIN wali_kelas wk
+//           ON wk.id_kelas = k.id_kelas AND wk.id_tahun = ta.id_tahun;
     // Satu baris per kelas untuk satu tahun ajaran. idWali null berarti kelas belum punya wali.
     public List<modelWaliKelas> tampilPerKelas(String idTahun) {
         List<modelWaliKelas> daftar = new ArrayList<>();
 
-        // Filter tahun ajaran WAJIB di ON, bukan WHERE, supaya kelas tanpa wali tidak ikut tersaring
-        String sql = "SELECT k.id_kelas, k.tingkat, k.nama_kelas, "
-                + "wk.id_wali, wk.id_guru, g.nama_guru, "
-                + "(SELECT COUNT(*) FROM riwayat_kelas rk "
-                + " WHERE rk.id_kelas = k.id_kelas AND rk.id_tahun = ?) AS jumlah_siswa "
-                + "FROM wali_kelas wk "
-                + "RIGHT JOIN kelas k ON k.id_kelas = wk.id_kelas AND wk.id_tahun = ? "
-                + "LEFT JOIN guru g ON g.id_guru = wk.id_guru "
-                + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
+        String sql = "SELECT id_kelas, tingkat, nama_kelas, id_wali, id_guru, nama_guru, jumlah_siswa "
+                + "FROM v_wali_perkelas WHERE id_tahun = ? "
+                + "ORDER BY tingkat ASC, nama_kelas ASC";
 
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idTahun);
-            ps.setString(2, idTahun);
+            ps.setString(1, idTahun);                      // hanya satu parameter
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     modelWaliKelas w = new modelWaliKelas();
@@ -251,30 +252,27 @@ public class modelWaliKelas {
         return daftar;
     }
 
-//    DELIMITER $$
+//    DELIMITER //
 //
 //    CREATE FUNCTION fn_jumlah_siswa(p_id_kelas VARCHAR(50), p_id_tahun VARCHAR(50))
 //    RETURNS INT
-//    READS SQL DATA
 //    BEGIN
 //        RETURN (SELECT COUNT(*)
 //                FROM riwayat_kelas
 //                WHERE id_kelas = p_id_kelas AND id_tahun = p_id_tahun);
-//    END$$
+//    END //
 //
 //    CREATE FUNCTION fn_nama_wali(p_id_kelas VARCHAR(50), p_id_tahun VARCHAR(50))
 //    RETURNS VARCHAR(255)
-//    READS SQL DATA
 //    BEGIN
 //        RETURN (SELECT g.nama_guru
 //                FROM wali_kelas wk
 //                JOIN guru g ON g.id_guru = wk.id_guru
 //                WHERE wk.id_kelas = p_id_kelas AND wk.id_tahun = p_id_tahun
 //                LIMIT 1);
-//    END$$
+//    END //
 //
 //    DELIMITER ;
-    
     // Memanggil function database fn_jumlah_siswa
     public int hitungSiswa(String idKelas, String idTahun) {
         String sql = "SELECT fn_jumlah_siswa(?, ?)";

@@ -30,11 +30,12 @@ public class panelLapPagi extends javax.swing.JPanel {
 
     private final java.util.List<String> idTahun = new java.util.ArrayList<>();
     private final java.util.List<String> namaTahun = new java.util.ArrayList<>();
-    private final java.util.List<String> semester= new java.util.ArrayList<>();
+    private final java.util.List<String> semester = new java.util.ArrayList<>();
     private final java.util.List<String> idKelas = new java.util.ArrayList<>();
     private final java.util.List<String> idMapel = new java.util.ArrayList<>();
     private boolean memuat = true;
     private boolean pagi = true;
+
     /**
      * Creates new form panelLapPagi
      */
@@ -48,169 +49,186 @@ public class panelLapPagi extends javax.swing.JPanel {
         isiPeriode();
         cMapel.setVisible(false); // Absensi pagi itu tidaak perm mata pelajaran
         memuat = false;
-        cTahun.addActionListener(e ->{
-        if (memuat) return;
-        memuat = true;
-        isiPeriode();
-        memuat = false;
+        cTahun.addActionListener(e -> {
+            if (memuat) {
+                return;
+            }
+            memuat = true;
+            isiPeriode();
+            memuat = false;
+            tampilLaporan();
+        });
+
+        cKelas.addActionListener(e -> {
+            if (!memuat) {
+                tampilLaporan();
+            }
+        });
+        cMapel.addActionListener(e -> {
+            if (!memuat) {
+                tampilLaporan();
+            }
+        });
+        cPeriode.addActionListener(e -> {
+            if (!memuat) {
+                tampilLaporan();
+            }
+        });
+
+        klik(bPDF, () -> exportPdf());
+        klik(bExcel, () -> exportExcel());
         tampilLaporan();
-    });
-   
-    cKelas.addActionListener(e -> { if (!memuat) tampilLaporan(); });
-    cMapel.addActionListener(e -> { if (!memuat) tampilLaporan(); });
-    cPeriode.addActionListener(e -> { if (!memuat) tampilLaporan(); });
-  
-    klik(bPDF, () -> exportPdf());
-    klik(bExcel, () -> exportExcel());
-    tampilLaporan();
     }
-    
+
     public void iconPanel() {
         bExcel.setBorder(new FlatButtonBorder());
         bExcel.putClientProperty("FlatLaf.style", "arc: 15; borderWidth: 0; focusWidth: 0");
     }
-    
+
     public void radiusPanel() {
-        
+
         bPDF.setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), new Color(0xA0A0A0), 1, 15));
         panelAtas.putClientProperty("FlatLaf.style", "arc: 20");
         panelUtama.putClientProperty("FlatLaf.style", "arc: 20");
-        
+
         boxPersen.putClientProperty("FlatLaf.style", "arc: 20");
         boxHadir.putClientProperty("FlatLaf.style", "arc: 20");
         boxIzin.putClientProperty("FlatLaf.style", "arc: 20");
         boxSakit.putClientProperty("FlatLaf.style", "arc: 20");
         boxAlpa.putClientProperty("FlatLaf.style", "arc: 20");
-        
+
         panelTabel.putClientProperty("FlatLaf.style", "arc: 20");
     }
-    
-    String judulLaporan(){
+
+    String judulLaporan() {
         return "Laporan Absensi Siswa (" + (pagi ? "Pagi" : "Mapel") + ")";
     }
-    
-    private void setupTabel(){
+
+    private void setupTabel() {
         TableColumnModel kolom = tPagi.getColumnModel();
-        
+
         // font isi baris disamakan dengan header
         tPagi.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50,260,90,90,90,90,260};
+        int[] lebar = {50, 260, 90, 90, 90, 90, 260};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
-         //kolom kecil dikunci supaya tidak ikut melebar
-        for (int i : new int[]{0,2,3,4,5}) {
+        //kolom kecil dikunci supaya tidak ikut melebar
+        for (int i : new int[]{0, 2, 3, 4, 5}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
-        
+
         backgroudPink teks = new backgroudPink();
-        for (int i : new int[]{0,1,2,3,4,5})
+        for (int i : new int[]{0, 1, 2, 3, 4, 5}) {
             kolom.getColumn(i).setCellRenderer(teks);
+        }
         kolom.getColumn(6).setCellRenderer(new persentaseRenderer());
         tPagi.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tPagi.getTableHeader().setReorderingAllowed(false); //ngunci kolom
         tPagi.getTableHeader().setResizingAllowed(false); //ngunci lebar kolom
-    }   
-    
+    }
+
     void klik(java.awt.Component tombol, Runnable aksi) {
-      tombol.addMouseListener(new java.awt.event.MouseAdapter() {
-      @Override
-      public void mouseClicked(java.awt.event.MouseEvent e){
-        aksi.run();
-      }
-    });
-}
-    
-    
-    void isiTahun(){
-     javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
-     int aktif = 0;
-     String sql = "SELECT id_tahun, nama_tahun, semester, status FROM tahun_ajaran " + 
-             "ORDER BY nama_tahun DESC, semester";
-     
-     try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql);
-     java.sql.ResultSet rs = ps.executeQuery()) {
-         while (rs.next()){
-             if (rs.getString("status").equals("A")) aktif = idTahun.size();
-             idTahun.add(rs.getString("id_tahun"));
-             namaTahun.add(rs.getString("nama_tahun"));
-             semester.add(rs.getString("semester"));
-             m.addElement(rs.getString("nama_tahun") +
-             (rs.getString("semester").equals("Ga") ? " - Ganjil" : " - Genap "));
-         }
-     } catch (java.sql.SQLException e){
-         System.out.println("Gagal ambil tahun ajaran:"+e.getMessage());
-     }
-     cTahun.setModel(m);
-     if (m.getSize()> 0) cTahun.setSelectedIndex(aktif);
+        tombol.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                aksi.run();
+            }
+        });
     }
-    
-    void isiKelas(){
-       javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
-       m.addElement("Semua Kelas");
-       idKelas.add(null);
-       String sql = "SELECT id_kelas, nama_kelas FROM kelas ORDER BY tingkat, nama_kelas";
-       try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql);
-       java.sql.ResultSet rs = ps.executeQuery()) {
-         while (rs.next()){
-             idKelas.add(rs.getString("id_kelas"));
-             m.addElement(rs.getString("nama_kelas"));
-         }
-     } catch (java.sql.SQLException e){
-         System.out.println("Gagal ambil kelas:"+e.getMessage());
-     }
-     cKelas.setModel(m);
+
+    void isiTahun() {
+        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
+        int aktif = 0;
+        String sql = "SELECT id_tahun, nama_tahun, semester, status FROM tahun_ajaran "
+                + "ORDER BY nama_tahun DESC, semester";
+
+        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                if (rs.getString("status").equals("A")) {
+                    aktif = idTahun.size();
+                }
+                idTahun.add(rs.getString("id_tahun"));
+                namaTahun.add(rs.getString("nama_tahun"));
+                semester.add(rs.getString("semester"));
+                m.addElement(rs.getString("nama_tahun")
+                        + (rs.getString("semester").equals("Ga") ? " - Ganjil" : " - Genap "));
+            }
+        } catch (java.sql.SQLException e) {
+            System.out.println("Gagal ambil tahun ajaran:" + e.getMessage());
+        }
+        cTahun.setModel(m);
+        if (m.getSize() > 0) {
+            cTahun.setSelectedIndex(aktif);
+        }
     }
-    
-    void isiMapel(){
-     javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
-       m.addElement("Semua Mata Pelajaran");
-       idMapel.add(null);
-       String sql = "SELECT id_mapel, nama_mapel FROM mapel ORDER BY nama_mapel";
-       try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql);
-       java.sql.ResultSet rs = ps.executeQuery()) {
-         while (rs.next()){
-             idMapel.add(rs.getString("id_mapel"));
-             m.addElement(rs.getString("nama_mapel"));
-         }
-     } catch (java.sql.SQLException e){
-         System.out.println("Gagal ambil mapel:"+e.getMessage());
-     }
-     cMapel.setModel(m);   
+
+    void isiKelas() {
+        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
+        m.addElement("Semua Kelas");
+        idKelas.add(null);
+        String sql = "SELECT id_kelas, nama_kelas FROM kelas ORDER BY tingkat, nama_kelas";
+        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                idKelas.add(rs.getString("id_kelas"));
+                m.addElement(rs.getString("nama_kelas"));
+            }
+        } catch (java.sql.SQLException e) {
+            System.out.println("Gagal ambil kelas:" + e.getMessage());
+        }
+        cKelas.setModel(m);
     }
-    
-    void isiPeriode(){
-        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();  
+
+    void isiMapel() {
+        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
+        m.addElement("Semua Mata Pelajaran");
+        idMapel.add(null);
+        String sql = "SELECT id_mapel, nama_mapel FROM mapel ORDER BY nama_mapel";
+        try (java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql); java.sql.ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                idMapel.add(rs.getString("id_mapel"));
+                m.addElement(rs.getString("nama_mapel"));
+            }
+        } catch (java.sql.SQLException e) {
+            System.out.println("Gagal ambil mapel:" + e.getMessage());
+        }
+        cMapel.setModel(m);
+    }
+
+    void isiPeriode() {
+        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
         m.addElement("Satu Semester");
         int t = cTahun.getSelectedIndex();
-        String[] bulan = ( t>= 0 && semester .get(t).equals("Ge"))
+        String[] bulan = (t >= 0 && semester.get(t).equals("Ge"))
                 ? new String[]{"Januari", "Februari", "Maret", "April", "Mei", "Juni"}
-                : new String[] {"Juli", "Agustus", "September", "Oktober", "November", "Desember"};
-        for (String b : bulan) m.addElement(b);
+                : new String[]{"Juli", "Agustus", "September", "Oktober", "November", "Desember"};
+        for (String b : bulan) {
+            m.addElement(b);
+        }
         cPeriode.setModel(m);
     }
-    
-    
-    java.time.LocalDate[] rentangTanggal(){
-     int t = cTahun.getSelectedIndex();
-     int tahun = Integer.parseInt(namaTahun.get(t).trim().substring(0,4 ));
-     boolean genap = semester.get(t).equals("Ge");
-     if(genap) tahun ++;
-     int awal = genap ? 1 : 7;
-     
-     int p = cPeriode.getSelectedIndex();
-     java.time.YearMonth mulai = java.time.YearMonth.of(tahun, p <= 0 ? awal : awal + p - 1);
-     java.time.YearMonth akhir = p <= 0 ? mulai.plusMonths(5) : mulai;
-     return new java.time.LocalDate[]{mulai.atDay(1), akhir.atEndOfMonth()};
+
+    java.time.LocalDate[] rentangTanggal() {
+        int t = cTahun.getSelectedIndex();
+        int tahun = Integer.parseInt(namaTahun.get(t).trim().substring(0, 4));
+        boolean genap = semester.get(t).equals("Ge");
+        if (genap) {
+            tahun++;
+        }
+        int awal = genap ? 1 : 7;
+
+        int p = cPeriode.getSelectedIndex();
+        java.time.YearMonth mulai = java.time.YearMonth.of(tahun, p <= 0 ? awal : awal + p - 1);
+        java.time.YearMonth akhir = p <= 0 ? mulai.plusMonths(5) : mulai;
+        return new java.time.LocalDate[]{mulai.atDay(1), akhir.atEndOfMonth()};
     }
-    
-    
-void tampilLaporan() {
+
+    void tampilLaporan() {
         javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(
                 new String[]{"No", "Nama Siswa", "Hadir", "Sakit", "Izin", "Alpha",
                     "Persentase Kehadiran"}, 0) {
@@ -223,89 +241,25 @@ void tampilLaporan() {
 
         if (cTahun.getSelectedIndex() >= 0) {
             java.time.LocalDate[] r = rentangTanggal();
+            String tahun = idTahun.get(cTahun.getSelectedIndex());
             String kelas = idKelas.get(Math.max(cKelas.getSelectedIndex(), 0));
-            String mapel = pagi ? null : idMapel.get(Math.max(cMapel.getSelectedIndex(), 0));
 
-            
-            //pagi = tabel absensi_pagi (1 baris per siswa per tanggal)
-            //mapel = tabel absensi_jam (1 baris per siswa per jadwal)
-            
-            String tabel  = pagi ? "absensi_pagi" : "absensi_jam";
-            
-            // filter mapel ditaruh di JOIN agar siswa tanpa data tetap muncul (angka 0)
-            
-           String filterMapel = mapel != null
-           ? "AND a.id_jadwal IN (SELECT j.id_jadwal FROM jadwal j "
-           + "JOIN penugasan_guru p ON p.id_penugasan = j.id_penugasan "
-           + "WHERE p.id_mapel = ?)"
-           : "";
-           
-           
-           String filterKelas = kelas != null
-           ? "AND EXISTS (SELECT 1 FROM riwayat_kelas rk WHERE rk.id_siswa = s.id_siswa "
-           + "AND rk.id_tahun = ? AND rk.id_kelas = ?) " 
-                   : "";
-                   
- String sql = "SELECT s.nama_siswa, "
-                    + "COALESCE(SUM(a.status = 'H'), 0) AS h, "
-                    + "COALESCE(SUM(a.status = 'S'), 0) AS s, "
-                    + "COALESCE(SUM(a.status = 'I'), 0) AS i, "
-                    + "COALESCE(SUM(a.status = 'A'), 0) AS al " 
-                    + "FROM siswa s LEFT JOIN " + tabel + " a ON a.id_siswa = s.id_siswa "
-                    + "AND a.tanggal BETWEEN ? AND ? "
-                    +filterMapel
-                    + "WHERE (s.status_siswa= 'A' OR a.id_siswa IS NOT NULL) "
-                    + filterKelas
-                    + "GROUP BY s.id_siswa, s.nama_siswa ORDER BY s.nama_siswa";
-
-
-
-    
-   String sqlSesi = "SELECT COUNT(DISTINCT a.tanggal" + (pagi ? "" : ", a.id_jadwal") + ") "
-                    + "FROM siswa s JOIN " + tabel + " a ON a.id_siswa = s.id_siswa "
-                    + "WHERE a.tanggal BETWEEN ? AND ? " 
-                    +filterMapel
-                    +filterKelas;
-   
-
- java.util.List<String> param = new java.util.ArrayList<>();
-            param.add(r[0].toString());
-            param.add(r[1].toString());
-                if (mapel != null) param.add(mapel);
-                if (kelas != null) {
-                    param.add(idTahun.get(cTahun.getSelectedIndex()));
-                    param.add(kelas);
-                }
-           
-
-              try (java.sql.PreparedStatement ps = siapkan(sql, param);
-                    java.sql.ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int h = rs.getInt("h"), s = rs.getInt("s"), i = rs.getInt("i"), al = rs.getInt("al");
-                    hadir += h;
-                    sakit += s;
-                    izin += i;
-                    alpa += al;
-                    int total = h + s + i + al;
-                    model.addRow(new Object[]{model.getRowCount() + 1, rs.getString("nama_siswa"),
-                        h, s, i, al, total == 0 ? 0.0 : h * 100.0 / total});
-                }
-            } catch (java.sql.SQLException e) {
-                System.out.println("Gagal ambil laporan: " + e.getMessage());
+            // data diambil model (tanpa query di panel)
+            models.modelLaporanPagi m = new models.modelLaporanPagi();
+            for (models.modelLaporanPagi s : m.tampilLaporan(r[0].toString(), r[1].toString(), tahun, kelas)) {
+                hadir += s.getHadir();
+                sakit += s.getSakit();
+                izin += s.getIzin();
+                alpa += s.getAlpa();
+                model.addRow(new Object[]{model.getRowCount() + 1, s.getNamaSiswa(),
+                    (int) s.getHadir(), (int) s.getSakit(), (int) s.getIzin(), (int) s.getAlpa(),
+                    s.getKehadiran() * 100});
             }
-
-            try (java.sql.PreparedStatement ps = siapkan(sqlSesi, param);
-                    java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) sesi = rs.getInt(1);
-            } catch (java.sql.SQLException e) {
-                System.out.println("Gagal hitung hari!: " + e.getMessage());
-            }
-  
-        
+            sesi = m.hitungSesi(r[0].toString(), r[1].toString(), tahun, kelas);
         }
-            tPagi.setModel(model);
+        tPagi.setModel(model);
         setupTabel();
-        
+
         lblPersen.setText(persen(hadir, hadir + sakit + izin + alpa));
         jLabel6.setText(sesi + " Sesi \u2022 " + model.getRowCount() + " Siswa");
         lblHadir.setText(String.valueOf(hadir));
@@ -314,82 +268,59 @@ void tampilLaporan() {
         lblAlpa.setText(String.valueOf(alpa));
     }
 
-    
-String judulPeriode(){
-    java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy");
-    java.time.LocalDate[] r = rentangTanggal();
-    return r[0].format(f) + " s.d "+ r[1].format(f);
-}
+    String judulPeriode() {
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        java.time.LocalDate[] r = rentangTanggal();
+        return r[0].format(f) + " s.d " + r[1].format(f);
+    }
 
-void exportPdf(){
-    if(tPagi.getRowCount() == 0){
-        System.out.println("Tidak ada data untuk di ekspor!");
-        return;
-    } 
-        
-        try {
-            tPagi.print(javax.swing.JTable.PrintMode.FIT_WIDTH,
-                    new java.text.MessageFormat("Laporan Absensi Pagi"),
-                    new java.text.MessageFormat("Halaman {0}"));
-        } catch (PrinterException printerException) {
-            System.out.println("Gagal Ekspor PDF");
-        }
-}
+    void exportPdf() {
+        kirimLaporan(false);
+    }
 
-    
-    
-    void exportExcel(){
-        if(tPagi.getRowCount() == 0){
-        System.out.println("Tidak ada data untuk di ekspor!");
-        return;
-        } 
-        
-       javax.swing.JFileChooser pilih = new javax.swing.JFileChooser();
-        pilih.setSelectedFile(new java.io.File("laporan_absensi_pagi.csv"));
-        if (pilih.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+    void exportExcel() {
+        kirimLaporan(true);
+    }
+
+    // PDF & Excel dibuat oleh helper.ExportLaporan (data dari modelLaporanPagi)
+    private void kirimLaporan(boolean excel) {
+        if (tPagi.getRowCount() == 0 || cTahun.getSelectedIndex() < 0) {
+            pesan("Tidak ada data untuk diekspor!");
             return;
         }
-    try (java.io.PrintWriter out = new java.io.PrintWriter(pilih.getSelectedFile(), "UTF-8")) {
-            out.print('\uFEFF'); // supaya Excel membaca UTF-8
-            out.println("Laporan Absensi Pagi;" + judulPeriode());
-            for (int k = 0; k < tPagi.getColumnCount(); k++) {
-                out.print((k > 0 ? ";" : "") + tPagi.getColumnName(k));
-            }
-            out.println();
-            for (int r = 0; r < tPagi.getRowCount(); r++) {
-                StringBuilder baris = new StringBuilder();
-                for (int k = 0; k < tPagi.getColumnCount(); k++) {
-                    if (k > 0) baris.append(';');
-                    baris.append(String.valueOf(tPagi.getValueAt(r, k)).replace(';', ','));
-                }
-                out.println(baris);
-            } 
-            System.out.println("Eksport Excel Berhasil!");
-    } catch (java.io.IOException e) {
-        System.out.println("Gagal Export Excel: "+e.getMessage());
-    }
-         
-    }
-    
-     java.sql.PreparedStatement siapkan(String sql, java.util.List<String> param)
-     throws java.sql.SQLException{
-        java.sql.PreparedStatement ps = config.koneksi.getConnection().prepareStatement(sql);
-        for (int i = 0; i < param.size(); i++){
-            ps.setString(i + 1, param.get(i));
+        if (cPeriode.getSelectedIndex() <= 0) {
+            pesan("Pilih salah satu bulan pada filter periode untuk membuat laporan harian.");
+            return;
         }
-        return ps ;
-     }
+        int t = cTahun.getSelectedIndex();
+        java.time.LocalDate[] r = rentangTanggal();
+        String kelas = idKelas.get(Math.max(cKelas.getSelectedIndex(), 0));
 
-     String persen(int hadir, int total){
-         if(total == 0) return "-";
-         return String.format(new java.util.Locale("id", "ID"), "%.1f%%", hadir * 100.0 / total);
-     }
+        String bulan = r[0].getMonth().getDisplayName(java.time.format.TextStyle.FULL,
+                new java.util.Locale("id", "ID")) + " " + r[0].getYear();
+        String periode = "Tahun Ajaran " + namaTahun.get(t).trim() + " "
+                + (semester.get(t).equals("Ge") ? "Genap" : "Ganjil") + "  |  Bulan: " + bulan;
+        String filter = "Kelas: " + (kelas == null ? "Semua Kelas" : cKelas.getSelectedItem());
 
-     void pesan(String teks){
-         javax.swing.JOptionPane.showMessageDialog(this, teks);
-     }
- 
-     
+        if (excel) {
+            helper.ExportLaporan.exportPagiExcel(this, r[0].toString(), r[1].toString(),
+                    idTahun.get(t), kelas, periode, filter);
+        } else {
+            helper.ExportLaporan.exportPagiPdf(this, r[0].toString(), r[1].toString(),
+                    idTahun.get(t), kelas, periode, filter);
+        }
+    }
+
+    String persen(int hadir, int total) {
+        if (total == 0) {
+            return "-";
+        }
+        return String.format(new java.util.Locale("id", "ID"), "%.1f%%", hadir * 100.0 / total);
+    }
+
+    void pesan(String teks) {
+        javax.swing.JOptionPane.showMessageDialog(this, teks);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
