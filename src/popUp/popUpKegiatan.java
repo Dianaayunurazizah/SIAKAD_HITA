@@ -187,6 +187,7 @@ public class popUpKegiatan extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
         jPanel4 = new javax.swing.JPanel();
         lJudulForm = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -321,6 +322,7 @@ public class popUpKegiatan extends javax.swing.JDialog {
 
         kLibur.setBackground(new java.awt.Color(255, 255, 255));
 
+        buttonGroup1.add(rLibur);
         rLibur.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rLibur.setText("Libur total");
         rLibur.setIconTextGap(12);
@@ -358,6 +360,7 @@ public class popUpKegiatan extends javax.swing.JDialog {
 
         kUjian.setBackground(new java.awt.Color(255, 255, 255));
 
+        buttonGroup1.add(rUjian);
         rUjian.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rUjian.setText("Ujian");
         rUjian.setIconTextGap(12);
@@ -394,6 +397,7 @@ public class popUpKegiatan extends javax.swing.JDialog {
 
         kNormal.setBackground(new java.awt.Color(255, 255, 255));
 
+        buttonGroup1.add(rNormal);
         rNormal.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         rNormal.setText("Nomal");
         rNormal.setIconTextGap(12);
@@ -650,6 +654,7 @@ public class popUpKegiatan extends javax.swing.JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;

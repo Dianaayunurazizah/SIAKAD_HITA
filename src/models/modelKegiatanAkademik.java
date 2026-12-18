@@ -327,6 +327,9 @@ public class modelKegiatanAkademik {
     // efek agenda pada satu tanggal: "libur_total", "ujian", atau "normal".
     // dipakai nanti oleh panel absensi (tingkat null = hanya agenda yang berlaku untuk semua kelas)
     public static String efekPadaTanggal(Date tanggal, Integer tingkat) {
+        if (modelHariLibur.mingguan(tanggal.toLocalDate())) {
+            return "libur_total";
+        }
         String sql = "SELECT efek FROM kegiatan_akademik WHERE ? BETWEEN tanggal_mulai AND tanggal_selesai "
                 + "AND (tingkat IS NULL OR tingkat = ?) AND efek <> 'normal'";
         String hasil = "normal";
