@@ -18,6 +18,32 @@ import java.util.List;
  */
 public class modelLaporanPagi {
 
+    public static class TahunItem {
+
+        public final String idTahun;
+        public final String namaTahun;
+        public final String semester;
+        public final boolean aktif;
+
+        public TahunItem(String idTahun, String namaTahun, String semester, boolean aktif) {
+            this.idTahun = idTahun;
+            this.namaTahun = namaTahun;
+            this.semester = semester;
+            this.aktif = aktif;
+        }
+    }
+
+    public static class KelasItem {
+
+        public final String idKelas;
+        public final String namaKelas;
+
+        public KelasItem(String idKelas, String namaKelas) {
+            this.idKelas = idKelas;
+            this.namaKelas = namaKelas;
+        }
+    }
+
     private String labelKelas;
     private String namaSiswa;
     private String nisn;
@@ -44,6 +70,134 @@ public class modelLaporanPagi {
 
     public List<String> getHari() {
         return hari;
+    }
+
+    private String ambilHari(int index) {
+        return (index >= 0 && index < hari.size()) ? hari.get(index) : null;
+    }
+
+    public String getD1() {
+        return ambilHari(0);
+    }
+
+    public String getD2() {
+        return ambilHari(1);
+    }
+
+    public String getD3() {
+        return ambilHari(2);
+    }
+
+    public String getD4() {
+        return ambilHari(3);
+    }
+
+    public String getD5() {
+        return ambilHari(4);
+    }
+
+    public String getD6() {
+        return ambilHari(5);
+    }
+
+    public String getD7() {
+        return ambilHari(6);
+    }
+
+    public String getD8() {
+        return ambilHari(7);
+    }
+
+    public String getD9() {
+        return ambilHari(8);
+    }
+
+    public String getD10() {
+        return ambilHari(9);
+    }
+
+    public String getD11() {
+        return ambilHari(10);
+    }
+
+    public String getD12() {
+        return ambilHari(11);
+    }
+
+    public String getD13() {
+        return ambilHari(12);
+    }
+
+    public String getD14() {
+        return ambilHari(13);
+    }
+
+    public String getD15() {
+        return ambilHari(14);
+    }
+
+    public String getD16() {
+        return ambilHari(15);
+    }
+
+    public String getD17() {
+        return ambilHari(16);
+    }
+
+    public String getD18() {
+        return ambilHari(17);
+    }
+
+    public String getD19() {
+        return ambilHari(18);
+    }
+
+    public String getD20() {
+        return ambilHari(19);
+    }
+
+    public String getD21() {
+        return ambilHari(20);
+    }
+
+    public String getD22() {
+        return ambilHari(21);
+    }
+
+    public String getD23() {
+        return ambilHari(22);
+    }
+
+    public String getD24() {
+        return ambilHari(23);
+    }
+
+    public String getD25() {
+        return ambilHari(24);
+    }
+
+    public String getD26() {
+        return ambilHari(25);
+    }
+
+    public String getD27() {
+        return ambilHari(26);
+    }
+
+    public String getD28() {
+        return ambilHari(27);
+    }
+
+    public String getD29() {
+        return ambilHari(28);
+    }
+
+    public String getD30() {
+        return ambilHari(29);
+    }
+
+    public String getD31() {
+        return ambilHari(30);
     }
 
     public long getHadir() {
@@ -97,13 +251,48 @@ public class modelLaporanPagi {
         }
     }
 
-    private PreparedStatement siapkan(Connection conn, String sql, List<String> param)
+    private static PreparedStatement siapkan(Connection conn, String sql, List<String> param)
             throws SQLException {
         PreparedStatement ps = conn.prepareStatement(sql);
         for (int i = 0; i < param.size(); i++) {
             ps.setString(i + 1, param.get(i));
         }
         return ps;
+    }
+
+    public static List<TahunItem> ambilTahunAjaran() {
+        List<TahunItem> hasil = new ArrayList<>();
+        String sql = "SELECT id_tahun, nama_tahun, semester, status FROM tahun_ajaran "
+                + "ORDER BY nama_tahun DESC, semester";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                hasil.add(new TahunItem(
+                        rs.getString("id_tahun"),
+                        rs.getString("nama_tahun"),
+                        rs.getString("semester"),
+                        "A".equals(rs.getString("status"))
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal ambil tahun ajaran: " + e.getMessage());
+        }
+        return hasil;
+    }
+
+    public static List<KelasItem> ambilKelas() {
+        List<KelasItem> hasil = new ArrayList<>();
+        String sql = "SELECT id_kelas, nama_kelas FROM kelas ORDER BY tingkat, nama_kelas";
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                hasil.add(new KelasItem(
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal ambil kelas: " + e.getMessage());
+        }
+        return hasil;
     }
 
     // idKelas null = semua kelas. Urut: tingkat, kelas, nama siswa.
@@ -134,7 +323,7 @@ public class modelLaporanPagi {
             modelLaporanPagi cur = null;
             while (rs.next()) {
                 String k = rs.getString("id_siswa") + "|" + rs.getString("label_kelas");
-                if (!k.equals(kunci)) {              // siswa (di kelas) baru
+                if (!k.equals(kunci)) {
                     cur = new modelLaporanPagi();
                     cur.labelKelas = rs.getString("label_kelas");
                     cur.namaSiswa = rs.getString("nama_siswa");

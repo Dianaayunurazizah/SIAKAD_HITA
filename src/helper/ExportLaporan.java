@@ -313,36 +313,4 @@ public class ExportLaporan {
         eksporAbsensi(parent, true, "laporan_absensi_pagi", "Absensi Pagi",
                 () -> siapkanPagi(true, tglAwal, tglAkhir, idTahun, idKelas, periodeInfo, filterInfo));
     }
-
-    // ---------- Absensi Mata Pelajaran ----------
-    // idTahun / namaKelas (mis. "VII A") / namaMapel null = semua
-    private static JasperPrint siapkanMapel(boolean excel, String idTahun, String namaKelas,
-            String namaMapel, String tahunInfo, String filterInfo) throws Exception {
-        List<modelLaporanMapel> data = new modelLaporanMapel()
-                .tampilLaporan(idTahun, namaKelas, namaMapel);
-        if (data.isEmpty()) {
-            return null;
-        }
-        Map<String, Object> p = new HashMap<>();
-        p.put("TAHUN_INFO", tahunInfo);
-        p.put("FILTER_INFO", filterInfo);
-        return isiAbsensi("/report/laporan_absensi_mapel.jrxml", p, data, excel);
-    }
-
-    public static void exportMapelPdf(Component parent, String idTahun, String namaKelas,
-            String namaMapel, String tahunInfo, String filterInfo) {
-        eksporAbsensi(parent, false, "laporan_absensi_mapel", "Absensi Mapel",
-                () -> siapkanMapel(false, idTahun, namaKelas, namaMapel, tahunInfo, filterInfo));
-    }
-
-    public static void exportMapelExcel(Component parent, String idTahun, String namaKelas,
-            String namaMapel, String tahunInfo, String filterInfo) {
-        eksporAbsensi(parent, true, "laporan_absensi_mapel", "Absensi Mapel",
-                () -> siapkanMapel(true, idTahun, namaKelas, namaMapel, tahunInfo, filterInfo));
-    }
-
-    public static void main(String[] args) {
-        exportKartuPng(null, null, "c6025656-7e01-4a4d-84c3-9e877cf57e7e", "kartu_tes");
-    }
-
 }
