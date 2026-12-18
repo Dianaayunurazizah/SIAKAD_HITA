@@ -41,6 +41,9 @@ public class popUpKelas extends javax.swing.JDialog {
         
         panelBtn.setLayout(new javax.swing.BoxLayout(panelBtn, javax.swing.BoxLayout.LINE_AXIS));
         btnBatal.addActionListener(e -> dispose());
+        pack();
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
         
         setLocationRelativeTo(parent);
     }
@@ -133,6 +136,7 @@ public class popUpKelas extends javax.swing.JDialog {
         btnUbah = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(490, 490));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));

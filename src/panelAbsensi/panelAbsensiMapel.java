@@ -47,6 +47,7 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         this.filterAktif = mode;
         updateWarnaTombol();
         containerMapel.removeAll();
+        //lInfoUjian.setText("");
 
         modelAbsJam model = new modelAbsJam();
         List<modelAbsJam> daftar;
@@ -60,11 +61,21 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         }
 
         if (daftar.isEmpty()) {
-            javax.swing.JLabel kosong = new javax.swing.JLabel("Tidak ada jadwal absensi.");
+            String pesan = "Tidak ada jadwal absensi.";
+            if ("BELUM".equals(mode) || "HARI_INI".equals(mode)) {
+                String alasan = models.modelHariLibur.alasan(java.time.LocalDate.now(), null);
+                if (alasan != null) {
+                    pesan = "Libur: " + alasan + ".";
+                }
+            }
+            javax.swing.JLabel kosong = new javax.swing.JLabel(pesan);
             kosong.setFont(new java.awt.Font("Poppins", 0, 16));
             kosong.setForeground(new Color(107, 107, 107));
             containerMapel.add(kosong);
         } else {
+            if ("BELUM".equals(mode) && daftar.get(0).isUjian()) {
+                lInfoUjian.setText("Ujian — menampilkan jadwal ujian hari ini.");
+            }
             for (modelAbsJam item : daftar) {
                 cardAbsensiMapel card = new cardAbsensiMapel(item, item.isSudahDiabsen(), () -> loadCard(filterAktif));
                 containerMapel.add(card);
@@ -105,6 +116,7 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         btnBelum = new javax.swing.JButton();
         btnHariIni = new javax.swing.JButton();
         btnSemua = new javax.swing.JButton();
+        lInfoUjian = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
         containerMapel = new javax.swing.JPanel();
 
@@ -147,7 +159,7 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         jPanel1.setPreferredSize(new java.awt.Dimension(1035, 74));
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel6.setPreferredSize(new java.awt.Dimension(470, 42));
+        jPanel6.setPreferredSize(new java.awt.Dimension(450, 42));
         jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
 
         btnBelum.setForeground(new java.awt.Color(141, 143, 155));
@@ -169,6 +181,12 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
         btnSemua.addActionListener(this::btnSemuaActionPerformed);
         jPanel6.add(btnSemua);
 
+        lInfoUjian.setFont(new java.awt.Font("Poppins", 1, 14)); // NOI18N
+        lInfoUjian.setForeground(new java.awt.Color(35, 128, 234));
+        lInfoUjian.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lInfoUjian.setText("iygrfuagfoQENORTXQ7TNXRRRPXPBTq-beo6xTBQTEBQWX");
+        lInfoUjian.setPreferredSize(new java.awt.Dimension(416, 36));
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -177,12 +195,21 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 1077, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                    .addGap(0, 625, Short.MAX_VALUE)
+                    .addComponent(lInfoUjian, javax.swing.GroupLayout.PREFERRED_SIZE, 464, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 22, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(lInfoUjian, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(29, Short.MAX_VALUE)))
         );
 
         panelUtama.add(jPanel1, java.awt.BorderLayout.NORTH);
@@ -239,6 +266,7 @@ public class panelAbsensiMapel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lInfoUjian;
     private javax.swing.JLabel lSelamatNama;
     private javax.swing.JPanel panelUtama;
     // End of variables declaration//GEN-END:variables

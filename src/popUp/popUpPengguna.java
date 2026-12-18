@@ -19,10 +19,11 @@ import models.modelPengguna;
  * @author ASUS
  */
 public class popUpPengguna extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpPengguna.class.getName());
 
     private String idEdit;
+
     /**
      * Creates new form popUpPengguna
      */
@@ -31,14 +32,17 @@ public class popUpPengguna extends javax.swing.JDialog {
         initComponents();
         btnUbah1.setVisible(false);
         radiusPanel();
-        panelBtn.add(Box.createHorizontalStrut(12),1);
-        panelBtn.add(Box.createHorizontalStrut(12),3);
-      
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
+
     }
-    public void radiusPanel(){
+
+    public void radiusPanel() {
         tNama.putClientProperty("FlatLaf.style", "arc: 20");
     }
-    
+
     public popUpPengguna(java.awt.Frame parent, boolean modal, modelPengguna p) {
         this(parent, modal);
         idEdit = p.getIdPengguna();
@@ -51,6 +55,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         btnSimpan1.setVisible(false);
         btnUbah1.setVisible(true);
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -91,6 +96,7 @@ public class popUpPengguna extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new java.awt.Dimension(1054, 300));
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(1054, 600));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -351,14 +357,14 @@ public class popUpPengguna extends javax.swing.JDialog {
                 st = "N";
                 break;
         }
-                modelPengguna pengguna = new modelPengguna(
+        modelPengguna pengguna = new modelPengguna(
                 UUID.randomUUID().toString(),
                 tNama.getText(),
                 tNama.getText(),
                 pPassword.getText(),
                 rl,
                 tEmail.getText(),
-                st        
+                st
         );
         boolean simpan = pengguna.tambah();
         if (simpan == true) {

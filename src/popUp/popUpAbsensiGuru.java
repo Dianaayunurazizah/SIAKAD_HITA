@@ -50,6 +50,8 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         initComponents();
         iconPanel();
         aturTanggal();
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
         btnUbah.setVisible(false);
         tTanggal.setDate(new Date());
         panelBtn.add(Box.createHorizontalStrut(12), 1);
@@ -301,6 +303,7 @@ public class popUpAbsensiGuru extends javax.swing.JDialog {
         jLabel12 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(1054, 758));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));

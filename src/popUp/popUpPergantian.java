@@ -21,7 +21,7 @@ import models.modelTahunAjaran;
  * @author ASUS
  */
 public class popUpPergantian extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(popUpPergantian.class.getName());
 
     /**
@@ -30,30 +30,32 @@ public class popUpPergantian extends javax.swing.JDialog {
     private String idEdit;
     private List<modelJadwal> listJadwal;
     private List<modelGuru> listGuru;
-    
+
     public popUpPergantian(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
         aturTanggal();
         btnUbah1.setVisible(false);
         loadComboBox();
-        panelBtn.add(Box.createHorizontalStrut(12),1);
-        panelBtn.add(Box.createHorizontalStrut(12),3);
+        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 30, 30));
+
+        panelBtn.add(Box.createHorizontalStrut(12), 1);
+        panelBtn.add(Box.createHorizontalStrut(12), 3);
     }
-    
+
     private void aturTanggal() {
-         tTanggal.setBorder(new FlatLineBorder(
-                  new java.awt.Insets(0, 12, 0, 8),
-                  new java.awt.Color(0xA0A0A0), 1, 20));
-         javax.swing.JComponent editor = (javax.swing.JComponent)tTanggal.getDateEditor().getUiComponent();
-         editor.setOpaque(false);
-         editor.setBorder(null);
-         tTanggal.getCalendarButton().setBorder(null);
-         tTanggal.getCalendarButton().setContentAreaFilled(false);
-         tTanggal.getCalendarButton().setOpaque(false);
+        tTanggal.setBorder(new FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 8),
+                new java.awt.Color(0xA0A0A0), 1, 20));
+        javax.swing.JComponent editor = (javax.swing.JComponent) tTanggal.getDateEditor().getUiComponent();
+        editor.setOpaque(false);
+        editor.setBorder(null);
+        tTanggal.getCalendarButton().setBorder(null);
+        tTanggal.getCalendarButton().setContentAreaFilled(false);
+        tTanggal.getCalendarButton().setOpaque(false);
     }
-    
-     public popUpPergantian(java.awt.Frame parent, boolean modal, modelPergantianGuru p) {
+
+    public popUpPergantian(java.awt.Frame parent, boolean modal, modelPergantianGuru p) {
         this(parent, modal);
         idEdit = p.getIdPergantian();
         lblJudul.setText("Ubah Data Pergantian Guru");
@@ -75,7 +77,7 @@ public class popUpPergantian extends javax.swing.JDialog {
     private void loadComboBox() {
         cJadwal.removeAllItems();
         listJadwal = new modelJadwal().tampilSemua();
-        for (modelJadwal jadwal : listJadwal){
+        for (modelJadwal jadwal : listJadwal) {
             cJadwal.addItem(jadwal.getHari() + " | Jam " + jadwal.getJam() + " | " + jadwal.getNamaKelas() + " - " + jadwal.getNamaMapel());
         }
 
@@ -88,7 +90,7 @@ public class popUpPergantian extends javax.swing.JDialog {
         }
         cGuruAsli.setEnabled(false);
     }
-     
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -128,6 +130,7 @@ public class popUpPergantian extends javax.swing.JDialog {
         btnUbah1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(1054, 600));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -363,7 +366,7 @@ public class popUpPergantian extends javax.swing.JDialog {
     private void cJadwalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cJadwalActionPerformed
         // TODO add your handling code here:
         int idx = cJadwal.getSelectedIndex();
-        if (idx >=0 && listJadwal != null && idx < listJadwal.size()) {
+        if (idx >= 0 && listJadwal != null && idx < listJadwal.size()) {
             cGuruAsli.setSelectedItem(listJadwal.get(idx).getNamaGuru());
         }
     }//GEN-LAST:event_cJadwalActionPerformed

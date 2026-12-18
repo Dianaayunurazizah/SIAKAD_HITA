@@ -211,6 +211,16 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
             e.printStackTrace();
         }
 
+        if (data.isUjian()) {
+            tTanggal.setEnabled(false);
+            cJadwal.setEnabled(true);
+            setMode(Mode.TAMBAH);
+            jLabel1.setText("Absensi Ujian - " + data.getNamaMapel());
+            listSiswa = new modelAbsJam().tampilSiswaByKelas(data.getIdKelas());
+            isiTabelSiswa();
+            return;
+        }
+
         if (listJadwal != null) {
             for (int i = 0; i < listJadwal.size(); i++) {
                 if (listJadwal.get(i).getIdJadwal().equals(data.getIdJadwal())) {
@@ -268,6 +278,7 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         jLabel14 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
@@ -513,6 +524,12 @@ public class popUpAbsensiMapel extends javax.swing.JDialog {
         }
 
         String tgl = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+        String alasanLibur = models.modelHariLibur.alasan(java.time.LocalDate.parse(tgl), null);
+        if (alasanLibur != null) {
+            JOptionPane.showMessageDialog(this, "Tanggal tersebut adalah hari libur (" + alasanLibur + "). Absensi tidak bisa disimpan.");
+            return;
+        }
+
         String idJadwal = listJadwal.get(cJadwal.getSelectedIndex()).getIdJadwal();
         boolean simpan = true;
 

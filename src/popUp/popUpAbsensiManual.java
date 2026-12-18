@@ -246,6 +246,7 @@ public class popUpAbsensiManual extends javax.swing.JDialog {
         jLabel19 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(1054, 884));
 
         jPanel10.setBackground(new java.awt.Color(255, 255, 255));

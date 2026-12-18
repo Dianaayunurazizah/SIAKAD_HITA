@@ -149,6 +149,28 @@ public class cardMapel extends javax.swing.JPanel {
 
         btnDetail.setBackground(new Color(35, 128, 234));
 
+        btnDetail.setBackground(new Color(35, 128, 234));
+        btnDetail.setEnabled(true);
+
+        if (data.isUjian()) {
+            jLabel5.setBackground(new Color(219, 234, 254));
+            jLabel5.setForeground(new Color(29, 78, 216));
+            jLabel5.setText("Ujian");
+            btnDetail.setText("Jadwal Ujian");
+            btnDetail.setBackground(new Color(148, 163, 184));
+            btnDetail.setEnabled(false);
+        } else if (sudahDiabsen) {
+            jLabel5.setBackground(new Color(211, 247, 233));
+            jLabel5.setForeground(new Color(54, 133, 127));
+            jLabel5.setText("Selesai");
+            btnDetail.setText("Lihat Detail");
+        } else {
+            jLabel5.setBackground(new Color(255, 237, 213));
+            jLabel5.setForeground(new Color(194, 65, 12));
+            jLabel5.setText("Belum diabsen");
+            btnDetail.setText("Isi Absensi");
+        }
+        
         if (sudahDiabsen) {
             jLabel5.setBackground(new Color(211, 247, 233));
             jLabel5.setForeground(new Color(54, 133, 127));
@@ -334,9 +356,7 @@ public class cardMapel extends javax.swing.JPanel {
                                     .addComponent(lblSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 119, Short.MAX_VALUE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(jPanel18Layout.createSequentialGroup()
-                                        .addComponent(totaLSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addComponent(totaLSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(tanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                             .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel18Layout.createSequentialGroup()
                                 .addComponent(namaMapel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -351,9 +371,9 @@ public class cardMapel extends javax.swing.JPanel {
             jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel18Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(namaMapel, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pAkreditasi, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(namaMapel, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(namaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(4, 4, 4)
@@ -393,7 +413,8 @@ public class cardMapel extends javax.swing.JPanel {
 
     private void btnDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailActionPerformed
         // TODO add your handling code here:
-        if (data == null) {
+        
+        if (data == null || data.isUjian()) {
             return;
         }
 
