@@ -362,7 +362,7 @@ public class panelJadwal extends javax.swing.JPanel {
         cTahunAjaran.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         cTahunAjaran.setForeground(new java.awt.Color(141, 143, 155));
         cTahunAjaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif", "Cuti", " " }));
-        cTahunAjaran.setPreferredSize(new java.awt.Dimension(245, 49));
+        cTahunAjaran.setPreferredSize(new java.awt.Dimension(285, 49));
         cTahunAjaran.addActionListener(this::cTahunAjaranActionPerformed);
         jPanel10.add(cTahunAjaran);
 
