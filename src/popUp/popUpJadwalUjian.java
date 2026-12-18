@@ -96,34 +96,42 @@ public class popUpJadwalUjian extends javax.swing.JDialog {
                 return hariLibur.contains(new java.sql.Date(x.getTime()).toLocalDate());
             }
 
+            @Override
             public boolean isSpecial(java.util.Date x) {
                 return false;
             }
 
+            @Override
             public java.awt.Color getSpecialForegroundColor() {
                 return null;
             }
 
+            @Override
             public java.awt.Color getSpecialBackroundColor() {
                 return null;
             }
 
+            @Override
             public String getSpecialTooltip() {
                 return null;
             }
 
+            @Override
             public boolean isInvalid(java.util.Date x) {
                 return libur(x);
             }
 
+            @Override
             public java.awt.Color getInvalidForegroundColor() {
                 return new java.awt.Color(0xD64545);
             }
 
+            @Override
             public java.awt.Color getInvalidBackroundColor() {
                 return new java.awt.Color(0xFDF1F1);
             }
 
+            @Override
             public String getInvalidTooltip() {
                 return "Hari libur";
             }

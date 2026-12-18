@@ -93,6 +93,10 @@ public class ExportLaporan {
         return u.toString();
     }
 
+    private static boolean kosong(Object o) {
+        return o == null || o.toString().trim().isEmpty();
+    }
+
     private static JasperPrint isiKartu(List<modelKartu> data) throws Exception {
         Map<String, Object> p = modelKartu.dataSekolah();   // NAMA_SEKOLAH, WEBSITE, LOGO_SEKOLAH
         p.put("BG_DEPAN", urlResource("/report/frame kts depan.png"));
@@ -107,6 +111,11 @@ public class ExportLaporan {
             String idSiswa, String namaDefault) {
         try {
             List<modelKartu> data = modelKartu.ambil(kelas, idSiswa);
+            if (data.isEmpty()) {
+                JOptionPane.showMessageDialog(parent, "Tidak ada siswa untuk dicetak.");
+                return;
+            }
+
             if (data.isEmpty()) {
                 JOptionPane.showMessageDialog(parent, "Tidak ada siswa untuk dicetak.");
                 return;

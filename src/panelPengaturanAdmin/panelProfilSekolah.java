@@ -195,6 +195,11 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         lKepalaSekolah = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                formComponentShown(evt);
+            }
+        });
         setLayout(new java.awt.BorderLayout());
 
         jPanel2.setPreferredSize(new java.awt.Dimension(1083, 89));
@@ -808,6 +813,11 @@ public class panelProfilSekolah extends javax.swing.JPanel {
         dialogGelap.tampilkanDialog(this, dialog);
         muatProfil();
     }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void formComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentShown
+        // TODO add your handling code here:
+        muatProfil();
+    }//GEN-LAST:event_formComponentShown
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
