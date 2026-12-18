@@ -25,6 +25,19 @@ public abstract class modelOrang {
 
     public modelOrang() {
     }
+    
+    public modelOrang(String nama, String jenisKelamin, String tempatLahir,
+            Date tanggalLahir, String alamat, String noTelepon,
+            String foto, String idPengguna) {
+        this.nama = nama;
+        this.jenisKelamin = jenisKelamin;
+        this.tempatLahir = tempatLahir;
+        this.tanggalLahir = tanggalLahir;
+        this.alamat = alamat;
+        this.noTelepon = noTelepon;
+        this.foto = foto;
+        this.idPengguna = idPengguna;
+    }
 
     public void setNama(String nama) {
         this.nama = nama;

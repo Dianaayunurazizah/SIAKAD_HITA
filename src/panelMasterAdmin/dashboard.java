@@ -18,6 +18,13 @@ import models.modelDashboard;
 import java.awt.BorderLayout;
 import custom.PanelGrafikKehadiran1;
 import custom.PanelKalenderDashboard;
+import models.modelSekolah;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
 
 /**
  *
@@ -40,6 +47,8 @@ public class dashboard extends javax.swing.JPanel {
         if (models.Session.namaPengguna != null) {
             lblSapaan.setText("Selamat Pagi, " + models.Session.namaPengguna); // sesuaikan nama JLabel sapaan di dashboard.java
         }
+        
+        kalender.setOnLihatSemua(() -> pindah("kalender"));
 
         radiusPanel();
 
@@ -208,10 +217,20 @@ public class dashboard extends javax.swing.JPanel {
         lblTotalKelas.setText(String.valueOf(model.getTotalKelas()));
         lblTotalMapel.setText(String.valueOf(model.getTotalMapel()));
 
-        modelDashboard.SekolahInfo s = model.getInfoSekolah();
-        lblNamaSekolah.setText(s.nama);
-        lblAlamatSekolah.setText(s.alamat);
-        lblSosmedSekolah.setText(s.kontak);
+        modelSekolah s = modelSekolah.tampil();
+        if (s != null) {
+            lblNamaSekolah.setText(s.getNamaSekolah());
+            lblAlamatSekolah.setText(gabungTeks(", ",
+                    s.getAlamat(), s.getDesa(), s.getKecamatan(), s.getKabupaten()));
+            lblSosmedSekolah.setText(gabungTeks(" | ",
+                    s.getWebsite(), s.getEmail(), s.getNoTelepon()));
+            tampilkanLogoSekolah(s.getLogo());
+        } else {
+            lblNamaSekolah.setText("-");
+            lblAlamatSekolah.setText("-");
+            lblSosmedSekolah.setText("-");
+            tampilkanLogoSekolah(null);
+        }
 
         modelDashboard.TahunAjaranAktif t = model.getTahunAjaranAktif();
         lblTahunAjaran.setText("Tahun Ajaran " + t.tahun);
@@ -235,6 +254,66 @@ public class dashboard extends javax.swing.JPanel {
         p.repaint();
         grafik.setData(model.getRekapKehadiranMingguan());
         kalender.muat();
+       
+    }
+    
+    private String gabungTeks(String pemisah, String... bagian) {
+        StringBuilder sb = new StringBuilder();
+        for (String b : bagian) {
+            if (b != null && !b.trim().isEmpty()) {
+                if (sb.length() > 0) sb.append(pemisah);
+                sb.append(b.trim());
+            }
+        }
+        return sb.toString();
+    }
+
+    private void tampilkanLogoSekolah(String pathLogo) {
+        lLogoSekolah.setText("");
+        if (pathLogo == null || pathLogo.trim().isEmpty()) {
+            lLogoSekolah.setIcon(null);
+            return;
+        }
+
+        String normalizedPath = pathLogo.trim()
+                .replace("\\", File.separator)
+                .replace("/", File.separator);
+        File fileLogo = new File(normalizedPath);
+
+        if (!fileLogo.exists()) {
+            System.err.println("File logo tidak ditemukan: " + fileLogo.getAbsolutePath());
+            lLogoSekolah.setIcon(null);
+            return;
+        }
+
+        try {
+            BufferedImage img = ImageIO.read(fileLogo);
+            if (img == null) {
+                lLogoSekolah.setIcon(null);
+                return;
+            }
+
+            int maxUkuran = 88;
+            double skala = Math.min(
+                    (double) maxUkuran / img.getWidth(),
+                    (double) maxUkuran / img.getHeight()
+            );
+            int lebarBaru = Math.max(1, (int) Math.round(img.getWidth() * skala));
+            int tinggiBaru = Math.max(1, (int) Math.round(img.getHeight() * skala));
+
+            BufferedImage hasil = new BufferedImage(lebarBaru, tinggiBaru, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = hasil.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.drawImage(img, 0, 0, lebarBaru, tinggiBaru, null);
+            g2.dispose();
+
+            lLogoSekolah.setIcon(new ImageIcon(hasil));
+        } catch (Exception e) {
+            e.printStackTrace();
+            lLogoSekolah.setIcon(null);
+        }
     }
 
     /**

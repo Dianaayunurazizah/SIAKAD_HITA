@@ -21,32 +21,30 @@ import javax.swing.JOptionPane;
  *
  * @author Acer
  */
-public class modelGuru {
+public class modelGuru extends modelOrang {
 
-    private String idGuru, nipNiy, namaGuru, jenisKelamin, tmptLahir,
-            alamat, noTelepon, fotoGuru, ttdGuru, status, idPengguna;
-    private Date tanggalLahir;
+    private String idGuru, nipNiy, ttdGuru, status;
 
     public modelGuru() {
+        super();
     }
 
     public modelGuru(String idGuru, String nipNiy, String namaGuru, String jenisKelamin,
             String tmptLahir, Date tanggalLahir, String alamat, String noTelepon, String fotoGuru,
             String ttdGuru, String status, String idPengguna) {
+        super(namaGuru, jenisKelamin, tmptLahir, tanggalLahir, alamat, noTelepon, fotoGuru, idPengguna);
         this.idGuru = idGuru;
         this.nipNiy = nipNiy;
-        this.namaGuru = namaGuru;
-        this.jenisKelamin = jenisKelamin;
-        this.tmptLahir = tmptLahir;
-        this.alamat = alamat;
-        this.noTelepon = noTelepon;
-        this.fotoGuru = fotoGuru;
         this.ttdGuru = ttdGuru;
         this.status = status;
-        this.idPengguna = idPengguna;
-        this.tanggalLahir = tanggalLahir;
     }
 
+    @Override
+    public String getIdentitasUtama() {
+        return nipNiy;
+    }
+
+    // Setter & Getter khusus guru
     public void setIdGuru() {
         this.idGuru = UUID.randomUUID().toString();
     }
@@ -59,45 +57,12 @@ public class modelGuru {
         this.nipNiy = nipNiy;
     }
 
-    public void setNamaGuru(String namaGuru) {
-
-        this.namaGuru = namaGuru;
-    }
-
-    public void setJenisKelamin(String jenisKelamin) {
-        this.jenisKelamin = jenisKelamin;
-    }
-
-    public void setTmptLahir(String tmptLahir) {
-        this.tmptLahir = tmptLahir;
-    }
-
-    public void setAlamat(String alamat) {
-        this.alamat = alamat;
-    }
-
-    public void setNoTelepon(String noTelepon) {
-        this.noTelepon = noTelepon;
-    }
-
-    public void setFotoGuru(String fotoGuru) {
-        this.fotoGuru = fotoGuru;
-    }
-
     public void setTtdGuru(String ttdGuru) {
         this.ttdGuru = ttdGuru;
     }
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public void setIdPengguna(String idPengguna) {
-        this.idPengguna = idPengguna;
-    }
-
-    public void setTanggalLahir(Date tanggalLahir) {
-        this.tanggalLahir = tanggalLahir;
     }
 
     public String getIdGuru() {
@@ -108,30 +73,6 @@ public class modelGuru {
         return nipNiy;
     }
 
-    public String getNamaGuru() {
-        return namaGuru;
-    }
-
-    public String getJenisKelamin() {
-        return jenisKelamin;
-    }
-
-    public String getTmptLahir() {
-        return tmptLahir;
-    }
-
-    public String getAlamat() {
-        return alamat;
-    }
-
-    public String getNoTelepon() {
-        return noTelepon;
-    }
-
-    public String getFotoGuru() {
-        return fotoGuru;
-    }
-
     public String getTtdGuru() {
         return ttdGuru;
     }
@@ -140,33 +81,29 @@ public class modelGuru {
         return status;
     }
 
-    public String getIdPengguna() {
-
-        return idPengguna;
+    // Alias ke field warisan modelOrang agar panel/popup lama tetap berjalan tanpa diubah
+    public void setNamaGuru(String namaGuru) {
+        this.nama = namaGuru;
     }
 
-    public Date getTanggalLahir() {
-        return tanggalLahir;
+    public String getNamaGuru() {
+        return this.nama;
     }
 
-    //variabel untuk menyimpan nilai status akun
-    private String email;
-    private String opsiAkun; //aktif, nonaktif, tidak dibuat
-
-    public void setEmail(String email) {
-        this.email = email;
+    public void setTmptLahir(String tmptLahir) {
+        this.tempatLahir = tmptLahir;
     }
 
-    public void setOpsiAkun(String opsiAkun) {
-        this.opsiAkun = opsiAkun;
+    public String getTmptLahir() {
+        return this.tempatLahir;
     }
 
-    public String getEmail() {
-        return email;
+    public void setFotoGuru(String fotoGuru) {
+        this.foto = fotoGuru;
     }
 
-    public String getOpsiAkun() {
-        return opsiAkun;
+    public String getFotoGuru() {
+        return this.foto;
     }
 
     public boolean tambahGuru() {
@@ -185,7 +122,7 @@ public class modelGuru {
 
             if (buatAkun) {
                 modelPengguna pengguna = modelPengguna.buatAkun(
-                        nipNiy, namaGuru,
+                        nipNiy, nama,
                         new SimpleDateFormat("ddMMyyyy").format(tanggalLahir), "G", email, opsiAkun.toLowerCase());
 
                 pengguna.tambah(conn);
@@ -197,13 +134,13 @@ public class modelGuru {
             try (PreparedStatement ps = conn.prepareStatement(sqlGuru)) {
                 ps.setString(1, idGuru);
                 ps.setString(2, nipNiy);
-                ps.setString(3, namaGuru);
+                ps.setString(3, nama);
                 ps.setString(4, jenisKelamin);
-                ps.setString(5, tmptLahir);
+                ps.setString(5, tempatLahir);
                 ps.setDate(6, new java.sql.Date(tanggalLahir.getTime()));
                 ps.setString(7, alamat);
                 ps.setString(8, noTelepon);
-                ps.setString(9, fotoGuru);
+                ps.setString(9, foto);
                 ps.setString(10, ttdGuru);
                 ps.setString(11, status);
                 ps.setString(12, idPengguna);
@@ -248,20 +185,19 @@ public class modelGuru {
 
             try (PreparedStatement ps = conn.prepareStatement(sqlGuru)) {
                 ps.setString(1, nipNiy);
-                ps.setString(2, namaGuru);
+                ps.setString(2, nama);
                 ps.setString(3, jenisKelamin);
-                ps.setString(4, tmptLahir);
+                ps.setString(4, tempatLahir);
                 ps.setDate(5, new java.sql.Date(tanggalLahir.getTime()));
                 ps.setString(6, alamat);
                 ps.setString(7, noTelepon);
-                ps.setString(8, fotoGuru);
+                ps.setString(8, foto);
                 ps.setString(9, ttdGuru);
                 ps.setString(10, status);
                 ps.setString(11, idGuru);
                 ps.executeUpdate();
             }
 
-            // email ada di tabel pengguna, hanya diubah kalau guru punya akun
             if (idPengguna != null) {
                 try (PreparedStatement ps = conn.prepareStatement(sqlEmail)) {
                     ps.setString(1, email);
@@ -294,7 +230,6 @@ public class modelGuru {
         }
     }
 
-    // hapusAkun = true -> akun pengguna milik guru ini ikut dihapus
     public boolean hapusGuru() {
         Connection conn = null;
         String pathFoto = null, pathTtd = null, idPenggunaDb = null;
@@ -303,7 +238,6 @@ public class modelGuru {
             conn = koneksi.getConnection();
             conn.setAutoCommit(false);
 
-            // 0. Ambil path file dan id pengguna dari database
             try (PreparedStatement ps = conn.prepareStatement(
                     "SELECT foto_guru, ttd, id_pengguna FROM guru WHERE id_guru = ?")) {
                 ps.setString(1, idGuru);
@@ -317,24 +251,20 @@ public class modelGuru {
                 }
             }
 
-            // 1. Guru dulu (guru merujuk ke pengguna)
             try (PreparedStatement ps = conn.prepareStatement(
                     "DELETE FROM guru WHERE id_guru = ?")) {
                 ps.setString(1, idGuru);
                 ps.executeUpdate();
             }
 
-            // 2. Pengguna
             modelPengguna.hapus(conn, idPenggunaDb, "G");
 
             conn.commit();
 
-            // 3. File dihapus setelah commit berhasil
             if (pathFoto != null && !pathFoto.endsWith("default.jpg")) {
-                foto.hapus(pathFoto);
+                helper.foto.hapus(pathFoto);
             }
-            foto.hapus(pathTtd);
-
+            helper.foto.hapus(pathTtd);
             return true;
 
         } catch (java.sql.SQLIntegrityConstraintViolationException e) {
@@ -372,30 +302,20 @@ public class modelGuru {
         }
     }
 
-    // CREATE VIEW v_guru AS
-    // SELECT g.id_guru, g.nip_niy, g.nama_guru, g.jenis_kelamin, g.tmpt_lahir, g.tgl_lahir,
-    //        g.alamat, g.no_telepon, g.foto_guru, g.ttd, g.status_guru, g.id_pengguna,
-    //        p.nama_pengguna, p.email 
-    // FROM guru g
-    // LEFT JOIN pengguna p ON g.id_pengguna = p.id_pengguna;
-    
-    // Tanpa parameter: default hanya guru Aktif
     public List<modelGuru> tampil() {
         return tampil("Aktif");
     }
 
-    // Parameter: "Aktif", "Nonaktif" (atau "Tidak Aktif"), "Cuti", "Semua"
     public List<modelGuru> tampil(String status) {
         List<modelGuru> daftar = new ArrayList<>();
 
-        String kode = kodeStatus(status);   // null berarti Semua
+        String kode = kodeStatus(status);
         String sql = "SELECT * FROM v_guru"
                 + (kode == null ? "" : " WHERE status_guru = ?")
                 + " ORDER BY nama_guru ASC";
 
         try (
-                Connection conn = koneksi.getConnection(); 
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+                Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             if (kode != null) {
                 ps.setString(1, kode);
@@ -427,10 +347,9 @@ public class modelGuru {
         return daftar;
     }
 
-    // Ubah teks pilihan menjadi kode database
     private String kodeStatus(String status) {
         if (status == null) {
-            return "A";                 // tidak diisi = Aktif
+            return "A";
         }
         switch (status.trim()) {
             case "Aktif":
@@ -440,16 +359,15 @@ public class modelGuru {
             case "Cuti":
                 return "C";
             case "Semua":
-                return null;   // tanpa filter
+                return null;
             default:
-                return "A";    // teks tak dikenal (mis. " ") = Aktif
+                return "A";
         }
     }
-    
+
     public List<modelGuru> getDaftarGuru() {
         List<modelGuru> daftar = new ArrayList<>();
-        String sql = "SELECT id_guru, nama_guru "
-                + "FROM guru ORDER BY nama_guru ASC";
+        String sql = "SELECT id_guru, nama_guru FROM guru ORDER BY nama_guru ASC";
         try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelGuru g = new modelGuru();
@@ -462,9 +380,7 @@ public class modelGuru {
         }
         return daftar;
     }
-//
-//ALTER TABLE guru 
-//ADD FULLTEXT INDEX idx_ft_guru (nama_guru, nip_niy);
+
     public List<modelGuru> tampilFilter(String kata, String status) {
         List<modelGuru> daftar = new ArrayList<>();
 
@@ -494,8 +410,7 @@ public class modelGuru {
         }
         sql.append(" ORDER BY g.nama_guru ASC");
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < param.size(); i++) {
                 ps.setString(i + 1, param.get(i));
