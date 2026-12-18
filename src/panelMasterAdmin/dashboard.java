@@ -16,6 +16,7 @@ import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import models.modelDashboard;
 import java.awt.BorderLayout;
+import custom.PanelGrafikKehadiran1;
 
 /**
  *
@@ -25,9 +26,10 @@ public class dashboard extends javax.swing.JPanel {
 
     private static final int min_kalender = 300;
     private int tinggiInfo;
-    
+
     private final modelDashboard model = new modelDashboard();
-    private final PanelGrafikKehadiran grafik = new PanelGrafikKehadiran();
+    private final PanelGrafikKehadiran1 grafik = new PanelGrafikKehadiran1();
+
     /**
      * Creates new form dashboard
      */
@@ -44,9 +46,13 @@ public class dashboard extends javax.swing.JPanel {
         setupPanelKanan();
 
         muatRingkasan();
-        
+
+        panelGrafik.removeAll();
         panelGrafik.setLayout(new BorderLayout());
+        panelGrafik.add(jLabel1, BorderLayout.NORTH); // pertahankan judul "Rekap Kehadiran Mingguan"
         panelGrafik.add(grafik, BorderLayout.CENTER);
+        panelGrafik.revalidate();
+        panelGrafik.repaint();
         loadDashboard();
 
         panelInfo.add(Box.createVerticalStrut(16), 1);
@@ -112,23 +118,21 @@ public class dashboard extends javax.swing.JPanel {
         }
     }
 
-    
-    private void muatRingkasan(){
-        
-       //Query untuk membuat STORED PROCEDURE sp_dashboard_ringkasan()
-       //  USE siakadhitakelompok2;
-       //  DELIMITER //
-       // CREATE PROCEDURE sp_dashboard_ringkasan()
-       // BEGIN
-       // SELECT
-       // (SELECT COUNT(*) FROM siswa WHERE status_siswa = 'A') AS total_siswa,
-       // (SELECT COUNT(*) FROM guru  WHERE status_guru  = 'A') AS total_guru,
-       // (SELECT COUNT(*) FROM kelas)
-       // (SELECT COUNT(*) FROM mapel WHERE status_mapel = 'A') AS total_mapel;
-       // END //
-       // DELIMITER ;
-       // CALL sp_dashboard_ringkasan();
-       
+    private void muatRingkasan() {
+
+        //Query untuk membuat STORED PROCEDURE sp_dashboard_ringkasan()
+        //  USE siakadhitakelompok2;
+        //  DELIMITER //
+        // CREATE PROCEDURE sp_dashboard_ringkasan()
+        // BEGIN
+        // SELECT
+        // (SELECT COUNT(*) FROM siswa WHERE status_siswa = 'A') AS total_siswa,
+        // (SELECT COUNT(*) FROM guru  WHERE status_guru  = 'A') AS total_guru,
+        // (SELECT COUNT(*) FROM kelas)
+        // (SELECT COUNT(*) FROM mapel WHERE status_mapel = 'A') AS total_mapel;
+        // END //
+        // DELIMITER ;
+        // CALL sp_dashboard_ringkasan();
         try {
             //membuka koneksi ke database MySQL
             Connection conn = koneksi.getConnection();
@@ -181,42 +185,38 @@ public class dashboard extends javax.swing.JPanel {
             }
         }
     }
-    
-    
-    void loadDashboard(){
-        if (models.Session.namaPengguna != null){
-          lblSapaan.setText(modelDashboard.getSalam() + ", " + models.Session.namaPengguna); 
+
+    void loadDashboard() {
+        if (models.Session.namaPengguna != null) {
+            lblSapaan.setText(modelDashboard.getSalam() + ", " + models.Session.namaPengguna);
         }
-        
-        
+
         lblTotalSiswa.setText(String.valueOf(model.getTotalSiswa()));
-        lblTotalGuru.setText(String.valueOf(model.getTotalGuru())); 
+        lblTotalGuru.setText(String.valueOf(model.getTotalGuru()));
         lblTotalKelas.setText(String.valueOf(model.getTotalKelas()));
         lblTotalMapel.setText(String.valueOf(model.getTotalMapel()));
-        
-        
+
         modelDashboard.SekolahInfo s = model.getInfoSekolah();
         lblNamaSekolah.setText(s.nama);
         lblAlamatSekolah.setText(s.alamat);
         lblSosmedSekolah.setText(s.kontak);
-        
+
         modelDashboard.TahunAjaranAktif t = model.getTahunAjaranAktif();
         lblTahunAjaran.setText("Tahun Ajaran " + t.tahun);
-        lblSemester.setText("Semester "+t.semester);
-        
-     DefaultTableModel tm = new DefaultTableModel(
-            new Object[]{"Waktu", "Nama", "Peran", "Status"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int col) {
-            return false;
+        lblSemester.setText("Semester " + t.semester);
+
+        DefaultTableModel tm = new DefaultTableModel(
+                new Object[]{"Waktu", "Nama", "Peran", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+
+        for (modelDashboard.Aktivitas a : model.getAktivitasTerbaru(8)) {
+            tm.addRow(new Object[]{a.waktu, a.nama, a.peran, a.status});
         }
-    };
-    
-     for (modelDashboard.Aktivitas a : model.getAktivitasTerbaru(8)) {
-        tm.addRow(new Object[]{a.waktu, a.nama, a.peran, a.status});
-    }
-//    tblAktivitas.setModel(tm);
-    grafik.setData(model.getRekapKehadiranMingguan());
+        grafik.setData(model.getRekapKehadiranMingguan());
     }
 
     /**
