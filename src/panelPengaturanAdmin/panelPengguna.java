@@ -61,6 +61,7 @@ private List<modelPengguna> daftarPengguna;
         };
         tabel.addColumn("No");
         tabel.addColumn("Nama Pengguna");
+        tabel.addColumn("Username");
         tabel.addColumn("Email");
         tabel.addColumn("Role");
         tabel.addColumn("Status");
@@ -85,6 +86,7 @@ private List<modelPengguna> daftarPengguna;
                 tabel.addRow(new Object[]{
                     no++,
                     p.getNamaPengguna(),
+                    p.getUsername(),
                     p.getEmail(),
                     "A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa",
                     "A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif",
@@ -103,24 +105,24 @@ private List<modelPengguna> daftarPengguna;
         tPengguna.setFont(new Font("Poppins", Font.PLAIN, 16));
 
         // lebar kolom
-        int[] lebar = {50, 250, 230, 100, 100, 100};
+        int[] lebar = {50, 200, 200, 200, 100, 100, 100};
         for (int i = 0; i < lebar.length; i++) {
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
             kolom.getColumn(i).setResizable(false);
         }
 
         // mengunci kolom ukuran kecil
-        for (int i : new int[]{0, 5}) {
+        for (int i : new int[]{0, 6}) {
             kolom.getColumn(i).setMinWidth(lebar[i]);
             kolom.getColumn(i).setMaxWidth(lebar[i]);
         }
         
         teksRenderer teks = new teksRenderer();
-        for (int i : new int[]{0,1,2,3})
+        for (int i : new int[]{0,1,2,3,4})
             kolom.getColumn(i).setCellRenderer(teks);
-        kolom.getColumn(4).setCellRenderer(new statusRenderer());
+        kolom.getColumn(5).setCellRenderer(new statusRenderer());
         aksiRenderer aksi = new aksiRenderer(FlowLayout.LEFT,"iconPanel/icon_Pensil.svg","iconPanel/icon_hapus.svg");
-        kolom.getColumn(5).setCellRenderer(aksi);
+        kolom.getColumn(6).setCellRenderer(aksi);
         
         tPengguna.getTableHeader().setDefaultRenderer(new headerRenderer(-1));
         tPengguna.getTableHeader().setReorderingAllowed(false); //ngunci kolom
@@ -133,7 +135,7 @@ private List<modelPengguna> daftarPengguna;
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 int baris = tPengguna.rowAtPoint(e.getPoint());
                 int kolom = tPengguna.columnAtPoint(e.getPoint());
-                if(baris < 0 || kolom != 5 ) return;
+                if(baris < 0 || kolom != 6 ) return;
                 
                 int x = e.getX() - tPengguna.getCellRect(baris, kolom, false).x;
             String id = daftarPengguna.get(baris).getIdPengguna();

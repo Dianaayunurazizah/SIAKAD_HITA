@@ -48,6 +48,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         idEdit = p.getIdPengguna();
         lblJudul.setText("Ubah Data Pengguna");
         tNama.setText(p.getNamaPengguna());
+        tUsername.setText(p.getUsername());
         cRole.setSelectedItem("A".equals(p.getRole()) ? "Admin" : "G".equals(p.getRole()) ? "Guru" : "Siswa");
         tEmail.setText(p.getEmail());
         cStatus.setSelectedItem("A".equals(p.getStatusAktif()) ? "Aktif" : "Nonaktif");
@@ -69,25 +70,29 @@ public class popUpPengguna extends javax.swing.JDialog {
         lblJudul = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
+        jPanel28 = new javax.swing.JPanel();
+        jPanel30 = new javax.swing.JPanel();
+        jLabel14 = new javax.swing.JLabel();
+        jLabel19 = new javax.swing.JLabel();
+        jPanel29 = new javax.swing.JPanel();
+        cRole = new javax.swing.JComboBox<>();
+        pPassword = new javax.swing.JPasswordField();
+        jPanel2 = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
+        jPanel31 = new javax.swing.JPanel();
+        tEmail = new javax.swing.JTextField();
+        cStatus = new javax.swing.JComboBox<>();
+        jPanel32 = new javax.swing.JPanel();
+        jLabel23 = new javax.swing.JLabel();
+        jLabel21 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
         tNama = new javax.swing.JTextField();
-        cRole = new javax.swing.JComboBox<>();
+        tUsername = new javax.swing.JTextField();
         jPanel14 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        jPanel28 = new javax.swing.JPanel();
-        jPanel30 = new javax.swing.JPanel();
-        jLabel19 = new javax.swing.JLabel();
-        jLabel23 = new javax.swing.JLabel();
-        jPanel29 = new javax.swing.JPanel();
-        pPassword = new javax.swing.JPasswordField();
-        tEmail = new javax.swing.JTextField();
-        jPanel4 = new javax.swing.JPanel();
-        jPanel31 = new javax.swing.JPanel();
-        cStatus = new javax.swing.JComboBox<>();
-        jPanel32 = new javax.swing.JPanel();
-        jLabel21 = new javax.swing.JLabel();
+        jLabel13 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         panelBtn = new javax.swing.JPanel();
         btnBatal1 = new javax.swing.JButton();
@@ -132,7 +137,90 @@ public class popUpPengguna extends javax.swing.JDialog {
         jPanel8.setMaximumSize(new java.awt.Dimension(946, 171));
         jPanel8.setMinimumSize(new java.awt.Dimension(946, 171));
         jPanel8.setPreferredSize(new java.awt.Dimension(974, 254));
-        jPanel8.setLayout(new java.awt.GridLayout(3, 1, 0, 13));
+
+        jPanel28.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel28.setLayout(new java.awt.BorderLayout());
+
+        jPanel30.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel30.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
+
+        jLabel14.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
+        jLabel14.setText("Role");
+        jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        jLabel14.setIconTextGap(8);
+        jLabel14.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jPanel30.add(jLabel14);
+
+        jLabel19.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jLabel19.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
+        jLabel19.setText("Password");
+        jLabel19.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        jLabel19.setIconTextGap(8);
+        jLabel19.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jPanel30.add(jLabel19);
+
+        jPanel28.add(jPanel30, java.awt.BorderLayout.CENTER);
+
+        jPanel29.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel29.setMaximumSize(new java.awt.Dimension(958, 51));
+        jPanel29.setMinimumSize(new java.awt.Dimension(958, 51));
+        jPanel29.setPreferredSize(new java.awt.Dimension(958, 51));
+        jPanel29.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
+
+        cRole.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "Guru", "Siswa" }));
+        jPanel29.add(cRole);
+
+        pPassword.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel29.add(pPassword);
+
+        jPanel28.add(jPanel29, java.awt.BorderLayout.SOUTH);
+
+        jPanel2.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
+
+        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel4.setLayout(new java.awt.BorderLayout());
+
+        jPanel31.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel31.setMaximumSize(new java.awt.Dimension(958, 51));
+        jPanel31.setMinimumSize(new java.awt.Dimension(958, 51));
+        jPanel31.setPreferredSize(new java.awt.Dimension(958, 51));
+        jPanel31.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
+
+        tEmail.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel31.add(tEmail);
+
+        cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", " ", " ", " " }));
+        jPanel31.add(cStatus);
+
+        jPanel4.add(jPanel31, java.awt.BorderLayout.SOUTH);
+
+        jPanel32.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel32.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
+
+        jLabel23.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jLabel23.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
+        jLabel23.setText("Email");
+        jLabel23.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        jLabel23.setIconTextGap(8);
+        jLabel23.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jPanel32.add(jLabel23);
+
+        jLabel21.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jLabel21.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
+        jLabel21.setText("Status");
+        jLabel21.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        jLabel21.setIconTextGap(8);
+        jLabel21.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jPanel32.add(jLabel21);
+
+        jPanel4.add(jPanel32, java.awt.BorderLayout.CENTER);
+
+        jPanel2.add(jPanel4);
+
+        jPanel3.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
 
         jPanel9.setBackground(new java.awt.Color(255, 255, 255));
         jPanel9.setLayout(new java.awt.BorderLayout());
@@ -146,9 +234,8 @@ public class popUpPengguna extends javax.swing.JDialog {
         tNama.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
         jPanel13.add(tNama);
 
-        cRole.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "Guru", "Siswa" }));
-        jPanel13.add(cRole);
+        tUsername.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jPanel13.add(tUsername);
 
         jPanel9.add(jPanel13, java.awt.BorderLayout.SOUTH);
 
@@ -163,93 +250,44 @@ public class popUpPengguna extends javax.swing.JDialog {
         jLabel12.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
         jPanel14.add(jLabel12);
 
-        jLabel14.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel14.setText("Role");
-        jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel14.setIconTextGap(8);
-        jLabel14.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel14.add(jLabel14);
+        jLabel13.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
+        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
+        jLabel13.setText("Nama Pengguna");
+        jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        jLabel13.setIconTextGap(8);
+        jLabel13.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jPanel14.add(jLabel13);
 
         jPanel9.add(jPanel14, java.awt.BorderLayout.CENTER);
 
-        jPanel8.add(jPanel9);
+        jPanel3.add(jPanel9);
 
-        jPanel28.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel28.setLayout(new java.awt.BorderLayout());
-
-        jPanel30.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel30.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
-
-        jLabel19.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel19.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel19.setText("Password");
-        jLabel19.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel19.setIconTextGap(8);
-        jLabel19.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel30.add(jLabel19);
-
-        jLabel23.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel23.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel23.setText("Email");
-        jLabel23.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel23.setIconTextGap(8);
-        jLabel23.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel30.add(jLabel23);
-
-        jPanel28.add(jPanel30, java.awt.BorderLayout.CENTER);
-
-        jPanel29.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel29.setMaximumSize(new java.awt.Dimension(958, 51));
-        jPanel29.setMinimumSize(new java.awt.Dimension(958, 51));
-        jPanel29.setPreferredSize(new java.awt.Dimension(958, 51));
-        jPanel29.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
-
-        pPassword.setText("jPasswordField1");
-        jPanel29.add(pPassword);
-
-        tEmail.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jPanel29.add(tEmail);
-
-        jPanel28.add(jPanel29, java.awt.BorderLayout.SOUTH);
-
-        jPanel8.add(jPanel28);
-
-        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setLayout(new java.awt.BorderLayout());
-
-        jPanel31.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel31.setMaximumSize(new java.awt.Dimension(958, 51));
-        jPanel31.setMinimumSize(new java.awt.Dimension(958, 51));
-        jPanel31.setPreferredSize(new java.awt.Dimension(958, 51));
-        jPanel31.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
-
-        cStatus.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif", " ", " ", " " }));
-        jPanel31.add(cStatus);
-
-        jPanel4.add(jPanel31, java.awt.BorderLayout.SOUTH);
-
-        jPanel32.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel32.setLayout(new java.awt.GridLayout(1, 2, 24, 0));
-
-        jLabel21.setFont(new java.awt.Font("Poppins", 0, 16)); // NOI18N
-        jLabel21.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconPanel/bintang.png"))); // NOI18N
-        jLabel21.setText("Status");
-        jLabel21.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel21.setIconTextGap(8);
-        jLabel21.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jPanel32.add(jLabel21);
-
-        jPanel4.add(jPanel32, java.awt.BorderLayout.CENTER);
-
-        jPanel8.add(jPanel4);
+        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
+        jPanel8.setLayout(jPanel8Layout);
+        jPanel8Layout.setHorizontalGroup(
+            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel8Layout.createSequentialGroup()
+                .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel28, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(16, 16, 16))
+        );
+        jPanel8Layout.setVerticalGroup(
+            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel8Layout.createSequentialGroup()
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(13, 13, 13)
+                .addComponent(jPanel28, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
         jPanel6Layout.setHorizontalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, 974, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -359,7 +397,7 @@ public class popUpPengguna extends javax.swing.JDialog {
         }
         modelPengguna pengguna = new modelPengguna(
                 UUID.randomUUID().toString(),
-                tNama.getText(),
+                tUsername.getText(),
                 tNama.getText(),
                 pPassword.getText(),
                 rl,
@@ -383,7 +421,7 @@ public class popUpPengguna extends javax.swing.JDialog {
 
         modelPengguna p = new modelPengguna(
                 idEdit,
-                tNama.getText(),
+                tUsername.getText(),
                 tNama.getText(),
                 new String(pPassword.getPassword()),
                 rl,
@@ -448,6 +486,7 @@ public class popUpPengguna extends javax.swing.JDialog {
     private javax.swing.JComboBox<String> cRole;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel21;
@@ -455,8 +494,10 @@ public class popUpPengguna extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel14;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel28;
     private javax.swing.JPanel jPanel29;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel30;
     private javax.swing.JPanel jPanel31;
     private javax.swing.JPanel jPanel32;
@@ -470,5 +511,6 @@ public class popUpPengguna extends javax.swing.JDialog {
     private javax.swing.JPanel panelBtn;
     private javax.swing.JTextField tEmail;
     private javax.swing.JTextField tNama;
+    private javax.swing.JTextField tUsername;
     // End of variables declaration//GEN-END:variables
 }
